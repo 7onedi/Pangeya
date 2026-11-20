@@ -1,0 +1,110 @@
+.petal {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent; /* Remove tap highlight on mobile */
+  outline: none !important; /* Remove outline */
+  user-select: none; /* Prevent text selection */
+}
+
+/* Remove link underlines and set link colors */
+.petal a, .petal a:link, .petal a:visited, .petal a:hover, .petal a:active,
+.petal-link, .petal-link:link, .petal-link:visited, .petal-link:hover, .petal-link:active {
+  text-decoration: none !important;
+  color: inherit !important;
+  outline: none !important;
+  border: none !important;
+}
+
+/* Hover state for petal shape */
+.petal:hover .petal-shape {
+  opacity: 0.6 !important; /* Important to override inline style */
+}
+
+/* Active state (clicked) */
+.petal.active .petal-shape {
+  filter: brightness(1.1);
+  opacity: 1 !important; /* Full opacity on active state */
+}
+
+/* Focus state for keyboard navigation */
+.petal.petal-focus .petal-shape {
+  opacity: 0.8 !important;
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-dasharray: 5, 5;
+  filter: drop-shadow(0px 0px 10px rgba(255, 255, 255, 0.6));
+}
+
+/* Background image styling */
+.petal-background-image {
+  opacity: 0.3; /* Default 30% opacity */
+}
+
+.petal:hover .petal-background-image {
+  opacity: 0.7; /* 70% opacity on hover */
+}
+
+.petal.active .petal-background-image {
+  opacity: 0.9; /* 90% opacity when active */
+}
+
+.petal.petal-focus .petal-background-image {
+  opacity: 0.8; /* 80% opacity when focused */
+}
+
+.petal-icon-bg {
+  filter: drop-shadow(0px 4px 8px rgba(0, 0, 0, 0.2));
+}
+
+.petal-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800; /* Extra bold */
+  line-height: 16px;
+  text-shadow: 0px 2px 4px rgba(0, 0, 0, 0.4);
+  pointer-events: none; /* Prevent text from interfering with click events */
+}
+
+/* Description styles */
+.petal-description {
+  font-family: 'Montserrat', sans-serif;
+  line-height: 24px;
+  opacity: 0;
+  pointer-events: none; /* Prevent it from interfering with click events */
+  text-shadow: 0px 1px 2px rgba(0, 0, 0, 0.3); /* Less shadow than title */
+  font-style: italic;
+}
+
+.petal:hover .petal-description,
+.petal.petal-focus .petal-description {
+  opacity: 1;
+}
+
+/* Add a subtle focus style for the whole menu for keyboard users 
+   This will be visible only when using keyboard navigation */
+.flower-menu:focus {
+  outline: none; /* Remove default outline */
+  filter: drop-shadow(0px 0px 15px rgba(255, 255, 255, 0.5));
+}
+
+/* Special selector for keyboard focus only */
+.flower-menu:focus:not(:focus-visible) {
+  outline: none;
+  filter: none; /* Don't show focus styles for mouse users */
+}
+
+.flower-menu:focus-visible {
+  outline: none;
+  filter: drop-shadow(0px 0px 15px rgba(255, 255, 255, 0.5)); /* Only show for keyboard users */
+}
+
+/* Screen reader only hint for keyboard navigation */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

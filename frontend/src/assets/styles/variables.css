@@ -1,0 +1,131 @@
+:root {
+  /* Primary colors */
+  --color-primary: #4197B4;         /* Primary blue (center circle) */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-gray: #abb8c3;             /* Gray */
+
+  /* Flower petal colors (clockwise from top) - from COLOR_PALETTE.md */
+  --color-petal-brown: #8B5328;      /* CRAFT petal */
+  --color-petal-pink: #E56963;       /* СТІЛ petal */
+  --color-petal-rose: #CD73A9;       /* ФЕСТ petal */
+  --color-petal-purple: #8253A0;     /* УТОПІЯ petal */
+  --color-petal-blue: #5979B3;       /* МЕДІА petal */
+  --color-petal-light-blue: #55C1DE; /* ЕКО-ЦЕНТР СТІНА petal */
+  --color-petal-light-green: #96D019;/* ЕКСПЕРИМЕНТАРІУМ petal */
+  --color-petal-green: #5AB174;      /* ІНКЛЮЗИВНІСТЬ petal */
+  --color-petal-yellow: #EAC033;     /* ДОСЛІДЖЕННЯ petal */
+  
+  /* Center circle */
+  --color-circle-center: #4197B4;   /* Center circle color */
+
+  /* Background colors */
+  --color-bg-primary: #FFFFFF;      /* Main background color */
+  --color-bg-mission: #F9F9F7;      /* Mission section background */
+  --color-bg-tags: #E8F1E5;         /* Tags section light green background */
+  --color-bg-footer: #1A1A1A;       /* Footer dark background */
+  
+  /* Overlay colors */
+  --color-overlay-light: rgba(255, 255, 255, 0.85);
+
+  /* Text colors */
+  --color-text-primary: #1A1A1A;    /* Primary text color (nearly black) */
+  --color-text-secondary: #4F4F4F;  /* Secondary text color (dark gray) */
+  --color-text-light: #FFFFFF;      /* Light text color for dark backgrounds */
+  --color-text-accent: #4197B4;     /* Accent text color (matches center circle) */
+
+  /* Button colors */
+  --color-button-primary: #55C1DE;  /* Primary button background (light blue) */
+  --color-button-hover: #4197B4;    /* Button hover state */
+  --color-button-text: #FFFFFF;     /* Button text color */
+  
+  /* Border colors */
+  --color-border-light: #E5E5E5;    /* Light border color */
+  --color-border-accent: #4197B4;   /* Accent border color */
+  
+  /* Icon colors */
+  --color-icon-primary: #FFFFFF;    /* Primary icon color (white) */
+  --color-icon-dark: #1A1A1A;       /* Dark icon color */
+
+  /* Spacing variables */
+  --spacing-xs: 0.25rem;  /* 4px */
+  --spacing-sm: 0.5rem;   /* 8px */
+  --spacing-md: 1rem;     /* 16px */
+  --spacing-lg: 1.5rem;   /* 24px */
+  --spacing-xl: 2rem;     /* 32px */
+  --spacing-xxl: 3rem;    /* 48px */
+  
+  /* Original site layout specifications */
+  --flex-gap: 0.5em;     /* Original site flex gap */
+  --grid-gap: 0.5em;     /* Original site grid gap */
+  --button-padding-y: calc(0.667em + 2px);  /* Original site button padding vertical */
+  --button-padding-x: calc(1.333em + 2px);  /* Original site button padding horizontal */
+  
+  /* Font sizes - matching original site specifications */
+  --font-size-xs: 0.75rem;     /* 12px */
+  --font-size-sm: 0.8125rem;   /* 13px - original site small */
+  --font-size-base: 1rem;      /* 16px */
+  --font-size-md: 1.125rem;    /* 18px */
+  --font-size-lg: 1.25rem;     /* 20px - original site medium */
+  --font-size-xl: 1.5rem;      /* 24px */
+  --font-size-xxl: 2.25rem;    /* 36px - original site large */
+  --font-size-xxxl: 2.625rem;  /* 42px - original site xlarge */
+  
+  /* Font weights */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  
+  /* Border radius - original site specifications */
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-round: 50%;
+  --border-radius-pill: 9999px;     /* Original site button radius */
+  
+  /* Transitions */
+  --transition-fast: 0.2s ease;
+  --transition-medium: 0.3s ease;
+  --transition-slow: 0.5s ease;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  --shadow-md: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);
+  --shadow-lg: 0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23);
+  
+  /* Container widths */
+  --container-max-width: 1200px;
+  --container-padding: 1rem;
+  
+  /* Z-index layers */
+  --z-index-dropdown: 1000;
+  --z-index-sticky: 1010;
+  --z-index-fixed: 1020;
+  --z-index-modal-backdrop: 1030;
+  --z-index-modal: 1040;
+  --z-index-popover: 1050;
+  --z-index-tooltip: 1060;
+}
+
+/* Media query breakpoints */
+@media (max-width: 767px) {
+  /* Mobile styles */
+  :root {
+    --container-padding: 1rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Tablet styles */
+  :root {
+    --container-padding: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Desktop styles */
+  :root {
+    --container-padding: 2rem;
+  }
+}

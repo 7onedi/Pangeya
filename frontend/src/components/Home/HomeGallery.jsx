@@ -1,0 +1,156 @@
+import React, { useState } from 'react';
+import './HomeGallery.css';
+import { galleryPages } from '../../config';
+
+/**
+ * HomeGallery component - Masonry grid layout matching Figma design
+ */
+const HomeGallery = () => {
+  const [activeItem, setActiveItem] = useState(null);
+  const [currentPage, setCurrentPage] = useState(0);
+
+  const totalPages = galleryPages.length;
+  const currentItems = galleryPages[currentPage] || [];
+
+  const goToPrevPage = () => {
+    setCurrentPage((prev) => (prev > 0 ? prev - 1 : totalPages - 1));
+  };
+
+  const goToNextPage = () => {
+    setCurrentPage((prev) => (prev < totalPages - 1 ? prev + 1 : 0));
+  };
+
+  const openLightbox = (item) => {
+    setActiveItem(item);
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeLightbox = () => {
+    setActiveItem(null);
+    document.body.style.overflow = 'auto';
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      closeLightbox();
+    }
+  };
+
+  return (
+    <section id="gallery" className="gallery-section">
+      <div className="gallery-container">
+        <button
+          className="gallery-nav gallery-nav-prev"
+          onClick={goToPrevPage}
+          aria-label="Previous gallery page"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <polyline points="15,18 9,12 15,6" />
+          </svg>
+        </button>
+
+        <div className="gallery-masonry">
+          {currentItems.map((item) => (
+            <div
+              key={item.id}
+              className={`gallery-item ${item.type}`}
+              style={{ gridArea: item.gridArea }}
+              onClick={() => openLightbox(item)}
+              onKeyDown={(e) => e.key === 'Enter' && openLightbox(item)}
+              tabIndex={0}
+              role="button"
+              aria-label={`View ${item.alt}`}
+            >
+              <img
+                src={item.src}
+                alt={item.alt}
+                className="gallery-image"
+                loading="lazy"
+              />
+
+              {item.type === 'video' && (
+                <div className="video-play-overlay">
+                  <div className="play-button">
+                    <svg viewBox="0 0 68 48" className="play-icon">
+                      <path
+                        className="play-button-bg"
+                        d="M66.52,7.74c-0.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0S12.21,.13,6.9,1.55 C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24s0.06,10.95,1.48,16.26c0.78,2.93,2.49,5.41,5.42,6.19 C12.21,47.87,34,48,34,48s21.79-0.13,27.1-1.55c2.93-0.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24S67.94,13.05,66.52,7.74z"
+                        fill="#f00"
+                      />
+                      <path d="M 45,24 27,14 27,34" fill="#fff" />
+                    </svg>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <button
+          className="gallery-nav gallery-nav-next"
+          onClick={goToNextPage}
+          aria-label="Next gallery page"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <polyline points="9,18 15,12 9,6" />
+          </svg>
+        </button>
+      </div>
+
+      {totalPages > 1 && (
+        <div className="gallery-pagination">
+          {galleryPages.map((_, index) => (
+            <button
+              key={index}
+              className={`pagination-dot ${currentPage === index ? 'active' : ''}`}
+              onClick={() => setCurrentPage(index)}
+              aria-label={`Go to gallery page ${index + 1}`}
+            />
+          ))}
+        </div>
+      )}
+
+      {activeItem && (
+        <div
+          className="lightbox-overlay"
+          onClick={closeLightbox}
+          onKeyDown={handleKeyDown}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image viewer"
+        >
+          <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="lightbox-close"
+              onClick={closeLightbox}
+              aria-label="Close lightbox"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+
+            {activeItem.type === 'video' ? (
+              <iframe
+                src={activeItem.videoUrl}
+                title={activeItem.alt}
+                className="lightbox-video"
+                allowFullScreen
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              />
+            ) : (
+              <img
+                src={activeItem.src}
+                alt={activeItem.alt}
+                className="lightbox-image"
+              />
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
+
+export default HomeGallery;

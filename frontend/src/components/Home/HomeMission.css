@@ -1,0 +1,37 @@
+.mission-section {
+  /* Using the shared Section component, main styling will come from that */
+  position: relative;
+  background-color: var(--color-bg-mission); /* Mission section background from design system */
+  padding: 80px 0;
+  width: 100%;
+  min-height: 272px; /* Height from Figma design */
+}
+
+.mission-section .container {
+  position: relative;
+}
+
+.mission-text {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 980px;
+  margin: 0 auto;
+  color: var(--color-text-primary); /* Primary text color from design system */
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .mission-text {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 480px) {
+  .mission-text {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+} 

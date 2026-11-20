@@ -1,0 +1,77 @@
+/**
+ * Tags Cloud Section - Simple centered inline layout
+ */
+
+.tags-section {
+  background-color: var(--color-bg-tags, #E8F5E9);
+  padding: 60px 20px;
+}
+
+/* Centered flex container */
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* Tag pill styling */
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 20px;
+  background-color: #fff;
+  border-radius: 50px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.tag-pill:hover {
+  background-color: #f0f7ed;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+}
+
+.tag-pill:active {
+  transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .tags-section {
+    padding: 40px 16px;
+  }
+
+  .tags-container {
+    gap: 10px;
+  }
+
+  .tag-pill {
+    font-size: 13px;
+    padding: 8px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tags-section {
+    padding: 30px 12px;
+  }
+
+  .tags-container {
+    gap: 8px;
+  }
+
+  .tag-pill {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+}

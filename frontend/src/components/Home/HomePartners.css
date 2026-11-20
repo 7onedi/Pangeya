@@ -1,0 +1,214 @@
+/**
+ * HomePartners component styling
+ * Horizontal scrollable gallery with partner logos
+ */
+
+.partners-section {
+  background-color: white;
+  padding: 40px 0; /* Reduced padding to match exact h195 height */
+  /* Total component height should be 195px including title and content */
+}
+
+.partners-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.partners-carousel-container {
+  position: relative;
+  width: 100%;
+  margin: 20px 0; /* Reduced margin to achieve h195 total height */
+  display: flex;
+  align-items: center;
+  height: 123px; /* Set fixed height for carousel container */
+}
+
+.partners-carousel {
+  display: flex;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none; /* Hide scrollbar for Firefox */
+  -ms-overflow-style: none; /* Hide scrollbar for IE and Edge */
+  padding: 0 8px; /* Remove vertical padding */
+  width: 100%;
+  gap: 0; /* Use margin on items instead */
+  align-items: center; /* Center vertically */
+  justify-content: center; /* Center when not enough to scroll */
+  height: 123px; /* Match height of items */
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.partners-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.partner-item {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 250px; /* Match Figma design - wider logos */
+  height: 123px; /* Exact height from Figma design */
+  padding: 16px 30px;
+  background-color: transparent; /* No background as per Figma */
+  transition: all 0.3s ease;
+  text-decoration: none;
+  filter: grayscale(1);
+  flex-shrink: 0;
+  margin: 0 10px; /* Add spacing between items */
+}
+
+.partner-item:hover {
+  transform: translateY(-2px);
+  filter: grayscale(0);
+}
+
+.partner-logo {
+  max-width: 100%;
+  height: 100%; /* Fill the height of the container */
+  object-fit: contain;
+}
+
+.partners-arrow {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 0; /* Rectangular buttons as per Figma */
+  background-color: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s ease;
+  color: #555;
+}
+
+.partners-arrow:hover {
+  color: #000;
+}
+
+.arrow-disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.arrow-disabled:hover {
+  color: #555;
+}
+
+.partners-arrow-left {
+  left: -22px;
+}
+
+.partners-arrow-right {
+  right: -22px;
+}
+
+.arrow-icon {
+  font-size: 24px; /* Larger arrow as per Figma */
+}
+
+/* Removed "All Partners" button as per requirements */
+
+/* Responsive styles */
+@media (max-width: 992px) {
+  .partners-carousel-container {
+    margin: 20px 0;
+    height: 110px;
+  }
+  
+  .partners-carousel {
+    height: 110px;
+  }
+  
+  .partner-item {
+    min-width: 180px;
+    height: 110px;
+  }
+}
+
+@media (max-width: 768px) {
+  .partners-section {
+    padding: 30px 0;
+  }
+  
+  .partners-carousel-container {
+    height: 100px;
+  }
+  
+  .partners-carousel {
+    gap: 16px;
+    height: 100px;
+  }
+  
+  .partner-item {
+    min-width: 160px;
+    height: 100px;
+    padding: 12px;
+    margin: 0 5px;
+  }
+  
+  .partners-arrow {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .partners-arrow-left {
+    left: -16px;
+  }
+  
+  .partners-arrow-right {
+    right: -16px;
+  }
+}
+
+@media (max-width: 576px) {
+  .partners-section {
+    padding: 25px 0;
+  }
+  
+  .partners-carousel-container {
+    height: 90px;
+  }
+  
+  .partners-carousel {
+    padding: 0px 4px;
+    height: 90px;
+  }
+  
+  .partner-item {
+    min-width: 140px;
+    height: 90px;
+  }
+  
+  .partners-arrow {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .partners-section {
+    padding: 40px 0;
+  }
+  
+  .partner-item {
+    min-width: 120px;
+    height: 80px;
+    padding: 10px;
+  }
+  
+  .partners-arrow-left {
+    left: -12px;
+  }
+  
+  .partners-arrow-right {
+    right: -12px;
+  }
+} 

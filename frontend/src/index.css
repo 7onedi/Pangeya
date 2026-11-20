@@ -1,0 +1,8 @@
+/* Import global styles */
+@import url('./assets/styles/global.css');
+
+/* Code specific styles that aren't in global.css */
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}

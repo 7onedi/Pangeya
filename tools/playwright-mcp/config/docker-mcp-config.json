@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm", "--init", 
+        "--pull=always", 
+        "--network=pangeya-v2_pangeya-network",
+        "mcr.microsoft.com/playwright/mcp"
+      ]
+    }
+  }
+}

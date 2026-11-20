@@ -1,0 +1,270 @@
+/**
+ * Header styles based on Figma design
+ * @see https://www.figma.com/design/9TouneeIuJTNhtbtQU98Vd/pangeya.org.ua?node-id=3-68
+ */
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 96px;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(8px);
+}
+
+.header-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 42px;
+  gap: 32px;
+  width: 100%;
+  max-width: 1440px;
+  height: 96px;
+  margin: 0 auto;
+}
+
+/* Logo and title section */
+.header-logo-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 32px;
+  width: auto;
+  height: 80px;
+}
+
+.logo {
+  width: 80px;
+  height: 80px;
+}
+
+.logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 50%;
+}
+
+.logo-placeholder {
+  width: 80px;
+  height: 80px;
+  background: var(--color-border-light);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 4px;
+}
+
+.logo-icon {
+  width: 60%;
+  height: 60%;
+  background-color: var(--color-petal-green);
+  border-radius: 50%;
+}
+
+.header-title h1 {
+  font-family: 'Montserrat', sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 40px;
+  text-transform: uppercase;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+/* Controls section */
+.header-controls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 32px;
+}
+
+/* Language switcher */
+.language-switcher {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+  height: 24px;
+}
+
+.lang-btn {
+  font-family: 'Montserrat', sans-serif;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.lang-ua {
+  width: 25px;
+}
+
+.lang-en {
+  width: 24px;
+}
+
+.lang-btn.active {
+  color: var(--color-text-primary);
+}
+
+.lang-btn:not(.active) {
+  opacity: 0.5;
+}
+
+.lang-separator {
+  margin: 0;
+  font-family: 'Montserrat', sans-serif;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-text-primary);
+}
+
+/* Join us button - based on right-side-of-headline.svg */
+.join-us-button {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 32px;
+  gap: 8px;
+  width: 198px;
+  height: 56px;
+  background: var(--color-text-primary) !important;
+  border-radius: 28px;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  
+  /* Text styling */
+  font-family: 'Montserrat', sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--color-white) !important;
+  text-decoration: none !important;
+}
+
+.join-us-button:hover,
+.join-us-button:focus,
+.join-us-button:active {
+  background-color: var(--color-text-secondary) !important;
+  color: var(--color-white) !important;
+  text-decoration: none !important;
+  outline: none !important;
+}
+
+/* Hamburger menu container */
+.hamburger-container {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: transparent;
+  margin-left: 16px;
+}
+
+/* Mobile menu has been moved to Menu.css */
+
+/* Responsive styles */
+@media (max-width: 1024px) {
+  .header-container {
+    padding: 8px 20px;
+  }
+  
+  .header-title h1 {
+    font-size: 28px;
+  }
+  
+  .join-us-button {
+    width: 160px;
+    padding: 12px 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .site-header {
+    height: 72px;
+  }
+  
+  .header-container {
+    height: 72px;
+    padding: 8px 16px;
+    gap: 16px;
+  }
+  
+  .header-logo-container {
+    height: 60px;
+    gap: 16px;
+  }
+  
+  .logo {
+    width: 60px;
+    height: 60px;
+  }
+  
+  .header-title h1 {
+    font-size: 20px;
+    line-height: 24px;
+  }
+  
+  .join-us-button {
+    width: auto;
+    padding: 8px 16px;
+    height: 40px;
+    font-size: 14px;
+  }
+  
+  .mobile-menu {
+    top: 72px;
+    right: 16px;
+  }
+
+  .language-switcher {
+    gap: 8px;
+  }
+  
+  .lang-btn, .lang-separator {
+    font-size: 14px;
+  }
+  
+  .header-controls {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-title h1 {
+    font-size: 16px;
+    line-height: 20px;
+  }
+  
+  .header-controls {
+    gap: 12px;
+  }
+  
+  .join-us-button {
+    padding: 6px 12px;
+    font-size: 12px;
+    height: 32px;
+  }
+  
+  .hamburger-button {
+    width: 40px;
+    height: 40px;
+  }
+}

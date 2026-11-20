@@ -1,0 +1,50 @@
+.vision-section {
+  /* Using the shared Section component, main styling will come from that */
+  position: relative;
+  background-color: #FFFFFF; /* White background as seen in the design */
+  width: 100%;
+  min-height: 112px; /* Height from Figma design */
+  padding: 40px 0; /* Reduced padding to match compact Figma design */
+}
+
+.vision-text {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 900px;
+  margin: 0 auto;
+  color: black; /* Black text color from Figma design */
+  text-align: center;
+}
+
+/* Responsive styles - maintaining compact design from Figma */
+@media (max-width: 992px) {
+  .vision-section {
+    padding: 35px 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .vision-section {
+    padding: 30px 0;
+    min-height: auto; /* Allow natural height on mobile */
+  }
+
+  .vision-text {
+    font-size: 16px;
+    line-height: 1.5;
+    max-width: 90%;
+  }
+}
+
+@media (max-width: 480px) {
+  .vision-section {
+    padding: 25px 0;
+  }
+
+  .vision-text {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+} 

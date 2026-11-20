@@ -1,0 +1,180 @@
+/**
+ * Footer - 3-column layout matching Figma design
+ * @see design-references/assets/footer/footer-desktop.png
+ */
+
+.site-footer {
+  background-color: #000;
+  color: #fff;
+  padding: 60px 0 40px;
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+/* 3-column layout */
+.footer-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 60px;
+}
+
+/* Individual column styling */
+.footer-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Icon + Label row */
+.footer-icon-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-icon {
+  width: 24px;
+  height: 24px;
+  stroke: #fff;
+  flex-shrink: 0;
+}
+
+.footer-label {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #fff;
+}
+
+.social-label {
+  margin-bottom: 8px;
+}
+
+/* Links */
+.footer-link {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  color: #fff;
+  text-decoration: none;
+  transition: color 0.2s ease;
+  word-break: break-all;
+}
+
+.footer-link:hover {
+  color: #5DADE2;
+}
+
+/* Social media icons row */
+.footer-social-links {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.social-icon-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.social-icon-link:hover {
+  color: #5DADE2;
+  transform: scale(1.1);
+}
+
+.social-icon-link svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Copyright */
+.footer-copyright {
+  text-align: center;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+  padding-top: 30px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Responsive styles */
+@media (max-width: 992px) {
+  .footer-content {
+    gap: 30px;
+  }
+
+  .footer-container {
+    padding: 0 30px;
+  }
+}
+
+@media (max-width: 768px) {
+  .site-footer {
+    padding: 40px 0 30px;
+  }
+
+  .footer-content {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .footer-column {
+    align-items: center;
+  }
+
+  .footer-icon-label {
+    justify-content: center;
+  }
+
+  .footer-social-links {
+    justify-content: center;
+  }
+
+  .footer-container {
+    padding: 0 20px;
+  }
+
+  .footer-link {
+    word-break: normal;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-footer {
+    padding: 30px 0 20px;
+  }
+
+  .footer-content {
+    gap: 24px;
+    margin-bottom: 30px;
+  }
+
+  .footer-label {
+    font-size: 13px;
+  }
+
+  .footer-link {
+    font-size: 13px;
+  }
+
+  .footer-copyright {
+    font-size: 12px;
+    padding-top: 20px;
+  }
+
+  .social-icon-link {
+    width: 24px;
+    height: 24px;
+  }
+}

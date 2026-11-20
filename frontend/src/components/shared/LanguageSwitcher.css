@@ -1,0 +1,70 @@
+/**
+ * LanguageSwitcher component styling
+ */
+
+.language-switcher {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+  height: 24px;
+}
+
+.lang-btn {
+  font-family: var(--font-family-primary, 'Montserrat', sans-serif);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-text-dark, #000000);
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.2s ease;
+}
+
+.lang-ua {
+  width: 25px;
+}
+
+.lang-en {
+  width: 24px;
+}
+
+.lang-btn.active {
+  color: var(--color-text-dark, #000000);
+}
+
+.lang-btn:not(.active) {
+  opacity: 0.5;
+}
+
+.lang-btn:hover:not(.active) {
+  opacity: 0.8;
+}
+
+.lang-separator {
+  margin: 0;
+  font-family: var(--font-family-primary, 'Montserrat', sans-serif);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-text-dark, #000000);
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .lang-btn, .lang-separator {
+    font-size: 14px;
+  }
+  
+  .language-switcher {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .lang-btn, .lang-separator {
+    font-size: 13px;
+  }
+}

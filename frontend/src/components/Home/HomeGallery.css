@@ -1,0 +1,349 @@
+/**
+ * HomeGallery - Masonry CSS Grid Layout
+ * Matches Figma design: design-references/assets/gallery/gallery-desktop-main.png
+ */
+
+.gallery-section {
+  position: relative;
+  padding: 0;
+  background-color: #fff;
+}
+
+/* Main container with navigation arrows */
+.gallery-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Navigation arrows */
+.gallery-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.gallery-nav:hover {
+  background: #fff;
+  transform: translateY(-50%) scale(1.05);
+}
+
+.gallery-nav:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.gallery-nav svg {
+  width: 24px;
+  height: 24px;
+  stroke: #333;
+}
+
+.gallery-nav-prev {
+  left: 16px;
+}
+
+.gallery-nav-next {
+  right: 16px;
+}
+
+/* Masonry grid - 4 columns, 3 rows */
+.gallery-masonry {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 160px);
+  gap: 4px;
+  width: 100%;
+  padding: 0 60px; /* Space for arrows */
+}
+
+/* Gallery item base styles */
+.gallery-item {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  background-color: #f0f0f0;
+}
+
+.gallery-item:focus {
+  outline: 3px solid #5DADE2;
+  outline-offset: 2px;
+}
+
+.gallery-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.gallery-item:hover .gallery-image {
+  transform: scale(1.05);
+}
+
+/* Video play button overlay - YouTube style */
+.video-play-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.play-button {
+  width: 68px;
+  height: 48px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.gallery-item:hover .play-button {
+  transform: scale(1.1);
+}
+
+.play-icon {
+  width: 100%;
+  height: 100%;
+}
+
+.play-button-bg {
+  fill: #f00;
+  fill-opacity: 0.8;
+  transition: fill-opacity 0.2s ease;
+}
+
+.gallery-item:hover .play-button-bg {
+  fill-opacity: 1;
+}
+
+/* Pagination dots */
+.gallery-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 0;
+}
+
+.gallery-pagination .pagination-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: none;
+  background-color: #ccc;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.gallery-pagination .pagination-dot:hover {
+  background-color: #999;
+}
+
+.gallery-pagination .pagination-dot.active {
+  background-color: #5DADE2;
+  transform: scale(1.2);
+}
+
+/* Lightbox styles */
+.lightbox-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 40px;
+}
+
+.lightbox-content {
+  position: relative;
+  max-width: 90vw;
+  max-height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  z-index: 1;
+}
+
+.lightbox-close svg {
+  width: 100%;
+  height: 100%;
+  stroke: #fff;
+  transition: stroke 0.2s ease;
+}
+
+.lightbox-close:hover svg {
+  stroke: #5DADE2;
+}
+
+.lightbox-image {
+  max-width: 100%;
+  max-height: 85vh;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.lightbox-video {
+  width: 80vw;
+  height: 45vw;
+  max-height: 80vh;
+  border: none;
+  border-radius: 4px;
+}
+
+/* Responsive styles */
+@media (max-width: 1200px) {
+  .gallery-masonry {
+    grid-template-rows: repeat(3, 140px);
+  }
+}
+
+@media (max-width: 992px) {
+  .gallery-masonry {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, 120px);
+    padding: 0 50px;
+  }
+
+  .gallery-nav {
+    width: 40px;
+    height: 40px;
+  }
+
+  .gallery-nav svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .gallery-nav-prev {
+    left: 8px;
+  }
+
+  .gallery-nav-next {
+    right: 8px;
+  }
+
+  .play-button {
+    width: 54px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 768px) {
+  .gallery-masonry {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(4, 100px);
+    padding: 0 44px;
+    gap: 3px;
+  }
+
+  .gallery-nav {
+    width: 36px;
+    height: 36px;
+  }
+
+  .gallery-nav svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .gallery-nav-prev {
+    left: 4px;
+  }
+
+  .gallery-nav-next {
+    right: 4px;
+  }
+
+  .play-button {
+    width: 48px;
+    height: 34px;
+  }
+
+  .gallery-pagination {
+    gap: 10px;
+    padding: 20px 0;
+  }
+
+  .gallery-pagination .pagination-dot {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .gallery-container {
+    padding: 0;
+  }
+
+  .gallery-masonry {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(4, 90px);
+    padding: 0 36px;
+    gap: 2px;
+  }
+
+  .gallery-nav {
+    width: 32px;
+    height: 32px;
+  }
+
+  .gallery-nav svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .gallery-nav-prev {
+    left: 2px;
+  }
+
+  .gallery-nav-next {
+    right: 2px;
+  }
+
+  .play-button {
+    width: 40px;
+    height: 28px;
+  }
+
+  .lightbox-content {
+    padding: 20px;
+  }
+
+  .lightbox-video {
+    width: 95vw;
+    height: 53vw;
+  }
+}

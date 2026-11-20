@@ -1,0 +1,175 @@
+/**
+ * HomeJoinUs component styling
+ * Call to action section with 4 buttons in a 2x2 grid
+ */
+
+.home-join-us-section {
+  background-color: transparent; /* Transparent background */
+  padding: 80px 0;
+  /* Based on requirements */
+  color: var(--color-text-secondary); /* Secondary text color */
+}
+
+.join-us-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.join-us-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-top: 40px;
+  max-width: 704px; /* Match SVG width */
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.join-us-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.join-us-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px 20px;
+  border-radius: 30px; /* Match SVG rounded rectangle */
+  background-color: var(--color-petal-light-blue); /* Light blue background for cards */
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  text-decoration: none;
+  color: var(--color-white); /* White text */
+  min-height: 168px; /* Match SVG height */
+  
+  /* Added for vertical centering and spacing */
+  justify-content: center;
+}
+
+/* Remove underline on hover */
+.join-us-card:hover,
+.join-us-card:focus {
+  text-decoration: none;
+  outline: none;
+}
+
+.join-us-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  background-color: rgba(125, 200, 220, 1); /* Lighter on hover */
+}
+
+.join-us-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: auto;
+  height: auto;
+  margin-bottom: 12px; /* Equal spacing between elements */
+  margin-top: 12px; /* Equal spacing at the top */
+  transition: transform 0.3s ease;
+}
+
+.join-us-card:hover .join-us-icon {
+  transform: scale(1.05);
+}
+
+.join-us-icon-img {
+  width: 59px; /* 54px + 10% = 59.4px, rounded to 59px */
+  height: 59px; /* 54px + 10% = 59.4px, rounded to 59px */
+  object-fit: contain;
+  filter: brightness(0) invert(1); /* Make icons white */
+}
+
+.join-us-title {
+  font-family: var(--font-family-primary, 'Montserrat', sans-serif);
+  font-weight: 700; /* Bold */
+  font-size: 18px;
+  margin: 0 0 12px 0; /* Added bottom margin for equal spacing */
+  color: white; /* White text in blue cards */
+  transition: transform 0.3s ease;
+  text-transform: none; /* Not all caps */
+}
+
+.join-us-card:hover .join-us-title {
+  transform: translateY(-2px);
+}
+
+.join-us-description {
+  font-family: var(--font-family-secondary, 'Montserrat', sans-serif);
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+  max-width: 90%;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .home-join-us-section {
+    padding: 60px 0;
+  }
+  
+  .join-us-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-top: 32px;
+  }
+  
+  .join-us-card {
+    padding: 24px 20px;
+  }
+  
+  .join-us-icon {
+    margin-top: 10px;
+    margin-bottom: 10px;
+  }
+  
+  .join-us-icon-img {
+    width: 52px; /* 10% larger than previous 48px value */
+    height: 52px;
+  }
+  
+  .join-us-title {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  
+  .join-us-description {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .join-us-grid {
+    gap: 24px;
+  }
+  
+  .join-us-card {
+    padding: 28px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-join-us-section {
+    padding: 40px 0;
+  }
+  
+  .join-us-icon {
+    margin-top: 8px;
+    margin-bottom: 8px;
+  }
+  
+  .join-us-icon-img {
+    width: 48px; /* 10% larger than previous value */
+    height: 48px;
+  }
+  
+  .join-us-title {
+    margin-bottom: 8px;
+  }
+}

@@ -1,0 +1,266 @@
+/**
+ * HomeTeam component styling - Figma Design Aligned 4x2 Grid
+ * Based on Figma team-main with circular photos and white pagination
+ */
+
+.team-section {
+  padding: 80px 0;
+  background-color: var(--color-bg-tags); /* Tags section background - same green used for team */
+  width: 100%;
+  min-height: 1118px; /* Height from Figma design */
+}
+
+.team-container {
+  max-width: 1440px; /* Width from Figma design */
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* 4 columns as per Figma */
+  grid-template-rows: repeat(2, 1fr); /* 2 rows as per Figma */
+  gap: 30px;
+  width: 100%;
+  margin-top: 40px;
+  min-height: 600px; /* Allow space for 2 rows */
+}
+
+.team-member {
+  background-color: var(--color-white); /* White cards from Figma design */
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px;
+  height: 100%;
+}
+
+.team-member:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+}
+
+.member-photo-container {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin-bottom: 16px;
+  border: 3px solid var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.member-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.member-info {
+  text-align: center;
+  padding: 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-grow: 1;
+}
+
+.member-name {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text-primary); /* Primary text color */
+  margin: 0 0 8px 0;
+}
+
+.member-position {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-text-primary); /* Primary text color */
+  line-height: 1.4;
+  margin: 0 0 16px 0;
+}
+
+/* Social links - hidden by default, shown on hover */
+.member-social-links {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.team-member:hover .member-social-links {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.social-link {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.social-link:hover {
+  background-color: #e9e9e9;
+}
+
+.social-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+/* Pagination dots - matching Figma (no arrows) */
+.team-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 48px;
+}
+
+.team-pagination .pagination-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  transition: all 0.2s ease;
+}
+
+.team-pagination .pagination-dot:hover {
+  background-color: rgba(255, 255, 255, 0.7);
+  transform: scale(1.1);
+}
+
+.team-pagination .pagination-dot.active {
+  background-color: #fff;
+}
+
+/* Responsive styles - maintaining Figma design principles */
+@media (max-width: 1200px) {
+  .team-container {
+    max-width: 1200px;
+    padding: 0 40px;
+  }
+  
+  .team-grid {
+    gap: 24px;
+  }
+}
+
+@media (max-width: 992px) {
+  .team-section {
+    min-height: auto;
+  }
+  
+  .team-grid {
+    grid-template-columns: repeat(2, 1fr); /* 2 columns on tablet */
+    grid-template-rows: repeat(4, 1fr); /* 4 rows to show all 8 members */
+    gap: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .team-section {
+    padding: 60px 0;
+  }
+  
+  .team-container {
+    padding: 0 20px;
+  }
+  
+  .team-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 20px;
+  }
+  
+  .member-photo-container {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .team-pagination {
+    margin-top: 36px;
+  }
+}
+
+@media (max-width: 576px) {
+  .team-member {
+    padding: 20px 12px;
+  }
+  
+  .member-name {
+    font-size: 16px;
+  }
+  
+  .member-position {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .team-section {
+    padding: 40px 0;
+  }
+  
+  .team-container {
+    padding: 0 16px;
+  }
+  
+  .team-grid {
+    grid-template-columns: 1fr; /* 1 column on mobile */
+    grid-template-rows: repeat(8, 1fr); /* 8 rows to show all members */
+    gap: 16px;
+  }
+  
+  .member-photo-container {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 12px;
+  }
+  
+  .team-pagination {
+    margin-top: 30px;
+    gap: 8px;
+  }
+
+  .team-pagination .pagination-dot {
+    width: 10px;
+    height: 10px;
+  }
+  
+  .member-social-links {
+    gap: 8px;
+  }
+  
+  .social-link {
+    width: 24px;
+    height: 24px;
+  }
+  
+  .social-icon {
+    width: 14px;
+    height: 14px;
+  }
+} 

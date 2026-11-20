@@ -1,0 +1,87 @@
+.flower-section {
+  background-color: var(--color-bg-primary);
+  padding: 96px 0 0; /* Only add padding for the top to account for fixed header */
+  overflow: hidden;
+  position: relative;
+  height: auto; /* Remove fixed height */
+  min-height: 100vh; /* Ensure it takes at least full viewport height */
+  -webkit-tap-highlight-color: transparent; /* Prevent tap highlight */
+  -webkit-touch-callout: none; /* Prevent iOS callout */
+  -webkit-user-select: none; /* Safari */
+  -khtml-user-select: none; /* Konqueror HTML */
+  -moz-user-select: none; /* Firefox */
+  -ms-user-select: none; /* Internet Explorer/Edge */
+  user-select: none; /* Non-prefixed version */
+}
+
+.flower-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%; 
+  background-repeat: no-repeat;
+  opacity: 0.4; /* Set to 40% opacity as requested */
+  z-index: 0;
+  /* Ensure the background extends fully on mobile */
+  min-height: 100vh;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.flower-menu-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  z-index: 1; /* Ensure the flower menu appears above the background */
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding-bottom: 40px; /* Reduced padding (2x smaller) as requested */
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .flower-section {
+    padding-top: 96px;
+  }
+  
+  .flower-menu-wrapper {
+    max-width: 800px; /* Slightly smaller on tablets */
+  }
+}
+
+@media (max-width: 768px) {
+  .flower-section {
+    padding-top: 72px; /* Adjust for smaller header on mobile */
+  }
+  
+  .flower-menu-wrapper {
+    max-width: 100%; /* Full width for cards */
+    padding-bottom: 0; /* Remove padding since CardGrid has its own padding */
+  }
+  
+  .container {
+    padding: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .flower-section {
+    padding-top: 72px;
+  }
+  
+  .flower-menu-wrapper {
+    padding-bottom: 0;
+  }
+  
+  .container {
+    padding: 0;
+  }
+}

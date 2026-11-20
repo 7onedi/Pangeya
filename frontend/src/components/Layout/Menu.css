@@ -1,0 +1,176 @@
+/**
+ * Menu component styles based on design reference
+ */
+
+.site-menu {
+  position: fixed;
+  z-index: 900;
+  background-color: white;
+  box-shadow: 4px 4px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Desktop menu styling */
+.site-menu.desktop {
+  top: 96px;
+  right: 42px; /* Default alignment with header-container, will be overridden by JS */
+  width: 286px;
+  height: auto;
+  max-height: calc(100vh - 96px);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.site-menu.desktop .menu-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 16px;
+}
+
+.site-menu.desktop .menu-nav {
+  flex: 1;
+  margin-top: 10px;
+}
+
+.site-menu.desktop .menu-controls {
+  display: none; /* Hide language switcher in desktop menu */
+}
+
+/* Mobile menu styling */
+.site-menu.mobile {
+  top: 72px;
+  left: 0;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 72px);
+  border-radius: 0 0 30px 30px;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.site-menu.mobile .menu-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.site-menu.mobile .menu-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+/* Common navigation styles */
+.menu-nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.menu-nav li {
+  margin: 0;
+  padding: 0;
+}
+
+.menu-nav a {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  color: #000000;
+  text-decoration: none;
+  display: block;
+  padding: 6px 0;
+}
+
+.menu-nav a:hover,
+.menu-nav a:focus,
+.menu-nav a:active {
+  color: #333333;
+  font-weight: 700;
+  background-color: transparent !important;
+  outline: none !important;
+}
+
+/* Join us button styling */
+.menu-join-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px 24px;
+  background-color: #000000 !important;
+  color: white !important;
+  text-decoration: none !important;
+  border-radius: 28px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  text-transform: uppercase;
+  width: 100%;
+  max-width: 200px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-join-button:hover,
+.menu-join-button:focus,
+.menu-join-button:active {
+  background-color: #333333 !important;
+  color: white !important;
+  text-decoration: none !important;
+  outline: none !important;
+}
+
+/* Menu language switcher styles */
+.menu-language-switcher {
+  margin: 20px auto;
+}
+
+/* Language switcher in menu */
+.menu-controls .language-switcher {
+  margin-bottom: 16px;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .site-menu.mobile {
+    top: 72px;
+  }
+  
+  .menu-nav a {
+    font-size: 15px;
+  }
+  
+  .menu-join-button {
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-menu.mobile {
+    padding: 40px 16px 16px;
+  }
+  
+  .menu-nav ul {
+    gap: 16px;
+  }
+  
+  .menu-nav a {
+    font-size: 14px;
+  }
+  
+  .menu-join-button {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+}
