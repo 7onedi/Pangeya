@@ -15,6 +15,21 @@ services:
     networks:
       - pangeya-network
 
+  server:
+    build: ./server
+    container_name: pangeya-server
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+      - pangeya-data:/data
+    environment:
+      - DATABASE_URL=file:/data/pangeya.db
+    networks:
+      - pangeya-network
+
+volumes:
+  pangeya-data:
+
 networks:
   pangeya-network:
     driver: bridge
