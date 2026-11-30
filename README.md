@@ -4,7 +4,7 @@ A complete rebuild of [pangeya.org.ua](https://pangeya.org.ua) - Ukrainian youth
 
 **Architecture**: React SPA with SVG-based Flower Menu navigation, config-driven content.
 
-**Tech Stack**: React 19, Docker Compose, Playwright MCP
+**Tech Stack**: React 19, Docker Compose
 
 ## Project Structure
 
@@ -23,11 +23,6 @@ pangeya-v2/
 │   │   └── assets/         # Images and static assets
 │   ├── public/
 │   └── Dockerfile
-├── design-references/      # Figma reference assets
-├── tools/                  # Development tools
-│   ├── playwright-mcp/     # Microsoft Playwright MCP server
-│   └── scripts/            # Utility scripts
-├── .mcp/                   # MCP server configuration
 ├── docker-compose.yml
 └── CLAUDE.md               # AI agent instructions
 ```
@@ -50,5 +45,4 @@ Access the application at http://localhost:3000.
 
 1. Make changes to the frontend code
 2. Docker applies changes via hot reload
-3. Use Playwright MCP with AI assistants for browser automation
-4. Commit changes when satisfied
+3. Commit changes when satisfied
