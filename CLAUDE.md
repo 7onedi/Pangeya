@@ -9,8 +9,6 @@ Pangeya v2 is a React SPA rebuild of [pangeya.org.ua](https://pangeya.org.ua) - 
 - UK/EN internationalization via LanguageContext (UI strings only in translations.js)
 - Docker Compose for development environment
 
-**Design Reference:** Figma file `9TouneeIuJTNhtbtQU98Vd`
-
 ## Content Architecture
 
 All content data lives in `frontend/src/config/`:
@@ -28,11 +26,6 @@ All content data lives in `frontend/src/config/`:
 `translations.js` contains **UI strings only** (section titles, button labels, menu items).
 
 `Flower/config.js` is separate — it's visual navigation config with heavy asset imports.
-
-## MCP Configuration
-- `.mcp/config.json` - MCP client configuration for Playwright and Figma Context servers
-- `.mcp/start-mcp-servers.sh` - Script to start all MCP servers
-- `.mcp/README.md` - Detailed documentation for MCP setup
 
 ## Key Components
 

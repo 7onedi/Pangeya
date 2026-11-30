@@ -4,3 +4,8 @@ tools/figma-context-mcp/
 .idea/
 .env
 .env.*
+
+# local DB and uploads (added for backend)
+*.db
+*.db-journal
+server/uploads/

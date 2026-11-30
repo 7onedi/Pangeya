@@ -15,23 +15,6 @@ services:
     networks:
       - pangeya-network
 
-  # Microsoft Playwright MCP browser automation
-  playwright-mcp:
-    image: mcr.microsoft.com/playwright/mcp:latest
-    container_name: pangeya-playwright-mcp
-    stdin_open: true
-    tty: true
-    depends_on:
-      - frontend
-    volumes:
-      - ./tools/playwright-mcp/screenshots:/app/screenshots
-      - ./tools/playwright-mcp/data:/app/data
-    environment:
-      - NODE_ENV=production
-    networks:
-      - pangeya-network
-    restart: unless-stopped
-
 networks:
   pangeya-network:
     driver: bridge
