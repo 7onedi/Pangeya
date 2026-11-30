@@ -1,0 +1,21 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Content {
+  key       String   @id
+  data      Json
+  updatedAt DateTime @updatedAt
+}
+
+model Media {
+  path String @id
+  w    Int?
+  h    Int?
+  size Int
+}
