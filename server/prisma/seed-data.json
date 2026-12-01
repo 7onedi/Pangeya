@@ -1,0 +1,416 @@
+{
+  "contact": {
+    "email": "pangeyaultimadc@gmail.com",
+    "phone": "+38 (097) 640 27 56",
+    "whatsappUrl": "https://wa.me/380976402756",
+    "telegramUrl": "https://t.me/pangeyaultima"
+  },
+  "social": [
+    {
+      "name": "Facebook",
+      "url": "https://www.facebook.com/pangeya.ultima/"
+    },
+    {
+      "name": "Telegram",
+      "url": "https://t.me/pangeyaultima"
+    },
+    {
+      "name": "Instagram",
+      "url": "https://www.instagram.com/pangeya.ultima/"
+    },
+    {
+      "name": "Flickr",
+      "url": "https://www.flickr.com/photos/pangeyaultima"
+    }
+  ],
+  "joinUs": {
+    "volunteer": "https://docs.google.com/forms/d/1EZ8gguMvmAhyX4RFCik_5Gt7MLBo1DaOo1hOt7Pt6GA/edit?usp=drivesdk",
+    "specialist": "https://docs.google.com/forms/d/1nxFMy1HDEIPAgbhxX0TGyAUIlaVLQ7-a8a7249Jx57Q/edit?usp=drivesdk",
+    "partner": "https://docs.google.com/forms/d/e/1FAIpQLScpbSFKVx22nFFdi6SNd6RFfW9SZvtpU4Yf2RA4n15MnzKbOA/viewform?usp=sf_link",
+    "sponsor": "https://docs.google.com/forms/d/e/1FAIpQLSdzbvh5htkewOGykms0TjEYdOSyMaAMNh386PgMvEFQV4HEBw/viewform?usp=sf_link"
+  },
+  "mission": {
+    "en": "Build a community of enthusiasts, revealing their leadership potential to create innovative products and positive societal transformations",
+    "uk": "Побудувати спільноту ентузіастів, розкриваючи їхній лідерський потенціал для створення інноваційних продуктів і позитивних суспільних трансформацій"
+  },
+  "vision": {
+    "en": "Create an interconnected, multicultural ecosystem of creative sector programs based on leadership and human rights values",
+    "uk": "Створити взаємопов'язану, мультикультурну екосистему програм креативного сектору, засновану на цінностях лідерства та прав людини"
+  },
+  "team": [
+    {
+      "id": 1,
+      "name": "Ярослав Геращенко",
+      "position": "Засновник, координатор, фандрейзер",
+      "photo": "/uploads/team/team1.png",
+      "socialLinks": [
+        {
+          "type": "facebook",
+          "url": "https://www.facebook.com/yaroslav.gerashchenko"
+        },
+        {
+          "type": "email",
+          "url": "mailto:pangeyaultimadc@gmail.com"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Володимир Мисак",
+      "position": "Веб-розробник",
+      "photo": "/uploads/team/team2.png",
+      "socialLinks": [
+        {
+          "type": "github",
+          "url": "https://github.com/mysak"
+        },
+        {
+          "type": "email",
+          "url": "mailto:vmysak@gmail.com"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Марія Геращенко",
+      "position": "Молодіжна працівниця, тренерка, педагогиня",
+      "photo": "/uploads/team/team3.png",
+      "socialLinks": [
+        {
+          "type": "facebook",
+          "url": "https://www.facebook.com/mariia.gerashchenko"
+        },
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/mariia.gerashchenko/"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Алла Юхимчук",
+      "position": "Молодіжна працівниця, координаторка, промо",
+      "photo": "/uploads/team/team4.png",
+      "socialLinks": [
+        {
+          "type": "facebook",
+          "url": "https://www.facebook.com/profile.php?id=100018114711441"
+        },
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/alla.yukhymchuk/"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Женя Мартинюк",
+      "position": "Засновник, музичний напрямок",
+      "photo": "/uploads/team/team5.png",
+      "socialLinks": [
+        {
+          "type": "facebook",
+          "url": "https://www.facebook.com/jaiartmrtnk"
+        },
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/jai_art_mrtnk/"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Михайло Осипенко",
+      "position": "Координатор ЕкоЦентр Стіна",
+      "photo": "/uploads/team/team6.png",
+      "socialLinks": [
+        {
+          "type": "facebook",
+          "url": "https://www.facebook.com/mykhailo.osypenko"
+        },
+        {
+          "type": "website",
+          "url": "https://stina.pangeya.org.ua/selo-stina"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Олександра Гончарук",
+      "position": "Молодіжна працівниця, координаторка",
+      "photo": "/uploads/team/team7.png",
+      "socialLinks": [
+        {
+          "type": "facebook",
+          "url": "https://www.facebook.com/aleksandra.honcharuk"
+        },
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/aleksandra.honcharuk/"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Ольга Ладюкова",
+      "position": "Дизайнерка",
+      "photo": "/uploads/team/team8.png",
+      "socialLinks": [
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/olga.ladiukova/"
+        },
+        {
+          "type": "facebook",
+          "url": "https://www.facebook.com/olga.ladiukova"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": 1,
+      "title": {
+        "uk": "Climate Justice Education",
+        "en": "Climate Justice Education"
+      },
+      "image": "/uploads/pangeya/project1.jpg",
+      "downloadUrl": "/downloads/climate-justice.pdf"
+    },
+    {
+      "id": 2,
+      "title": {
+        "uk": "Еко-Центр Стіна",
+        "en": "Eco-Center Stina"
+      },
+      "image": "/uploads/pangeya/project2.jpg",
+      "downloadUrl": "/downloads/eco-center-stina.pdf"
+    },
+    {
+      "id": 3,
+      "title": {
+        "uk": "Pangeya Ultima",
+        "en": "Pangeya Ultima"
+      },
+      "image": "/uploads/pangeya/project3.jpg",
+      "downloadUrl": "/downloads/pangeya-ultima.pdf"
+    },
+    {
+      "id": 4,
+      "title": {
+        "uk": "Еко-Мережа",
+        "en": "Eco-Network"
+      },
+      "image": "/uploads/pangeya/project1.jpg",
+      "downloadUrl": "/downloads/eco-network.pdf"
+    },
+    {
+      "id": 5,
+      "title": {
+        "uk": "Міжкультурна Молодіжна Студія",
+        "en": "Intercultural Youth Studio"
+      },
+      "image": "/uploads/pangeya/project2.jpg",
+      "downloadUrl": "/downloads/youth-studio.pdf"
+    },
+    {
+      "id": 6,
+      "title": {
+        "uk": "Image Mapping",
+        "en": "Image Mapping"
+      },
+      "image": "/uploads/pangeya/project3.jpg",
+      "downloadUrl": "/downloads/image-mapping.pdf"
+    },
+    {
+      "id": 7,
+      "title": {
+        "uk": "Terra Incognita",
+        "en": "Terra Incognita"
+      },
+      "image": "/uploads/pangeya/project1.jpg",
+      "downloadUrl": "/downloads/terra-incognita.pdf"
+    },
+    {
+      "id": 8,
+      "title": {
+        "uk": "ESC in Pangeya Ultima",
+        "en": "ESC in Pangeya Ultima"
+      },
+      "image": "/uploads/pangeya/project2.jpg",
+      "downloadUrl": "/downloads/esc-pangeya.pdf"
+    }
+  ],
+  "gallery": [
+    [
+      {
+        "id": 1,
+        "type": "image",
+        "src": "/uploads/gallery/collage1.png",
+        "alt": "Concert performance",
+        "gridArea": "1 / 1 / 2 / 2"
+      },
+      {
+        "id": 2,
+        "type": "image",
+        "src": "/uploads/gallery/collage2.png",
+        "alt": "Pottery workshop",
+        "gridArea": "1 / 2 / 2 / 3"
+      },
+      {
+        "id": 3,
+        "type": "image",
+        "src": "/uploads/gallery/collage3.png",
+        "alt": "Hand gestures activity",
+        "gridArea": "1 / 3 / 2 / 4"
+      },
+      {
+        "id": 4,
+        "type": "video",
+        "src": "/uploads/gallery/collage4.png",
+        "videoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        "alt": "Outdoor activity video",
+        "gridArea": "1 / 4 / 2 / 5"
+      },
+      {
+        "id": 5,
+        "type": "image",
+        "src": "/uploads/gallery/collage5.png",
+        "alt": "Musician performing",
+        "gridArea": "2 / 1 / 4 / 2"
+      },
+      {
+        "id": 6,
+        "type": "video",
+        "src": "/uploads/gallery/collage6.png",
+        "videoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        "alt": "Indoor workshop video",
+        "gridArea": "2 / 2 / 3 / 3"
+      },
+      {
+        "id": 7,
+        "type": "image",
+        "src": "/uploads/gallery/collage7.png",
+        "alt": "Outdoor circle gathering",
+        "gridArea": "3 / 2 / 4 / 3"
+      },
+      {
+        "id": 8,
+        "type": "video",
+        "src": "/uploads/gallery/collage8.png",
+        "videoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        "alt": "Landscape with bench",
+        "gridArea": "2 / 3 / 4 / 5"
+      }
+    ],
+    [
+      {
+        "id": 9,
+        "type": "image",
+        "src": "/uploads/gallery/collage1.png",
+        "alt": "Event 1",
+        "gridArea": "1 / 1 / 2 / 3"
+      },
+      {
+        "id": 10,
+        "type": "image",
+        "src": "/uploads/gallery/collage2.png",
+        "alt": "Event 2",
+        "gridArea": "1 / 3 / 3 / 5"
+      },
+      {
+        "id": 11,
+        "type": "video",
+        "src": "/uploads/gallery/collage3.png",
+        "videoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        "alt": "Event 3",
+        "gridArea": "2 / 1 / 4 / 2"
+      },
+      {
+        "id": 12,
+        "type": "image",
+        "src": "/uploads/gallery/collage4.png",
+        "alt": "Event 4",
+        "gridArea": "2 / 2 / 3 / 3"
+      },
+      {
+        "id": 13,
+        "type": "image",
+        "src": "/uploads/gallery/collage5.png",
+        "alt": "Event 5",
+        "gridArea": "3 / 2 / 4 / 5"
+      }
+    ]
+  ],
+  "partners": [
+    {
+      "id": 1,
+      "name": "VinSmart",
+      "logo": "/uploads/partners/partners1.png",
+      "url": "https://vinsmart.org/",
+      "altText": "VinSmart logo"
+    },
+    {
+      "id": 2,
+      "name": "Kvadrat",
+      "logo": "/uploads/partners/partners2.png",
+      "url": "https://kvadrat.org/",
+      "altText": "Kvadrat logo"
+    },
+    {
+      "id": 3,
+      "name": "Embassy of Finland in Ukraine",
+      "logo": "/uploads/partners/partners3.png",
+      "url": "https://finlandabroad.fi/web/ukr",
+      "altText": "Embassy of Finland in Ukraine logo"
+    },
+    {
+      "id": 4,
+      "name": "European Solidarity Corps",
+      "logo": "/uploads/partners/partners4.png",
+      "url": "https://youth.europa.eu/solidarity_en",
+      "altText": "European Solidarity Corps logo"
+    },
+    {
+      "id": 5,
+      "name": "Наше Поділля",
+      "logo": "/uploads/partners/partners5.png",
+      "url": "https://www.facebook.com/profile.php?id=100064662212540",
+      "altText": "Наше Поділля logo"
+    },
+    {
+      "id": 6,
+      "name": "Вороновицький будинок культури",
+      "logo": "/uploads/partners/partners6.png",
+      "url": "https://vr-rada.gov.ua/index.php/kz-voronovytskyi-budynok-kultury",
+      "altText": "Вороновицький будинок культури logo"
+    }
+  ],
+  "tags": [
+    {
+      "id": 1,
+      "text": "#pangeyaultima",
+      "url": "https://www.facebook.com/hashtag/pangeyaultima/"
+    },
+    {
+      "id": 2,
+      "text": "#pangeyaesc",
+      "url": "https://www.facebook.com/hashtag/pangeyaesc"
+    },
+    {
+      "id": 3,
+      "text": "#ecocenterstina",
+      "url": "https://www.facebook.com/hashtag/ecocenterstina/"
+    },
+    {
+      "id": 4,
+      "text": "#marylandenglishschool",
+      "url": "https://www.facebook.com/hashtag/marylandenglishschool"
+    },
+    {
+      "id": 5,
+      "text": "#youthfutureua",
+      "url": "https://www.facebook.com/hashtag/youthfutureua/"
+    }
+  ]
+}

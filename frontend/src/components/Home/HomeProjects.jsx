@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Section from '../shared/Section';
 import { useLanguage } from '../../utils/i18n/LanguageContext';
-import { projects } from '../../config';
+import { useContent } from '../../utils/content/ContentContext';
 import './HomeProjects.css';
 
 /**
@@ -10,6 +10,7 @@ import './HomeProjects.css';
 const HomeProjects = () => {
   const [currentPage, setCurrentPage] = useState(0);
   const { language } = useLanguage();
+  const { projects } = useContent();
 
   const PROJECTS_PER_PAGE = 8;
   const totalPages = Math.ceil(projects.length / PROJECTS_PER_PAGE);

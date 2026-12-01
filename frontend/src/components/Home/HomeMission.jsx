@@ -1,7 +1,7 @@
 import React from 'react';
 import Section from '../shared/Section';
 import { useLanguage } from '../../utils/i18n/LanguageContext';
-import { missionContent } from '../../config';
+import { useContent } from '../../utils/content/ContentContext';
 import './HomeMission.css';
 
 /**
@@ -9,6 +9,7 @@ import './HomeMission.css';
  */
 const HomeMission = () => {
   const { language } = useLanguage();
+  const { missionContent } = useContent();
 
   return (
     <Section

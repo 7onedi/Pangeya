@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import './HomeTeam.css';
 import Section from '../shared/Section';
-import { teamMembers, getSocialIcon } from '../../config';
+import { getSocialIcon } from '../../config';
+import { useContent } from '../../utils/content/ContentContext';
 
 /**
  * HomeTeam component - displays team members in 4x2 grid with white pagination
  * Aligned with Figma design specifications for team-main layout
  */
 const HomeTeam = () => {
+  const { teamMembers } = useContent();
   const [activePage, setActivePage] = useState(0);
 
   // Figma design specifications: 4x2 grid = 8 team members per page
