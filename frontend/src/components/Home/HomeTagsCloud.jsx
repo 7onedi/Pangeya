@@ -1,12 +1,14 @@
 import React from 'react';
 import Section from '../shared/Section';
-import { socialTags } from '../../config';
+import { useContent } from '../../utils/content/ContentContext';
 import './HomeTagsCloud.css';
 
 /**
  * HomeTagsCloud component - displays social media hashtags in centered inline layout
  */
 const HomeTagsCloud = () => {
+  const { socialTags } = useContent();
+
   return (
     <Section
       id="tags"

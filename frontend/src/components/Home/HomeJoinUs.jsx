@@ -2,7 +2,7 @@ import React from 'react';
 import './HomeJoinUs.css';
 import Section from '../shared/Section';
 import { useLanguage } from '../../utils/i18n/LanguageContext';
-import { joinUs } from '../../config';
+import { useContent } from '../../utils/content/ContentContext';
 
 // Import join icons
 import volunteerIcon from '../../assets/icons/join/join1.png';
@@ -15,6 +15,7 @@ import sponsorIcon from '../../assets/icons/join/join4.png';
  */
 const HomeJoinUs = () => {
   const { t } = useLanguage();
+  const { joinUs } = useContent();
 
   const actionButtons = [
     { id: 'volunteer', icon: volunteerIcon },

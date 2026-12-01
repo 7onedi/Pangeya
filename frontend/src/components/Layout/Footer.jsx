@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLanguage } from '../../utils/i18n/LanguageContext';
-import { contact, socialMedia, getCopyright } from '../../config';
+import { getCopyright } from '../../config';
+import { useContent } from '../../utils/content/ContentContext';
 import './Footer.css';
 
 /**
@@ -35,6 +36,7 @@ const socialIcons = {
 
 const Footer = () => {
   const { language } = useLanguage();
+  const { contact, socialMedia } = useContent();
 
   const labels = {
     email: 'Email:',

@@ -1,7 +1,7 @@
 import React from 'react';
 import Section from '../shared/Section';
 import { useLanguage } from '../../utils/i18n/LanguageContext';
-import { visionContent } from '../../config';
+import { useContent } from '../../utils/content/ContentContext';
 import './HomeVision.css';
 
 /**
@@ -9,6 +9,7 @@ import './HomeVision.css';
  */
 const HomeVision = () => {
   const { language } = useLanguage();
+  const { visionContent } = useContent();
 
   return (
     <Section
