@@ -1,0 +1,11 @@
+{
+  "name": "pangeya-server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@prisma/client": "^6.2.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.2.0"
+  }
+}
