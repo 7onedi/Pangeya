@@ -2,12 +2,13 @@ import React, { useState, useRef, useEffect } from 'react';
 import './HomePartners.css';
 import Section from '../shared/Section';
 import ImageFallback from '../shared/ImageFallback';
-import { partners } from '../../config';
+import { useContent } from '../../utils/content/ContentContext';
 
 /**
  * HomePartners component - displays partner logos in a horizontal scrollable gallery
  */
 const HomePartners = () => {
+  const { partners } = useContent();
   const scrollContainer = useRef(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(true);
