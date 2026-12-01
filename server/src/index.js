@@ -12,6 +12,9 @@ const prisma = new PrismaClient();
 const app = buildApp({ prisma, uploadsDir });
 app.addHook('onClose', () => prisma.$disconnect());
 
+await app.register(cookie, { secret: process.env.COOKIE_SECRET });
+await app.register(auth);
+
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => app.close().then(() => process.exit(0)));
 }
