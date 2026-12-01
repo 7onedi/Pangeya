@@ -1,0 +1,70 @@
+import { z } from 'zod';
+import { requireAdmin } from './auth.js';
+
+// http(s), mailto або відносний шлях (/uploads/..., /downloads/...). Без javascript:/data:.
+const link = z
+  .string()
+  .max(2000)
+  .refine((v) => {
+    if (v.startsWith('/') && !v.startsWith('//')) return true;
+    try {
+      return ['http:', 'https:', 'mailto:'].includes(new URL(v).protocol);
+    } catch {
+      return false;
+    }
+  }, 'Некоректне посилання');
+
+const text = (max = 500) => z.string().trim().min(1).max(max);
+const bi = (max = 2000) => z.object({ uk: text(max), en: text(max) });
+const id = z.number().int().positive();
+const list = (item) => z.array(item).max(100);
+
+const socialType = z.enum(['facebook', 'instagram', 'email', 'telegram', 'github', 'website']);
+
+export const schemas = {
+  mission: bi(),
+  vision: bi(),
+  contact: z.object({
+    email: z.string().email().max(200),
+    phone: text(50),
+    whatsappUrl: link,
+    telegramUrl: link,
+  }),
+  socialMedia: list(z.object({ name: text(50), url: link })),
+  joinUs: z.object({ volunteer: link, specialist: link, partner: link, sponsor: link }),
+  team: list(
+    z.object({
+      id,
+      name: text(100),
+      position: text(200),
+      photo: link,
+      socialLinks: z.array(z.object({ type: socialType, url: link })).max(10),
+    })
+  ),
+  projects: list(z.object({ id, title: bi(200), image: link, downloadUrl: link })),
+  partners: list(z.object({ id, name: text(200), logo: link, url: link, altText: text(200) })),
+  tags: list(z.object({ id, text: text(100), url: link })),
+};
+
+// prisma передається з server/src/index.js: app.register(contentAdmin, { prisma })
+export default async function contentAdmin(app, { prisma }) {
+  app.put('/api/admin/content/:key', { preHandler: requireAdmin }, async (req, reply) => {
+    const schema = schemas[req.params.key];
+    if (!schema) return reply.code(404).send({ error: 'Unknown content key' });
+
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      return reply.code(400).send({
+        error: 'Validation failed',
+        issues: parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+      });
+    }
+
+    const row = await prisma.content.upsert({
+      where: { key: req.params.key },
+      update: { data: parsed.data },
+      create: { key: req.params.key, data: parsed.data },
+    });
+    return { key: row.key, updatedAt: row.updatedAt };
+  });
+}
