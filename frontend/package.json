@@ -1,5 +1,5 @@
 {
-  "homepage": "https://pangeya.org.ua/v2",
+  "homepage": "https://pangeya.org.ua",
   "proxy": "http://server:4000",
   "name": "frontend",
   "version": "0.1.0",
