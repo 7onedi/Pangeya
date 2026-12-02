@@ -30,7 +30,7 @@ export const schemas = {
     whatsappUrl: link,
     telegramUrl: link,
   }),
-  socialMedia: list(z.object({ name: text(50), url: link })),
+  social: list(z.object({ name: text(50), url: link })),
   joinUs: z.object({ volunteer: link, specialist: link, partner: link, sponsor: link }),
   team: list(
     z.object({
