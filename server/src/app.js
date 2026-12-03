@@ -4,7 +4,12 @@ import fastifyStatic from '@fastify/static';
 export const buildApp = ({ prisma, uploadsDir, logger = true }) => {
   const app = Fastify({ logger });
 
-  app.register(fastifyStatic, { root: uploadsDir, prefix: '/uploads/' });
+  app.register(fastifyStatic, {
+    root: uploadsDir,
+    prefix: '/uploads/',
+    // завантажені файли не повинні «вгадуватись» браузером як HTML/скрипти
+    setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
+  });
 
   app.get('/health', async (req, reply) => {
     try {

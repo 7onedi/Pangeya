@@ -6,6 +6,7 @@ import { buildApp } from './app.js';
 import cookie from '@fastify/cookie';
 import auth from './auth.js';
 import contentAdmin from './content-admin.js';
+import mediaAdmin from './media-admin.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const uploadsDir = process.env.UPLOADS_DIR || resolve(here, '../uploads');
@@ -18,6 +19,7 @@ app.addHook('onClose', () => prisma.$disconnect());
 await app.register(cookie, { secret: process.env.COOKIE_SECRET });
 await app.register(auth);
 await app.register(contentAdmin, { prisma });
+await app.register(mediaAdmin, { prisma, uploadsDir });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => app.close().then(() => process.exit(0)));
