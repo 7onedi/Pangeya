@@ -7,4 +7,5 @@ export const sections = [
   { path: 'projects', label: 'Проєкти' },
   { path: 'partners', label: 'Партнери' },
   { path: 'tags', label: 'Теги' },
+  { path: 'gallery', label: 'Галерея' },
 ];

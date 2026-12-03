@@ -1,11 +1,17 @@
 import React, { useState } from 'react';
 import './HomeGallery.css';
-import { galleryPages } from '../../config';
+import { useContent } from '../../utils/content/ContentContext';
+import { useLanguage } from '../../utils/i18n/LanguageContext';
+
+// alt може бути рядком (старий формат) або { uk, en }
+const altOf = (alt, language) => (typeof alt === 'string' ? alt : alt?.[language] || alt?.uk || alt?.en || '');
 
 /**
  * HomeGallery component - Masonry grid layout matching Figma design
  */
 const HomeGallery = () => {
+  const { galleryPages } = useContent();
+  const { language } = useLanguage();
   const [activeItem, setActiveItem] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
 
@@ -59,11 +65,11 @@ const HomeGallery = () => {
               onKeyDown={(e) => e.key === 'Enter' && openLightbox(item)}
               tabIndex={0}
               role="button"
-              aria-label={`View ${item.alt}`}
+              aria-label={`View ${altOf(item.alt, language)}`}
             >
               <img
                 src={item.src}
-                alt={item.alt}
+                alt={altOf(item.alt, language)}
                 className="gallery-image"
                 loading="lazy"
               />
@@ -134,7 +140,7 @@ const HomeGallery = () => {
             {activeItem.type === 'video' ? (
               <iframe
                 src={activeItem.videoUrl}
-                title={activeItem.alt}
+                title={altOf(activeItem.alt, language)}
                 className="lightbox-video"
                 allowFullScreen
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -142,7 +148,7 @@ const HomeGallery = () => {
             ) : (
               <img
                 src={activeItem.src}
-                alt={activeItem.alt}
+                alt={altOf(activeItem.alt, language)}
                 className="lightbox-image"
               />
             )}

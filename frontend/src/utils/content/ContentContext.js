@@ -9,6 +9,7 @@ import {
   projects,
   partners,
   socialTags,
+  galleryPages,
 } from '../../config';
 import './ContentLoader.css';
 
@@ -78,6 +79,7 @@ export const ContentProvider = ({ children }) => {
       projects: pick('projects', projects),
       partners: pick('partners', partners),
       socialTags: pick('tags', socialTags),
+      galleryPages: pick('gallery', galleryPages),
     };
   }, [api]);
 

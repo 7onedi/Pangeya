@@ -19,6 +19,35 @@ const bi = (max = 2000) => z.object({ uk: text(max), en: text(max) });
 const id = z.number().int().positive();
 const list = (item) => z.array(item).max(100);
 
+const ytEmbed = z.string().regex(/^https:\/\/www\.youtube\.com\/embed\/[\w-]{11}$/, 'Потрібне embed-посилання YouTube');
+// gridArea: "рядок / колонка / рядок / колонка" у сітці 4×3 (лінії: рядки 1-4, колонки 1-5)
+const gridArea = z.string().regex(/^[1-4] \/ [1-5] \/ [1-4] \/ [1-5]$/);
+// alt: рядок (старий формат) або {uk, en}; хоча б одна мова непорожня
+const alt = z
+  .union([
+    z.string().trim().min(1).max(200),
+    z
+      .object({ uk: z.string().trim().max(200), en: z.string().trim().max(200) })
+      .refine((a) => a.uk || a.en, 'Потрібен alt хоча б однією мовою'),
+  ]);
+const galleryItem = z
+  .object({
+    id,
+    type: z.enum(['image', 'video']),
+    src: link,
+    alt,
+    gridArea,
+    videoUrl: ytEmbed.optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.type === 'video' && !v.videoUrl) {
+      ctx.addIssue({ code: 'custom', path: ['videoUrl'], message: 'Потрібне посилання YouTube' });
+    }
+    if (v.type === 'image' && v.videoUrl) {
+      ctx.addIssue({ code: 'custom', path: ['videoUrl'], message: 'videoUrl лише для відео' });
+    }
+  });
+
 const socialType = z.enum(['facebook', 'instagram', 'email', 'telegram', 'github', 'website']);
 
 export const schemas = {
@@ -43,6 +72,7 @@ export const schemas = {
   ),
   projects: list(z.object({ id, title: bi(200), image: link, downloadUrl: link })),
   partners: list(z.object({ id, name: text(200), logo: link, url: link, altText: text(200) })),
+  gallery: list(z.array(galleryItem).min(1).max(12)),
   tags: list(z.object({ id, text: text(100), url: link })),
 };
 
