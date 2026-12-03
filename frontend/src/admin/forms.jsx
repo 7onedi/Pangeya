@@ -35,7 +35,7 @@ export const TextArea = ({ label, value, onChange, rows = 5, ...rest }) => {
 };
 
 // Поле з двома мовами: value = { uk, en }. multiline — textarea замість input.
-export const LangField = ({ label, value, onChange, multiline = false, rows = 5 }) => {
+export const LangField = ({ label, value, onChange, error, multiline = false, rows = 5 }) => {
   const Control = multiline ? TextArea : TextInput;
   const extra = multiline ? { rows } : {};
   return (
@@ -43,6 +43,11 @@ export const LangField = ({ label, value, onChange, multiline = false, rows = 5 
       <legend>{label}</legend>
       <Control label="Українська (UK)" value={value?.uk} onChange={(uk) => onChange({ ...value, uk })} {...extra} />
       <Control label="English (EN)" value={value?.en} onChange={(en) => onChange({ ...value, en })} {...extra} />
+      {error && (
+        <p className="adm-error" role="alert">
+          {error}
+        </p>
+      )}
     </fieldset>
   );
 };

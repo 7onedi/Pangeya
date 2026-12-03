@@ -9,6 +9,7 @@ const mockApi = ({ loggedIn = false, password = 'secret' } = {}) => {
   global.fetch = jest.fn(async (url, options = {}) => {
     const ok = (body = { ok: true }) => ({ ok: true, status: 200, json: async () => body });
     const fail = (status) => ({ ok: false, status, json: async () => ({}) });
+    if (url.endsWith('/api/content')) return ok({ mission: { uk: 'м', en: 'm' }, vision: { uk: 'в', en: 'v' } });
     if (url.endsWith('/me')) return session ? ok() : fail(401);
     if (url.endsWith('/login')) {
       if (JSON.parse(options.body).password === password) {
