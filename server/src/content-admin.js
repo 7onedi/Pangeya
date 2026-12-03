@@ -62,7 +62,7 @@ const petal = z.object({
   }),
   color: hexColor,
   icon: z.object({ path: link, scale: z.number().min(0.5).max(3) }),
-  backgroundImage: z.object({ src: link, offsetX: shift, offsetY: shift }),
+  backgroundImage: z.object({ src: link, offsetX: shift.default(0), offsetY: shift.default(0) }),
   route: link.optional(),
 });
 

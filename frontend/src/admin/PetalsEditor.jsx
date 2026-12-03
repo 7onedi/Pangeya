@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import CardGrid from '../components/Flower/Cards/CardGrid';
 import FlowerMenu from '../components/Flower/FlowerMenu';
 import { mediaUrl } from './adminApi';
 import FileField from './FileField';
@@ -22,8 +23,7 @@ const validatePetal = (p) => {
   if (!p.icon.path) return 'завантажте іконку';
   if (!isNum(p.icon.scale, SCALE.min, SCALE.max)) return `масштаб іконки від ${SCALE.min} до ${SCALE.max}`;
   if (!p.backgroundImage.src) return 'завантажте фон пелюстки';
-  const shifts = [p.text.offset.x, p.text.offset.y, p.backgroundImage.offsetX, p.backgroundImage.offsetY];
-  if (!shifts.every((v) => isNum(v, -MAX_SHIFT, MAX_SHIFT))) return `зсуви мають бути числами від -${MAX_SHIFT} до ${MAX_SHIFT}`;
+  if (![p.text.offset.x, p.text.offset.y].every((v) => isNum(v, -MAX_SHIFT, MAX_SHIFT))) return `зсув тексту має бути числом від -${MAX_SHIFT} до ${MAX_SHIFT}`;
   if (p.route && !isWebUrl(p.route) && !isSitePath(p.route)) return 'посилання має бути шляхом на сайті (/craft) або починатися з https://';
   return '';
 };
@@ -55,9 +55,11 @@ const ColorField = ({ label, value, onChange }) => {
   );
 };
 
-// Прев'ю: та сама FlowerMenu, що на сайті, з поточними (ще не збереженими) значеннями.
-// Лише для перегляду: кліки і фокус вимкнені, щоб пелюстка не переходила за посиланням.
+// Прев'ю: ті самі FlowerMenu (колесо) і CardGrid (мобільні картки), що на сайті, з поточними (ще не збереженими)
+// значеннями. Лише для перегляду: кліки і фокус вимкнені, щоб пелюстка не переходила за посиланням.
+// На широкому екрані стоїть у правій порожній частині (CSS), на вузькому йде блоком над списком.
 const PetalsPreview = ({ items }) => {
+  const [view, setView] = useState('wheel');
   const ref = useRef(null);
   useEffect(() => {
     if (ref.current) ref.current.inert = true;
@@ -68,8 +70,20 @@ const PetalsPreview = ({ items }) => {
     backgroundImage: { ...p.backgroundImage, src: mediaUrl(p.backgroundImage.src) },
   }));
   return (
-    <div className="adm-petals-preview" ref={ref} aria-label="Прев’ю квітки">
-      <FlowerMenu items={withApi} />
+    <div className="adm-petals-aside">
+      <div className="adm-petals-tabs" role="tablist" aria-label="Вигляд прев’ю">
+        {[
+          ['wheel', 'Колесо'],
+          ['cards', 'Мобільні картки'],
+        ].map(([id, label]) => (
+          <button key={id} type="button" role="tab" className="adm-btn" aria-selected={view === id} onClick={() => setView(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="adm-petals-preview" ref={ref} aria-label="Прев’ю квітки">
+        {view === 'wheel' ? <FlowerMenu items={withApi} /> : <CardGrid items={withApi} />}
+      </div>
     </div>
   );
 };
@@ -79,7 +93,7 @@ export default function PetalsEditor() {
     <ListSection
       contentKey="petals"
       title="Flower-пелюстки"
-      hint="Пелюстки квітки на головній (і картки на телефоні). Кількість фіксована: можна змінювати вигляд, посилання і порядок. Порядок задає розташування по колу, починаючи зверху за годинниковою стрілкою."
+      hint="Пелюстки квітки на головній і картки на телефоні. Кількість фіксована: можна змінювати вигляд, посилання і порядок. Порядок задає розташування по колу, починаючи зверху за годинниковою стрілкою. Нову картинку фону достатньо завантажити: сайт сам вирізає її центр у формі пелюстки та картки."
       emptyTitle="Пелюстка"
       allowAddRemove={false}
       itemTitle={(p) => p.text?.title}
@@ -103,11 +117,8 @@ export default function PetalsEditor() {
             <ColorField label="Колір пелюстки" value={p.color} onChange={(color) => set({ color })} />
             <FileField label="Іконка" folder="petals-icons" value={p.icon.path} onChange={(path) => setIcon({ path })} />
             <NumberField label="Масштаб іконки" step={0.05} min={SCALE.min} max={SCALE.max} value={p.icon.scale} onChange={(scale) => setIcon({ scale })} />
-            <FileField label="Фон пелюстки" folder="petals-bg" value={p.backgroundImage.src} onChange={(src) => setBg({ src })} />
-            <div className="adm-subrow adm-subrow-2">
-              <NumberField label="Зсув фону X" min={-MAX_SHIFT} max={MAX_SHIFT} value={p.backgroundImage.offsetX} onChange={(offsetX) => setBg({ offsetX })} />
-              <NumberField label="Зсув фону Y" min={-MAX_SHIFT} max={MAX_SHIFT} value={p.backgroundImage.offsetY} onChange={(offsetY) => setBg({ offsetY })} />
-            </div>
+            {/* Нова картинка стає по центру: старий підбір зсувів до неї не стосується */}
+            <FileField label="Фон пелюстки" folder="petals-bg" value={p.backgroundImage.src} onChange={(src) => setBg({ src, offsetX: 0, offsetY: 0 })} />
             <div className="adm-subrow adm-subrow-2">
               <NumberField label="Зсув тексту X" min={-MAX_SHIFT} max={MAX_SHIFT} value={p.text.offset.x} onChange={(x) => setOffset({ x })} />
               <NumberField label="Зсув тексту Y" min={-MAX_SHIFT} max={MAX_SHIFT} value={p.text.offset.y} onChange={(y) => setOffset({ y })} />

@@ -424,16 +424,52 @@
 }
 
 /* Flower-пелюстки (V2-2) */
-.adm-petals-preview {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  width: min(100%, 300px);
+.adm-petals-aside {
   margin: 0 0 var(--spacing-md);
   padding: var(--spacing-sm);
   background: #fff;
   border: 1px solid #ddd;
+}
+
+.adm-petals-tabs {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.adm-petals-tabs [aria-selected='true'] {
+  border-color: #06c;
+  font-weight: var(--font-weight-bold);
+}
+
+.adm-petals-preview {
   pointer-events: none;
+}
+
+/* Вузький екран: блок над списком, без накладання на поля. */
+.adm-petals-preview .flower-menu-container,
+.adm-petals-preview .card-grid {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+/* Широкий екран: фіксовано у правій порожній частині (сайдбар 260px + контент до 960px). */
+@media (min-width: 1600px) {
+  .adm-petals-aside {
+    position: fixed;
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+    z-index: 1;
+    box-sizing: border-box;
+    width: min(760px, calc(100vw - 260px - 960px - 3 * var(--spacing-md)));
+    max-height: calc(100vh - 2 * var(--spacing-md));
+    overflow: auto;
+  }
+
+  .adm-petals-preview .flower-menu-container,
+  .adm-petals-preview .card-grid {
+    max-width: none;
+  }
 }
 
 .adm-color {
