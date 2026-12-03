@@ -3,6 +3,7 @@ import FlowerMenu from './FlowerMenu';
 import CardGrid from './Cards/CardGrid';
 import useMediaQuery from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../utils/i18n/LanguageContext';
+import { useContent } from '../../utils/content/ContentContext';
 import backgroundImage from '../../assets/images/backgrounds/bg-flower.png';
 import './FlowerSection.css';
 
@@ -12,6 +13,7 @@ import './FlowerSection.css';
 const FlowerSection = () => {
   const isMobile = useMediaQuery('(max-width: 767px)');
   const { t } = useLanguage();
+  const { petals } = useContent();
 
   const handleItemClick = (index) => {
     console.log(`Item ${index} clicked`);
@@ -31,11 +33,12 @@ const FlowerSection = () => {
         <div className="flower-menu-wrapper">
           {isMobile ? (
             <CardGrid
+              items={petals}
               onCardClick={handleItemClick}
               title={t('flowerMenu.title')}
             />
           ) : (
-            <FlowerMenu onPetalClick={handleItemClick} />
+            <FlowerMenu items={petals} onPetalClick={handleItemClick} />
           )}
         </div>
       </div>

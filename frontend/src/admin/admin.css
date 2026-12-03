@@ -422,3 +422,37 @@
   color: #888;
   font-size: 1.5rem;
 }
+
+/* Flower-пелюстки (V2-2) */
+.adm-petals-preview {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  width: min(100%, 300px);
+  margin: 0 0 var(--spacing-md);
+  padding: var(--spacing-sm);
+  background: #fff;
+  border: 1px solid #ddd;
+  pointer-events: none;
+}
+
+.adm-color {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.adm-color input[type='color'] {
+  width: 48px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #bbb;
+}
+
+.adm-color .adm-input {
+  max-width: 120px;
+}
+
+.adm-subrow.adm-subrow-2 {
+  grid-template-columns: 1fr 1fr;
+}

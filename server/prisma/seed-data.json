@@ -412,5 +412,205 @@
       "text": "#youthfutureua",
       "url": "https://www.facebook.com/hashtag/youthfutureua/"
     }
+  ],
+  "petals": [
+    {
+      "id": 1,
+      "text": {
+        "title": "CRAFT",
+        "description": "Web-store of craft",
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "color": "#8B5328",
+      "icon": {
+        "path": "/uploads/petals-icons/craft-ico.svg",
+        "scale": 1.2
+      },
+      "backgroundImage": {
+        "src": "/uploads/petals-bg/craft.png",
+        "offsetX": 0,
+        "offsetY": -20
+      },
+      "route": "/craft"
+    },
+    {
+      "id": 2,
+      "text": {
+        "title": "TOUR",
+        "description": "Travel agency",
+        "offset": {
+          "x": -3,
+          "y": 10
+        }
+      },
+      "color": "#E56963",
+      "icon": {
+        "path": "/uploads/petals-icons/tour-ico.svg",
+        "scale": 1.2
+      },
+      "backgroundImage": {
+        "src": "/uploads/petals-bg/tour.png",
+        "offsetX": 20,
+        "offsetY": -10
+      },
+      "route": "https://www.instagram.com/uncoveringvinnytsia/"
+    },
+    {
+      "id": 3,
+      "text": {
+        "title": "MARYLAND",
+        "description": "School of English language",
+        "offset": {
+          "x": -10,
+          "y": 8
+        }
+      },
+      "color": "#CD73A9",
+      "icon": {
+        "path": "/uploads/petals-icons/mary-land-ico.png",
+        "scale": 1.8
+      },
+      "backgroundImage": {
+        "src": "/uploads/petals-bg/maryland.png",
+        "offsetX": 25,
+        "offsetY": 0
+      },
+      "route": "https://www.facebook.com/groups/MaryLandEnglishSchool"
+    },
+    {
+      "id": 4,
+      "text": {
+        "title": "YOUTHFUTUREUA",
+        "description": "Charitable fund for war victims",
+        "offset": {
+          "x": -8,
+          "y": -10
+        }
+      },
+      "color": "#8253A0",
+      "icon": {
+        "path": "/uploads/petals-icons/youth-futureua-ico.svg",
+        "scale": 1.5
+      },
+      "backgroundImage": {
+        "src": "/uploads/petals-bg/yf.png",
+        "offsetX": 0,
+        "offsetY": 20
+      },
+      "route": "/youth-future"
+    },
+    {
+      "id": 5,
+      "text": {
+        "title": "IMAGEMAPPING",
+        "description": "International rural areas project",
+        "offset": {
+          "x": 0,
+          "y": -15
+        }
+      },
+      "color": "#5979B3",
+      "icon": {
+        "path": "/uploads/petals-icons/imagemapping-ico.png",
+        "scale": 1.3
+      },
+      "backgroundImage": {
+        "src": "/uploads/petals-bg/iamgemapping.png",
+        "offsetX": -20,
+        "offsetY": 20
+      },
+      "route": "/image-mapping"
+    },
+    {
+      "id": 6,
+      "text": {
+        "title": "ЕКО-ЦЕНТР СТІНА",
+        "description": "Sustainable development platform",
+        "offset": {
+          "x": 10,
+          "y": -15
+        }
+      },
+      "color": "#55C1DE",
+      "icon": {
+        "path": "/uploads/petals-icons/stina-ico.svg",
+        "scale": 1.5
+      },
+      "backgroundImage": {
+        "src": "/uploads/petals-bg/stina.png",
+        "offsetX": -30,
+        "offsetY": 10
+      },
+      "route": "/eco-center"
+    },
+    {
+      "id": 7,
+      "text": {
+        "title": "DEVELOPMENT CENTER",
+        "description": "Youth-oriented organization",
+        "offset": {
+          "x": 10,
+          "y": 0
+        }
+      },
+      "color": "#96D019",
+      "icon": {
+        "path": "/uploads/petals-icons/ngo-ico.svg",
+        "scale": 1.75
+      },
+      "backgroundImage": {
+        "src": "/uploads/petals-bg/ngo.png",
+        "offsetX": -25,
+        "offsetY": -10
+      },
+      "route": "/development"
+    },
+    {
+      "id": 8,
+      "text": {
+        "title": "STUDIO",
+        "description": "Media production studio",
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "color": "#5AB174",
+      "icon": {
+        "path": "/uploads/petals-icons/studio-ico.png",
+        "scale": 1.3
+      },
+      "backgroundImage": {
+        "src": "/uploads/petals-bg/studio.png",
+        "offsetX": -15,
+        "offsetY": -25
+      },
+      "route": "/studio"
+    },
+    {
+      "id": 9,
+      "text": {
+        "title": "SESU",
+        "description": "Social art cafe",
+        "offset": {
+          "x": 0,
+          "y": 15
+        }
+      },
+      "color": "#EAC033",
+      "icon": {
+        "path": "/uploads/petals-icons/sesu-ico.svg",
+        "scale": 1.8
+      },
+      "backgroundImage": {
+        "src": "/uploads/petals-bg/sesu.png",
+        "offsetX": 10,
+        "offsetY": -20
+      },
+      "route": "/sesu"
+    }
   ]
 }

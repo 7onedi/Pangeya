@@ -6,7 +6,7 @@ import { dirname, join, parse, resolve, sep } from 'node:path';
 import { requireAdmin } from './auth.js';
 
 // Куди можна завантажувати. Шлях у БД і в Content: /uploads/<folder>/<file>
-export const FOLDERS = ['team', 'projects', 'partners', 'gallery'];
+export const FOLDERS = ['team', 'projects', 'partners', 'gallery', 'petals-icons', 'petals-bg'];
 
 const PREFIX = '/uploads/';
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
