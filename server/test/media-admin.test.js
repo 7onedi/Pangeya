@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import cookie from '@fastify/cookie';
 import sharp from 'sharp';
 import { buildApp } from '../src/app.js';
-import mediaAdmin, { detectType, safeStem } from '../src/media-admin.js';
+import mediaAdmin, { isSupportedImage, safeStem } from '../src/media-admin.js';
 
 const SECRET = 'test-secret-test-secret-test-secret';
 const MB = 1024 * 1024;
@@ -64,10 +64,11 @@ const png = (width, height) =>
 
 const pdf = (extra = 0) => Buffer.concat([Buffer.from('%PDF-1.4\n%test\n'), Buffer.alloc(extra, 0x20)]);
 
-test('detectType reads magic bytes, not names', () => {
-  assert.equal(detectType(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')), null);
-  assert.equal(detectType(Buffer.from('MZ\x90\x00\x03\x00\x00\x00\x04\x00\x00\x00')), null);
-  assert.equal(detectType(pdf()), 'pdf');
+test('isSupportedImage reads magic bytes, not names', async () => {
+  assert.equal(isSupportedImage(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')), false);
+  assert.equal(isSupportedImage(Buffer.from('MZ\x90\x00\x03\x00\x00\x00\x04\x00\x00\x00')), false);
+  assert.equal(isSupportedImage(pdf()), false);
+  assert.equal(isSupportedImage(await png(10, 10)), true);
 });
 
 test('safeStem never keeps path parts or odd characters', () => {
@@ -89,7 +90,7 @@ test('image is downscaled to 1600px, converted to webp and registered in Media',
   assert.equal(res.statusCode, 201);
   const body = res.json();
   assert.match(body.path, /^\/uploads\/team\/team-photo-[0-9a-f]{8}\.webp$/);
-  assert.deepEqual([body.w, body.h, body.type], [1600, 800, 'image']);
+  assert.deepEqual([body.w, body.h], [1600, 800]);
 
   const saved = join(uploadsDir, body.path.replace('/uploads/', ''));
   assert.ok(existsSync(saved));
@@ -115,15 +116,11 @@ test('client-supplied name cannot escape the folder', async () => {
   assert.match(res.json().path, /^\/uploads\/team\/passwd-[0-9a-f]{8}\.webp$/);
 });
 
-test('pdf is stored as-is', async () => {
+test('pdf is rejected: documents are linked (Google Drive), not uploaded', async () => {
   const { app } = await makeApp();
-  const content = pdf(1000);
-  const res = await upload(app, 'Presentation.pdf', content, { folder: 'projects' });
-  assert.equal(res.statusCode, 201);
-  const body = res.json();
-  assert.match(body.path, /^\/uploads\/projects\/presentation-[0-9a-f]{8}\.pdf$/);
-  assert.deepEqual([body.w, body.h, body.type], [null, null, 'pdf']);
-  assert.ok(readFileSync(join(uploadsDir, body.path.replace('/uploads/', ''))).equals(content));
+  const res = await upload(app, 'Presentation.pdf', pdf(1000), { folder: 'projects' });
+  assert.equal(res.statusCode, 415);
+  assert.deepEqual(res.json().allowed, ['jpeg', 'png', 'webp']);
 });
 
 test('rejects svg, executables and text even when named .png', async () => {
@@ -140,11 +137,12 @@ test('rejects a corrupt image with valid magic bytes', async () => {
   assert.equal(res.json().error, 'invalid_image');
 });
 
-test('size limits: image over 10 MB and pdf over 20 MB -> 413', async () => {
+test('image over 10 MB -> 413', async () => {
   const { app } = await makeApp();
   const bigImage = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(11 * MB)]);
-  assert.equal((await upload(app, 'big.jpg', bigImage)).statusCode, 413);
-  assert.equal((await upload(app, 'big.pdf', pdf(21 * MB), { folder: 'projects' })).statusCode, 413);
+  const res = await upload(app, 'big.jpg', bigImage);
+  assert.equal(res.statusCode, 413);
+  assert.equal(res.json().error, 'file_too_large');
 });
 
 test('unknown folder and missing file -> 400', async () => {

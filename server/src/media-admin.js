@@ -10,7 +10,6 @@ export const FOLDERS = ['team', 'projects', 'partners', 'gallery'];
 
 const PREFIX = '/uploads/';
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const MAX_PDF_BYTES = 20 * 1024 * 1024;
 const MAX_IMAGE_SIDE = 1600; // довша сторона після стиснення
 const MAX_INPUT_PIXELS = 40_000_000; // захист від «бомб» розпакування
 const WEBP_QUALITY = 85;
@@ -21,14 +20,12 @@ sharp.concurrency(1);
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-// Тип визначаємо за вмістом, а не за іменем чи Content-Type від клієнта
-export const detectType = (buf) => {
-  if (buf.length < 12) return null;
-  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image';
-  if (buf.subarray(0, 8).equals(PNG_MAGIC)) return 'image';
-  if (buf.subarray(0, 4).toString('latin1') === 'RIFF' && buf.subarray(8, 12).toString('latin1') === 'WEBP') return 'image';
-  if (buf.subarray(0, 5).toString('latin1') === '%PDF-') return 'pdf';
-  return null;
+// Формат визначаємо за вмістом, а не за іменем чи Content-Type від клієнта
+export const isSupportedImage = (buf) => {
+  if (buf.length < 12) return false;
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return true; // JPEG
+  if (buf.subarray(0, 8).equals(PNG_MAGIC)) return true;
+  return buf.subarray(0, 4).toString('latin1') === 'RIFF' && buf.subarray(8, 12).toString('latin1') === 'WEBP';
 };
 
 // Ім'я файлу від клієнта не використовуємо як шлях: лише безпечна «основа» + випадковий суфікс
@@ -47,12 +44,12 @@ const DELETABLE_PATH = /^\/uploads\/[a-z0-9_-]+\/[A-Za-z0-9][A-Za-z0-9._-]*$/;
  * POST   /api/admin/media?folder=team   multipart, поле "file"  ->  { path, w, h, size, type }
  * DELETE /api/admin/media?path=/uploads/team/x.webp              ->  { ok: true }  (409, якщо файл використовується)
  *
- * Фото: перевірка за вмістом, автоповорот за EXIF, ресайз до 1600px, WebP, метадані (GPS тощо) прибираються.
- * PDF: перевірка сигнатури, без змін. Ліміти: фото 10 МБ, PDF 20 МБ.
+ * Лише фото (JPEG, PNG, WebP, до 10 МБ): перевірка за вмістом, автоповорот за EXIF, ресайз до 1600px,
+ * WebP, метадані (GPS тощо) прибираються. PDF не завантажуємо: у контенті це посилання (Google Drive).
  */
 export default async function mediaAdmin(app, { prisma, uploadsDir }) {
   const root = resolve(uploadsDir);
-  await app.register(multipart, { limits: { fileSize: MAX_PDF_BYTES, files: 1, fields: 5, parts: 6 } });
+  await app.register(multipart, { limits: { fileSize: MAX_IMAGE_BYTES, files: 1, fields: 5, parts: 6 } });
 
   app.post(
     '/api/admin/media',
@@ -76,38 +73,30 @@ export default async function mediaAdmin(app, { prisma, uploadsDir }) {
         buf = await part.toBuffer();
       } catch (err) {
         if (err.code === 'FST_REQ_FILE_TOO_LARGE') {
-          return reply.code(413).send({ error: 'file_too_large', maxBytes: MAX_PDF_BYTES });
+          return reply.code(413).send({ error: 'file_too_large', maxBytes: MAX_IMAGE_BYTES });
         }
         throw err;
       }
 
-      const type = detectType(buf);
-      if (!type) return reply.code(415).send({ error: 'unsupported_type', allowed: ['jpeg', 'png', 'webp', 'pdf'] });
-      const limit = type === 'pdf' ? MAX_PDF_BYTES : MAX_IMAGE_BYTES;
-      if (buf.length > limit) return reply.code(413).send({ error: 'file_too_large', maxBytes: limit });
-
-      let data = buf;
-      let ext = 'pdf';
-      let w = null;
-      let h = null;
-      if (type === 'image') {
-        try {
-          const out = await sharp(buf, { limitInputPixels: MAX_INPUT_PIXELS, failOn: 'error' })
-            .rotate()
-            .resize({ width: MAX_IMAGE_SIDE, height: MAX_IMAGE_SIDE, fit: 'inside', withoutEnlargement: true })
-            .webp({ quality: WEBP_QUALITY })
-            .toBuffer({ resolveWithObject: true });
-          data = out.data;
-          ext = 'webp';
-          w = out.info.width;
-          h = out.info.height;
-        } catch (err) {
-          req.log.warn({ err }, 'image processing failed');
-          return reply.code(422).send({ error: 'invalid_image' });
-        }
+      if (!isSupportedImage(buf)) {
+        return reply.code(415).send({ error: 'unsupported_type', allowed: ['jpeg', 'png', 'webp'] });
       }
 
-      const rel = `${req.query.folder}/${safeStem(part.filename)}-${randomBytes(4).toString('hex')}.${ext}`;
+      let out;
+      try {
+        out = await sharp(buf, { limitInputPixels: MAX_INPUT_PIXELS, failOn: 'error' })
+          .rotate()
+          .resize({ width: MAX_IMAGE_SIDE, height: MAX_IMAGE_SIDE, fit: 'inside', withoutEnlargement: true })
+          .webp({ quality: WEBP_QUALITY })
+          .toBuffer({ resolveWithObject: true });
+      } catch (err) {
+        req.log.warn({ err }, 'image processing failed');
+        return reply.code(422).send({ error: 'invalid_image' });
+      }
+      const { data, info } = out;
+      const { width: w, height: h } = info;
+
+      const rel = `${req.query.folder}/${safeStem(part.filename)}-${randomBytes(4).toString('hex')}.webp`;
       const abs = join(root, rel);
       await mkdir(dirname(abs), { recursive: true });
       await writeFile(abs, data, { flag: 'wx' });
@@ -124,7 +113,7 @@ export default async function mediaAdmin(app, { prisma, uploadsDir }) {
         throw err;
       }
 
-      return reply.code(201).send({ path, w, h, size: data.length, type });
+      return reply.code(201).send({ path, w, h, size: data.length });
     }
   );
 
