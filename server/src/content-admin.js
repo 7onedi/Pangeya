@@ -48,6 +48,24 @@ const galleryItem = z
     }
   });
 
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Потрібен колір у форматі #RRGGBB');
+const shift = z.number().min(-100).max(100);
+
+// Пелюстка Flower-меню; форма збігається з menuItems у components/Flower/config.js.
+// route — внутрішній шлях або https-посилання; без нього пелюстка не клікабельна.
+const petal = z.object({
+  id,
+  text: z.object({
+    title: text(60),
+    description: z.string().trim().max(120),
+    offset: z.object({ x: shift, y: shift }),
+  }),
+  color: hexColor,
+  icon: z.object({ path: link, scale: z.number().min(0.5).max(3) }),
+  backgroundImage: z.object({ src: link, offsetX: shift, offsetY: shift }),
+  route: link.optional(),
+});
+
 const socialType = z.enum(['facebook', 'instagram', 'email', 'telegram', 'github', 'website']);
 
 export const schemas = {
@@ -73,6 +91,7 @@ export const schemas = {
   projects: list(z.object({ id, title: bi(200), image: link, downloadUrl: link })),
   partners: list(z.object({ id, name: text(200), logo: link, url: link, altText: text(200) })),
   gallery: list(z.array(galleryItem).min(1).max(12)),
+  petals: z.array(petal).min(1).max(12),
   tags: list(z.object({ id, text: text(100), url: link })),
 };
 

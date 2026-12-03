@@ -11,6 +11,7 @@ import {
   socialTags,
   galleryPages,
 } from '../../config';
+import { menuItems } from '../../components/Flower/config';
 import './ContentLoader.css';
 
 const API_BASE = process.env.REACT_APP_API_URL || '';
@@ -80,6 +81,7 @@ export const ContentProvider = ({ children }) => {
       partners: pick('partners', partners),
       socialTags: pick('tags', socialTags),
       galleryPages: pick('gallery', galleryPages),
+      petals: pick('petals', menuItems),
     };
   }, [api]);
 

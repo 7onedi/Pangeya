@@ -36,8 +36,22 @@ const nextId = (items) => items.reduce((max, it) => Math.max(max, it.id), 0) + 1
  * newItem      — (id) => порожній елемент
  * validateItem — (item) => текст помилки або '' (префікс «№N «назва»:» додається автоматично)
  * renderItem   — (item, set) => поля; set(patch) оновлює частину елемента
+ * renderAbove   — (items) => вузол над списком (необов'язково)
+ * allowAddRemove — false ховає «Додати» і «Видалити» (за замовчуванням true)
  */
-export default function ListSection({ contentKey, title, hint, addLabel, emptyTitle, itemTitle, newItem, validateItem, renderItem }) {
+export default function ListSection({
+  contentKey,
+  title,
+  hint,
+  addLabel,
+  emptyTitle,
+  itemTitle,
+  newItem,
+  validateItem,
+  renderItem,
+  renderAbove, // (items) => вузол над списком, наприклад прев'ю
+  allowAddRemove = true, // false: фіксований набір елементів, лише редагування і порядок
+}) {
   const [defaults] = useState(() => ({ [contentKey]: [] }));
   const [confirmingId, setConfirmingId] = useState(null);
 
@@ -80,6 +94,7 @@ export default function ListSection({ contentKey, title, hint, addLabel, emptyTi
             save(contentKey);
           }}
         >
+          {renderAbove?.(items)}
           {items.length === 0 && <p className="adm-hint">Список порожній.</p>}
           <ol className="adm-items">
             {items.map((item, index) => (
@@ -95,7 +110,8 @@ export default function ListSection({ contentKey, title, hint, addLabel, emptyTi
                     <button type="button" className="adm-btn" aria-label="Опустити нижче" disabled={index === items.length - 1} onClick={() => move(index, 1)}>
                       ↓
                     </button>
-                    {confirmingId === item.id ? (
+                    {allowAddRemove &&
+                      (confirmingId === item.id ? (
                       <>
                         <span>Видалити?</span>
                         <button type="button" className="adm-btn adm-btn-danger" onClick={() => remove(index)}>
@@ -109,18 +125,20 @@ export default function ListSection({ contentKey, title, hint, addLabel, emptyTi
                       <button type="button" className="adm-btn adm-btn-danger" onClick={() => setConfirmingId(item.id)}>
                         Видалити
                       </button>
-                    )}
+                      ))}
                   </div>
                 </div>
                 <div className="adm-item-body">{renderItem(item, (patch) => update(index, patch))}</div>
               </li>
             ))}
           </ol>
-          <button type="button" className="adm-btn" disabled={items.length >= MAX_ITEMS} onClick={() => set([...items, newItem(nextId(items))])}>
-            {addLabel}
-          </button>
+          {allowAddRemove && (
+            <button type="button" className="adm-btn" disabled={items.length >= MAX_ITEMS} onClick={() => set([...items, newItem(nextId(items))])}>
+              {addLabel}
+            </button>
+          )}
           <p className="adm-hint adm-count">
-            {items.length} з {MAX_ITEMS}. Зміни потрапляють на сайт після кнопки «Зберегти».
+            {allowAddRemove && `${items.length} з ${MAX_ITEMS}. `}Зміни потрапляють на сайт після кнопки «Зберегти».
           </p>
           {meta[contentKey]?.error && (
             <p className="adm-error" role="alert">

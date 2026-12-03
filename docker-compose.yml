@@ -24,6 +24,7 @@ services:
       - /app/node_modules
       - pangeya-data:/data
       - ./frontend/src/assets/images:/seed-images:ro
+      - ./frontend/src/assets:/seed-assets:ro
     environment:
       - DATABASE_URL=file:/data/pangeya.db
     networks:

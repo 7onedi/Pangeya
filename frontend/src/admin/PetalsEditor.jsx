@@ -1,0 +1,120 @@
+import { useEffect, useId, useRef } from 'react';
+import FlowerMenu from '../components/Flower/FlowerMenu';
+import { mediaUrl } from './adminApi';
+import FileField from './FileField';
+import { TextInput } from './forms';
+import ListSection from './ListSection';
+import { isSitePath, isWebUrl } from './validators';
+
+const MAX_TITLE = 60; // як у схемі сервера (content-admin.js)
+const MAX_DESCRIPTION = 120;
+const MAX_SHIFT = 100;
+const SCALE = { min: 0.5, max: 3 };
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+const isNum = (v, min, max) => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
+
+const validatePetal = (p) => {
+  if (!p.text.title) return 'вкажіть назву';
+  if (p.text.title.length > MAX_TITLE) return `назва задовга (максимум ${MAX_TITLE} символів)`;
+  if (p.text.description.length > MAX_DESCRIPTION) return `опис задовгий (максимум ${MAX_DESCRIPTION} символів)`;
+  if (!HEX.test(p.color)) return 'колір має бути у форматі #RRGGBB';
+  if (!p.icon.path) return 'завантажте іконку';
+  if (!isNum(p.icon.scale, SCALE.min, SCALE.max)) return `масштаб іконки від ${SCALE.min} до ${SCALE.max}`;
+  if (!p.backgroundImage.src) return 'завантажте фон пелюстки';
+  const shifts = [p.text.offset.x, p.text.offset.y, p.backgroundImage.offsetX, p.backgroundImage.offsetY];
+  if (!shifts.every((v) => isNum(v, -MAX_SHIFT, MAX_SHIFT))) return `зсуви мають бути числами від -${MAX_SHIFT} до ${MAX_SHIFT}`;
+  if (p.route && !isWebUrl(p.route) && !isSitePath(p.route)) return 'посилання має бути шляхом на сайті (/craft) або починатися з https://';
+  return '';
+};
+
+// Порожнє поле лишається порожнім (щоб можна було стерти і ввести заново), валідація не пропустить його
+const NumberField = ({ label, value, onChange, step = 1, min, max }) => (
+  <TextInput
+    type="number"
+    inputMode="decimal"
+    label={label}
+    step={step}
+    min={min}
+    max={max}
+    value={value}
+    onChange={(v) => onChange(v === '' ? '' : Number(v))}
+  />
+);
+
+const ColorField = ({ label, value, onChange }) => {
+  const id = useId();
+  return (
+    <div className="adm-field">
+      <label htmlFor={id}>{label}</label>
+      <div className="adm-color">
+        <input id={id} type="color" value={HEX.test(value) ? value.toLowerCase() : '#000000'} onChange={(e) => onChange(e.target.value)} />
+        <input className="adm-input" aria-label={`${label} (HEX)`} value={value} maxLength={7} onChange={(e) => onChange(e.target.value)} />
+      </div>
+    </div>
+  );
+};
+
+// Прев'ю: та сама FlowerMenu, що на сайті, з поточними (ще не збереженими) значеннями.
+// Лише для перегляду: кліки і фокус вимкнені, щоб пелюстка не переходила за посиланням.
+const PetalsPreview = ({ items }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (ref.current) ref.current.inert = true;
+  });
+  const withApi = items.map((p) => ({
+    ...p,
+    icon: { ...p.icon, path: mediaUrl(p.icon.path) },
+    backgroundImage: { ...p.backgroundImage, src: mediaUrl(p.backgroundImage.src) },
+  }));
+  return (
+    <div className="adm-petals-preview" ref={ref} aria-label="Прев’ю квітки">
+      <FlowerMenu items={withApi} />
+    </div>
+  );
+};
+
+export default function PetalsEditor() {
+  return (
+    <ListSection
+      contentKey="petals"
+      title="Flower-пелюстки"
+      hint="Пелюстки квітки на головній (і картки на телефоні). Кількість фіксована: можна змінювати вигляд, посилання і порядок. Порядок задає розташування по колу, починаючи зверху за годинниковою стрілкою."
+      emptyTitle="Пелюстка"
+      allowAddRemove={false}
+      itemTitle={(p) => p.text?.title}
+      validateItem={validatePetal}
+      renderAbove={(items) => items.length > 0 && <PetalsPreview items={items} />}
+      renderItem={(p, set) => {
+        const setText = (patch) => set({ text: { ...p.text, ...patch } });
+        const setOffset = (patch) => setText({ offset: { ...p.text.offset, ...patch } });
+        const setIcon = (patch) => set({ icon: { ...p.icon, ...patch } });
+        const setBg = (patch) => set({ backgroundImage: { ...p.backgroundImage, ...patch } });
+        return (
+          <>
+            <TextInput label="Назва" value={p.text.title} onChange={(title) => setText({ title })} />
+            <TextInput label="Опис (показується при наведенні)" value={p.text.description} onChange={(description) => setText({ description })} />
+            <TextInput
+              label="Посилання"
+              placeholder="/craft або https://…"
+              value={p.route ?? ''}
+              onChange={(route) => set({ route: route === '' ? undefined : route })}
+            />
+            <ColorField label="Колір пелюстки" value={p.color} onChange={(color) => set({ color })} />
+            <FileField label="Іконка" folder="petals-icons" value={p.icon.path} onChange={(path) => setIcon({ path })} />
+            <NumberField label="Масштаб іконки" step={0.05} min={SCALE.min} max={SCALE.max} value={p.icon.scale} onChange={(scale) => setIcon({ scale })} />
+            <FileField label="Фон пелюстки" folder="petals-bg" value={p.backgroundImage.src} onChange={(src) => setBg({ src })} />
+            <div className="adm-subrow adm-subrow-2">
+              <NumberField label="Зсув фону X" min={-MAX_SHIFT} max={MAX_SHIFT} value={p.backgroundImage.offsetX} onChange={(offsetX) => setBg({ offsetX })} />
+              <NumberField label="Зсув фону Y" min={-MAX_SHIFT} max={MAX_SHIFT} value={p.backgroundImage.offsetY} onChange={(offsetY) => setBg({ offsetY })} />
+            </div>
+            <div className="adm-subrow adm-subrow-2">
+              <NumberField label="Зсув тексту X" min={-MAX_SHIFT} max={MAX_SHIFT} value={p.text.offset.x} onChange={(x) => setOffset({ x })} />
+              <NumberField label="Зсув тексту Y" min={-MAX_SHIFT} max={MAX_SHIFT} value={p.text.offset.y} onChange={(y) => setOffset({ y })} />
+            </div>
+          </>
+        );
+      }}
+    />
+  );
+}
