@@ -52,6 +52,23 @@ export const LangField = ({ label, value, onChange, error, multiline = false, ro
   );
 };
 
+// Кнопка «Зберегти» і статус збереження
+export const SaveActions = ({ dirty, saving, ok }) => (
+  <div className="adm-actions">
+    <button type="submit" disabled={!dirty || saving}>
+      {saving ? 'Збереження…' : 'Зберегти'}
+    </button>
+    {ok && (
+      <span className="adm-ok" role="status">
+        Збережено
+        <a href={`${process.env.PUBLIC_URL}/`} target="_blank" rel="noreferrer">
+          Відкрити сайт
+        </a>
+      </span>
+    )}
+  </div>
+);
+
 // Блок форми з власною кнопкою «Зберегти» і статусом збереження.
 // onSubmit викликається без аргументів; noValidate — щоб повідомлення про помилки показували ми, а не браузер.
 export const SaveForm = ({ legend, hint, error, dirty, saving, ok, onSubmit, children }) => (
@@ -72,21 +89,25 @@ export const SaveForm = ({ legend, hint, error, dirty, saving, ok, onSubmit, chi
         </p>
       )}
     </fieldset>
-    <div className="adm-actions">
-      <button type="submit" disabled={!dirty || saving}>
-        {saving ? 'Збереження…' : 'Зберегти'}
-      </button>
-      {ok && (
-        <span className="adm-ok" role="status">
-          Збережено
-          <a href={`${process.env.PUBLIC_URL}/`} target="_blank" rel="noreferrer">
-            Відкрити сайт
-          </a>
-        </span>
-      )}
-    </div>
+    <SaveActions dirty={dirty} saving={saving} ok={ok} />
   </form>
 );
+
+// options: [{ value, label }]
+export const Select = ({ label, value, onChange, options, ...rest }) => {
+  const id = useId();
+  return (
+    <Field label={label} id={id}>
+      <select id={id} className="adm-input" value={value} onChange={(e) => onChange(e.target.value)} {...rest}>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </Field>
+  );
+};
 
 // Стан завантаження / помилка з повтором. Для status === 'ready' нічого не показує.
 export const EditorStatus = ({ status, onRetry }) => {
