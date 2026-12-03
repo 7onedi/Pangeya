@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
 import HomePage from './components/Home/HomePage';
+import { ContentProvider } from './utils/content/ContentContext';
 
 // Адмінка вантажиться окремим чанком і не потрапляє в публічний бандл
 const AdminApp = lazy(() => import('./admin/AdminApp'));
@@ -12,7 +13,14 @@ function App() {
     <BrowserRouter basename={process.env.PUBLIC_URL}>
       <div className="App">
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/"
+            element={
+              <ContentProvider>
+                <HomePage />
+              </ContentProvider>
+            }
+          />
           <Route
             path="/admin/*"
             element={

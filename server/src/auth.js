@@ -55,4 +55,7 @@ export default async function authRoutes(app) {
   app.post('/api/admin/logout', async (req, reply) => {
     reply.clearCookie(COOKIE, cookieOpts()).send({ ok: true });
   });
+
+  // Перевірка сесії для фронтенду: 200 якщо залогінений, інакше 401 (requireAdmin)
+  app.get('/api/admin/me', { preHandler: requireAdmin }, async () => ({ ok: true }));
 }
