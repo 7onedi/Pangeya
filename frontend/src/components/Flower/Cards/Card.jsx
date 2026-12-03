@@ -10,7 +10,7 @@ import './Card.css';
  */
 const Card = ({ item, onClick }) => {
   // Extract necessary props from the item
-  const { text, color, backgroundImage, icon } = item;
+  const { text, color, backgroundImage, icon, route } = item;
   const title = text.title;
   const description = text.description;
   
@@ -29,11 +29,34 @@ const Card = ({ item, onClick }) => {
     }
   }
   
+  // Як у Petal: зовнішнє посилання відкривається в новій вкладці, внутрішнє у цій
+  const go = (e) => {
+    if (onClick) onClick(e);
+    if (!route) return;
+    if (route.startsWith('http://') || route.startsWith('https://')) {
+      window.open(route, '_blank', 'noopener,noreferrer');
+    } else {
+      window.location.href = route;
+    }
+  };
+
   return (
     <div 
       className="flower-card"
-      onClick={onClick}
+      onClick={go}
+      {...(route && {
+        role: 'link',
+        tabIndex: 0,
+        'aria-label': `${title}${description ? ` - ${description}` : ''}`,
+        onKeyDown: (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            go(e);
+          }
+        },
+      })}
       style={{
+        ...(route && { cursor: 'pointer' }),
         '--card-color': bgColor,
         backgroundImage: bgImageSrc ? `url(${bgImageSrc})` : 'none',
         backgroundSize: 'cover',

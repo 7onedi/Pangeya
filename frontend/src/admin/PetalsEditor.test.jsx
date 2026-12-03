@@ -67,14 +67,14 @@ test('колір, масштаб і зсуви зберігаються числ
   await open();
   type(item(0), 'Колір пелюстки (HEX)', '#112233');
   type(item(0), 'Масштаб іконки', '1.5');
-  type(item(0), 'Зсув фону X', '-30');
+  type(item(0), 'Зсув тексту X', '-30');
   type(item(0), 'Зсув тексту Y', '7');
   save();
   await waitFor(() => expect(calls('PUT')).toHaveLength(1));
   const p = putBody()[0];
   expect(p.color).toBe('#112233');
   expect(p.icon.scale).toBe(1.5);
-  expect(p.backgroundImage.offsetX).toBe(-30);
+  expect(p.text.offset.x).toBe(-30);
   expect(p.text.offset.y).toBe(7);
 });
 
@@ -119,9 +119,30 @@ test('іконка: файл іде в petals-icons, після збережен
   expect(decodeURIComponent(calls('DELETE')[0][0])).toContain('/uploads/petals-icons/1.svg');
 });
 
-test('фон: файл іде в petals-bg', async () => {
+test('фон: лише завантаження картинки, без полів зсуву', async () => {
   await open();
-  fireEvent.change(item(1).getByLabelText('Фон пелюстки'), { target: { files: [new File(['x'], 'bg.png', { type: 'image/png' })] } });
+  expect(screen.queryByLabelText(/Зсув фону/)).toBeNull();
+  expect(item(0).getByLabelText('Фон пелюстки')).toBeInTheDocument();
+});
+
+test('фон: файл іде в petals-bg, зсуви скидаються, щоб центр картинки був у центрі', async () => {
+  await open();
+  fireEvent.change(item(0).getByLabelText('Фон пелюстки'), { target: { files: [new File(['x'], 'bg.png', { type: 'image/png' })] } });
   await waitFor(() => expect(calls('POST')).toHaveLength(1));
   expect(calls('POST')[0][0]).toContain('folder=petals-bg');
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Зберегти' })).toBeEnabled());
+  save();
+  await waitFor(() => expect(calls('PUT')).toHaveLength(1));
+  expect(putBody()[0].backgroundImage).toEqual({ src: NEW_PATH, offsetX: 0, offsetY: 0 });
+  expect(putBody()[1].backgroundImage.offsetY).toBe(-20); // інші пелюстки не змінились
+});
+
+test('прев’ю має вкладки «Колесо» і «Мобільні картки»', async () => {
+  await open();
+  const preview = screen.getByLabelText('Прев’ю квітки');
+  expect(preview.querySelector('svg.flower-menu')).not.toBeNull();
+  fireEvent.click(screen.getByRole('tab', { name: 'Мобільні картки' }));
+  expect(preview.querySelector('svg.flower-menu')).toBeNull();
+  expect(preview.querySelectorAll('.flower-card')).toHaveLength(2);
+  expect(within(preview).getByText('CRAFT')).toBeInTheDocument();
 });
