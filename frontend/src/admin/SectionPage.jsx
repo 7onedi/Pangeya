@@ -3,12 +3,20 @@ import { sections } from './sections';
 import MissionVisionEditor from './MissionVisionEditor';
 import ContactsEditor from './ContactsEditor';
 import JoinUsEditor from './JoinUsEditor';
+import TeamEditor from './TeamEditor';
+import ProjectsEditor from './ProjectsEditor';
+import PartnersEditor from './PartnersEditor';
+import TagsEditor from './TagsEditor';
 
 // Редактори розділів за path з sections.js; решта поки заглушки
 const editors = {
   'mission-vision': MissionVisionEditor,
   contacts: ContactsEditor,
   'join-us': JoinUsEditor,
+  team: TeamEditor,
+  projects: ProjectsEditor,
+  partners: PartnersEditor,
+  tags: TagsEditor,
 };
 
 // Заглушка: редактори розділів підключаються в наступних задачах

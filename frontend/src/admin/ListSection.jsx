@@ -1,0 +1,135 @@
+import { useState } from 'react';
+import { deleteMedia } from './adminApi';
+import { EditorStatus, SaveActions } from './forms';
+import { useContentEditor } from './useContentEditor';
+
+const MAX_ITEMS = 100; // як у схемі сервера (content-admin.js)
+
+const collectUploads = (value, out = new Set()) => {
+  if (typeof value === 'string') {
+    if (value.startsWith('/uploads/')) out.add(value);
+  } else if (Array.isArray(value)) {
+    value.forEach((v) => collectUploads(v, out));
+  } else if (value && typeof value === 'object') {
+    Object.values(value).forEach((v) => collectUploads(v, out));
+  }
+  return out;
+};
+
+// Після збереження прибираємо файли, яких у списку більше немає (видалені елементи, замінені фото).
+// Це «найкраща спроба»: сервер відмовить (409), якщо файл ще десь використовується, і це нормально.
+const removeUnusedUploads = (key, next, previous) => {
+  const stillUsed = collectUploads(next);
+  [...collectUploads(previous)]
+    .filter((path) => !stillUsed.has(path))
+    .forEach((path) => deleteMedia(path).catch(() => {}));
+};
+
+const nextId = (items) => items.reduce((max, it) => Math.max(max, it.id), 0) + 1;
+
+/**
+ * Універсальний редактор списку для одного ключа Content (team, projects, partners, tags).
+ * Додавання, видалення з підтвердженням, зміна порядку кнопками, одне збереження на весь список.
+ *
+ * contentKey   — ключ у Content
+ * itemTitle    — (item) => рядок для заголовка картки
+ * newItem      — (id) => порожній елемент
+ * validateItem — (item) => текст помилки або '' (префікс «№N «назва»:» додається автоматично)
+ * renderItem   — (item, set) => поля; set(patch) оновлює частину елемента
+ */
+export default function ListSection({ contentKey, title, hint, addLabel, emptyTitle, itemTitle, newItem, validateItem, renderItem }) {
+  const [defaults] = useState(() => ({ [contentKey]: [] }));
+  const [confirmingId, setConfirmingId] = useState(null);
+
+  const validate = (key, list) => {
+    for (let i = 0; i < list.length; i += 1) {
+      const problem = validateItem(list[i]);
+      if (problem) return `№${i + 1} «${itemTitle(list[i]) || emptyTitle}»: ${problem}`;
+    }
+    return '';
+  };
+
+  const { status, values, meta, setValue, isDirty, save, reload } = useContentEditor(defaults, {
+    validate,
+    onSaved: removeUnusedUploads,
+  });
+
+  const items = values[contentKey] ?? [];
+  const set = (next) => setValue(contentKey, next);
+  const update = (index, patch) => set(items.map((it, i) => (i === index ? { ...it, ...patch } : it)));
+  const move = (index, delta) => {
+    const next = [...items];
+    [next[index], next[index + delta]] = [next[index + delta], next[index]];
+    set(next);
+  };
+  const remove = (index) => {
+    set(items.filter((_, i) => i !== index));
+    setConfirmingId(null);
+  };
+
+  return (
+    <>
+      <h1>{title}</h1>
+      {hint && <p className="adm-hint">{hint}</p>}
+      <EditorStatus status={status} onRetry={reload} />
+      {status === 'ready' && (
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            save(contentKey);
+          }}
+        >
+          {items.length === 0 && <p className="adm-hint">Список порожній.</p>}
+          <ol className="adm-items">
+            {items.map((item, index) => (
+              <li className="adm-item" key={item.id}>
+                <div className="adm-item-head">
+                  <span className="adm-item-title">
+                    {index + 1}. {itemTitle(item) || emptyTitle}
+                  </span>
+                  <div className="adm-item-tools">
+                    <button type="button" className="adm-btn" aria-label="Підняти вище" disabled={index === 0} onClick={() => move(index, -1)}>
+                      ↑
+                    </button>
+                    <button type="button" className="adm-btn" aria-label="Опустити нижче" disabled={index === items.length - 1} onClick={() => move(index, 1)}>
+                      ↓
+                    </button>
+                    {confirmingId === item.id ? (
+                      <>
+                        <span>Видалити?</span>
+                        <button type="button" className="adm-btn adm-btn-danger" onClick={() => remove(index)}>
+                          Так, видалити
+                        </button>
+                        <button type="button" className="adm-btn" onClick={() => setConfirmingId(null)}>
+                          Скасувати
+                        </button>
+                      </>
+                    ) : (
+                      <button type="button" className="adm-btn adm-btn-danger" onClick={() => setConfirmingId(item.id)}>
+                        Видалити
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className="adm-item-body">{renderItem(item, (patch) => update(index, patch))}</div>
+              </li>
+            ))}
+          </ol>
+          <button type="button" className="adm-btn" disabled={items.length >= MAX_ITEMS} onClick={() => set([...items, newItem(nextId(items))])}>
+            {addLabel}
+          </button>
+          <p className="adm-hint adm-count">
+            {items.length} з {MAX_ITEMS}. Зміни потрапляють на сайт після кнопки «Зберегти».
+          </p>
+          {meta[contentKey]?.error && (
+            <p className="adm-error" role="alert">
+              {meta[contentKey].error}
+            </p>
+          )}
+          <SaveActions dirty={isDirty(contentKey)} saving={meta[contentKey]?.saving} ok={meta[contentKey]?.ok} />
+        </form>
+      )}
+    </>
+  );
+}

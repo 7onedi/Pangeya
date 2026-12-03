@@ -14,3 +14,6 @@ export const isWebUrl = (value) => {
 
 export const isEmail = (value) =>
   typeof value === 'string' && value.length <= MAX_EMAIL && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+// Відносний шлях на цьому ж сайті (наприклад, старе /downloads/x.pdf). Нові значення краще давати як https-посилання.
+export const isSitePath = (value) => typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') && value.length <= MAX_LINK;
