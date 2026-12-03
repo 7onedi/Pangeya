@@ -8,3 +8,9 @@ export const adminFetch = (path, { headers, ...options } = {}) =>
     ...options,
     headers: options.body ? { 'Content-Type': 'application/json', ...headers } : headers,
   });
+
+// Поточний контент: той самий публічний ендпоінт, що читає сайт
+export const fetchContent = () => fetch(`${API_BASE}/api/content`);
+
+export const saveContent = (key, data) =>
+  adminFetch(`/content/${key}`, { method: 'PUT', body: JSON.stringify(data) });
