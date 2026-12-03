@@ -1,0 +1,52 @@
+import { EditorStatus, SaveForm, TextInput } from './forms';
+import { useContentEditor } from './useContentEditor';
+import { isWebUrl } from './validators';
+
+const FIELDS = [
+  { id: 'volunteer', label: 'Волонтер' },
+  { id: 'specialist', label: 'Спеціаліст' },
+  { id: 'partner', label: 'Партнер' },
+  { id: 'sponsor', label: 'Спонсор' },
+];
+
+const DEFAULTS = { joinUs: { volunteer: '', specialist: '', partner: '', sponsor: '' } };
+
+const validate = (key, value) => {
+  const bad = FIELDS.find(({ id }) => !isWebUrl(value[id]));
+  return bad ? `${bad.label}: некоректне посилання. Повне посилання, що починається з https://` : '';
+};
+
+export default function JoinUsEditor() {
+  const { status, values, meta, setValue, isDirty, save, reload } = useContentEditor(DEFAULTS, { validate });
+
+  return (
+    <>
+      <h1>Join Us</h1>
+      <p className="adm-hint">
+        Посилання на форми для кнопок «Приєднатись» на сайті. У Google Forms: «Надіслати» → іконка посилання → «Копіювати».
+        Оновіть сторінку сайту, щоб побачити зміни.
+      </p>
+      <EditorStatus status={status} onRetry={reload} />
+      {status === 'ready' && (
+        <SaveForm
+          legend="Форми реєстрації"
+          dirty={isDirty('joinUs')}
+          saving={meta.joinUs?.saving}
+          ok={meta.joinUs?.ok}
+          error={meta.joinUs?.error}
+          onSubmit={() => save('joinUs')}
+        >
+          {FIELDS.map(({ id, label }) => (
+            <TextInput
+              key={id}
+              label={`Форма: ${label}`}
+              placeholder="https://docs.google.com/forms/…"
+              value={values.joinUs[id]}
+              onChange={(url) => setValue('joinUs', { ...values.joinUs, [id]: url })}
+            />
+          ))}
+        </SaveForm>
+      )}
+    </>
+  );
+}

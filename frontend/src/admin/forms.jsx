@@ -51,3 +51,55 @@ export const LangField = ({ label, value, onChange, error, multiline = false, ro
     </fieldset>
   );
 };
+
+// Блок форми з власною кнопкою «Зберегти» і статусом збереження.
+// onSubmit викликається без аргументів; noValidate — щоб повідомлення про помилки показували ми, а не браузер.
+export const SaveForm = ({ legend, hint, error, dirty, saving, ok, onSubmit, children }) => (
+  <form
+    noValidate
+    onSubmit={(e) => {
+      e.preventDefault();
+      onSubmit();
+    }}
+  >
+    <fieldset className="adm-block">
+      <legend>{legend}</legend>
+      {hint && <p className="adm-hint">{hint}</p>}
+      {children}
+      {error && (
+        <p className="adm-error" role="alert">
+          {error}
+        </p>
+      )}
+    </fieldset>
+    <div className="adm-actions">
+      <button type="submit" disabled={!dirty || saving}>
+        {saving ? 'Збереження…' : 'Зберегти'}
+      </button>
+      {ok && (
+        <span className="adm-ok" role="status">
+          Збережено
+          <a href={`${process.env.PUBLIC_URL}/`} target="_blank" rel="noreferrer">
+            Відкрити сайт
+          </a>
+        </span>
+      )}
+    </div>
+  </form>
+);
+
+// Стан завантаження / помилка з повтором. Для status === 'ready' нічого не показує.
+export const EditorStatus = ({ status, onRetry }) => {
+  if (status === 'loading') return <p>Завантаження…</p>;
+  if (status !== 'error') return null;
+  return (
+    <>
+      <p className="adm-error" role="alert">
+        Не вдалося завантажити поточні дані
+      </p>
+      <button type="button" onClick={onRetry}>
+        Спробувати ще раз
+      </button>
+    </>
+  );
+};
