@@ -1,0 +1,127 @@
+.adm-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+  font-family: var(--font-family-secondary);
+  color: var(--color-text-primary);
+}
+
+.adm-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  background: var(--color-bg-mission);
+  border-right: 1px solid var(--color-border-light);
+}
+
+.adm-brand {
+  font-family: var(--font-family-primary);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-md);
+  color: var(--color-text-accent);
+}
+
+.adm-nav,
+.adm-sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.adm-sidebar-footer {
+  margin-top: auto;
+}
+
+.adm-nav-link {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: 8px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.adm-nav-link:hover {
+  background: var(--color-bg-tags);
+}
+
+.adm-nav-link.active {
+  background: var(--color-primary);
+  color: var(--color-text-light);
+}
+
+.adm-main {
+  padding: var(--spacing-xl);
+  max-width: 900px;
+}
+
+.adm-field,
+.adm-lang-field {
+  margin-bottom: var(--spacing-md);
+}
+
+.adm-field label,
+.adm-lang-field legend {
+  display: block;
+  margin-bottom: var(--spacing-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.adm-lang-field {
+  padding: var(--spacing-md);
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+}
+
+.adm-input {
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  font: inherit;
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+}
+
+.adm-input:focus {
+  outline: 2px solid var(--color-border-accent);
+  outline-offset: 1px;
+}
+
+.adm-error {
+  color: #b3261e;
+  margin: 0 0 var(--spacing-md);
+}
+
+.adm-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--spacing-md);
+}
+
+.adm-login-card {
+  width: 100%;
+  max-width: 360px;
+  padding: var(--spacing-xl);
+  border: 1px solid var(--color-border-light);
+  border-radius: 12px;
+}
+
+@media (max-width: 720px) {
+  .adm-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .adm-sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  .adm-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .adm-main {
+    padding: var(--spacing-lg);
+  }
+}

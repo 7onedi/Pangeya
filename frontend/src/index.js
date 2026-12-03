@@ -4,15 +4,12 @@ import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { LanguageProvider } from './utils/i18n/LanguageContext';
-import { ContentProvider } from './utils/content/ContentContext';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
     <LanguageProvider>
-      <ContentProvider>
-        <App />
-      </ContentProvider>
+      <App />
     </LanguageProvider>
   </React.StrictMode>
 );
