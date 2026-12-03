@@ -7,6 +7,7 @@ import TeamEditor from './TeamEditor';
 import ProjectsEditor from './ProjectsEditor';
 import PartnersEditor from './PartnersEditor';
 import TagsEditor from './TagsEditor';
+import GalleryEditor from './GalleryEditor';
 
 // Редактори розділів за path з sections.js; решта поки заглушки
 const editors = {
@@ -17,6 +18,7 @@ const editors = {
   projects: ProjectsEditor,
   partners: PartnersEditor,
   tags: TagsEditor,
+  gallery: GalleryEditor,
 };
 
 // Заглушка: редактори розділів підключаються в наступних задачах

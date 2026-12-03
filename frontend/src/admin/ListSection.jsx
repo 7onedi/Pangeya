@@ -18,7 +18,7 @@ const collectUploads = (value, out = new Set()) => {
 
 // Після збереження прибираємо файли, яких у списку більше немає (видалені елементи, замінені фото).
 // Це «найкраща спроба»: сервер відмовить (409), якщо файл ще десь використовується, і це нормально.
-const removeUnusedUploads = (key, next, previous) => {
+export const removeUnusedUploads = (key, next, previous) => {
   const stillUsed = collectUploads(next);
   [...collectUploads(previous)]
     .filter((path) => !stillUsed.has(path))

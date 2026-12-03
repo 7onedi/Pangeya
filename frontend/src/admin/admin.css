@@ -360,3 +360,65 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Галерея (V2-1): сітка слотів 4×3 як на сайті */
+.adm-gallery-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.adm-gallery-tabs [aria-selected='true'] {
+  border-color: #06c;
+  font-weight: var(--font-weight-bold);
+}
+
+.adm-gallery-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-sm);
+}
+
+.adm-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 90px);
+  gap: 4px;
+  max-width: 640px;
+  margin-bottom: var(--spacing-sm);
+}
+
+.adm-gallery-slot {
+  position: relative;
+  padding: 0;
+  border: 2px dashed #bbb;
+  background: #f3f3f3 center / cover no-repeat;
+  cursor: pointer;
+}
+
+.adm-gallery-slot[draggable='true'] {
+  cursor: grab;
+}
+
+.adm-gallery-slot.is-selected {
+  border: 2px solid #06c;
+}
+
+.adm-gallery-slot.is-incomplete {
+  border-color: #c60;
+}
+
+.adm-gallery-badge {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  color: #fff;
+  text-shadow: 0 0 3px #000;
+}
+
+.adm-gallery-plus {
+  color: #888;
+  font-size: 1.5rem;
+}
