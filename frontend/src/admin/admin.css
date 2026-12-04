@@ -492,3 +492,23 @@
 .adm-subrow.adm-subrow-2 {
   grid-template-columns: 1fr 1fr;
 }
+
+/* ---------- Стани й помилки (ADM-6) ---------- */
+.adm-field-error {
+  margin: var(--spacing-xs) 0 0;
+  color: #b3261e;
+  font-size: var(--font-size-sm);
+}
+
+.adm-field-invalid .adm-input {
+  border-color: #b3261e;
+}
+
+.adm-item-invalid {
+  border-color: #b3261e;
+}
+
+.adm-dirty {
+  color: #8a5a00;
+  font-size: var(--font-size-sm);
+}

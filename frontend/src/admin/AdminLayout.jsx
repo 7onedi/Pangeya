@@ -1,9 +1,15 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { sections } from './sections';
+import { useUnsaved } from './unsaved';
 
 export default function AdminLayout() {
   const { logout } = useAuth();
+  const { confirmLeave } = useUnsaved();
+  // Не переходимо, якщо користувач відмовився залишати незбережені зміни
+  const guard = (e) => {
+    if (!confirmLeave()) e.preventDefault();
+  };
 
   return (
     <div className="adm-layout">
@@ -15,16 +21,17 @@ export default function AdminLayout() {
               key={s.path}
               to={`/admin/${s.path}`}
               className={({ isActive }) => (isActive ? 'adm-nav-link active' : 'adm-nav-link')}
+              onClick={guard}
             >
               {s.label}
             </NavLink>
           ))}
         </nav>
         <div className="adm-sidebar-footer">
-          <Link to="/" className="adm-nav-link">
+          <Link to="/" className="adm-nav-link" onClick={guard}>
             ← На сайт
           </Link>
-          <button type="button" className="secondary" onClick={logout}>
+          <button type="button" className="secondary" onClick={(e) => (confirmLeave() ? logout() : e.preventDefault())}>
             Вийти
           </button>
         </div>

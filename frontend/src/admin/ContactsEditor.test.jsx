@@ -57,7 +57,7 @@ test('rejects an invalid email without calling the server', async () => {
   await renderLoaded();
   fireEvent.change(group('Контакти').getByLabelText('Email'), { target: { value: 'oops' } });
   fireEvent.click(saveButton(CONTACT));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Email: некоректна адреса');
+  expect(await screen.findByText('Некоректна адреса')).toBeInTheDocument();
   expect(putCalls()).toHaveLength(0);
 });
 
@@ -65,7 +65,7 @@ test('rejects a messenger link that is not http(s)', async () => {
   await renderLoaded();
   fireEvent.change(group('Контакти').getByLabelText('Посилання на WhatsApp'), { target: { value: 'javascript:alert(1)' } });
   fireEvent.click(saveButton(CONTACT));
-  expect(await screen.findByRole('alert')).toHaveTextContent('WhatsApp: некоректне посилання');
+  expect(await screen.findByText(/Некоректне посилання/)).toBeInTheDocument();
   expect(putCalls()).toHaveLength(0);
 });
 
@@ -95,7 +95,7 @@ test('rejects a social link without https', async () => {
   await renderLoaded();
   fireEvent.change(group('Соцмережі').getByLabelText('Facebook'), { target: { value: 'facebook.com/x' } });
   fireEvent.click(saveButton(SOCIAL));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Facebook: некоректне посилання');
+  expect(await screen.findByText(/Некоректне посилання/)).toBeInTheDocument();
   expect(putCalls()).toHaveLength(0);
 });
 

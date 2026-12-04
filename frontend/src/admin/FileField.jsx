@@ -14,7 +14,7 @@ const uploadError = (status) => {
 
 // Поле зображення: прев'ю + кнопка «Завантажити/Замінити». value — шлях /uploads/<folder>/<file>.
 // Сервер стискає фото (WebP, до 1600 px) і повертає шлях, який ми кладемо у value.
-export default function FileField({ label, folder, value, onChange }) {
+export default function FileField({ label, folder, value, onChange, error }) {
   const [state, setState] = useState({ busy: false, error: '' });
 
   const pick = async (e) => {
@@ -70,6 +70,7 @@ export default function FileField({ label, folder, value, onChange }) {
           {state.error}
         </p>
       )}
+      {error && !state.error && <p className="adm-field-error">{error}</p>}
     </div>
   );
 }

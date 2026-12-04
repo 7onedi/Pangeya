@@ -82,14 +82,14 @@ test('порожній або некоректний колір і масшта�
   await open();
   type(item(0), 'Колір пелюстки (HEX)', 'red');
   save();
-  expect(await screen.findByText(/колір має бути/)).toBeInTheDocument();
+  expect(await screen.findByText(/Колір має бути/)).toBeInTheDocument();
   type(item(0), 'Колір пелюстки (HEX)', '#112233');
   type(item(0), 'Масштаб іконки', '');
   save();
-  expect(await screen.findByText(/масштаб іконки від 0.5 до 3/)).toBeInTheDocument();
+  expect(await screen.findByText(/Масштаб іконки від 0.5 до 3/)).toBeInTheDocument();
   type(item(0), 'Масштаб іконки', '9');
   save();
-  expect(await screen.findByText(/масштаб іконки від 0.5 до 3/)).toBeInTheDocument();
+  expect(await screen.findByText(/Масштаб іконки від 0.5 до 3/)).toBeInTheDocument();
   expect(calls('PUT')).toHaveLength(0);
 });
 
@@ -97,7 +97,7 @@ test('посилання: порожнє прибирає route, javascript: б�
   await open();
   type(item(0), 'Посилання', 'javascript:alert(1)');
   save();
-  expect(await screen.findByText(/посилання має бути шляхом/)).toBeInTheDocument();
+  expect(await screen.findByText(/Посилання має бути шляхом/)).toBeInTheDocument();
   expect(calls('PUT')).toHaveLength(0);
   type(item(0), 'Посилання', '');
   save();

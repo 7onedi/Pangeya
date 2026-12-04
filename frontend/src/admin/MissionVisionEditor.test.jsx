@@ -55,7 +55,7 @@ test('does not send an empty language to the server', async () => {
   fireEvent.change(block('Візія').getByLabelText('English (EN)'), { target: { value: '   ' } });
   fireEvent.click(screen.getAllByRole('button', { name: 'Зберегти' })[1]);
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('Заповніть обидві мови');
+  expect(await screen.findByText('Заповніть англійську версію')).toBeInTheDocument();
   expect(putCalls()).toHaveLength(0);
 });
 

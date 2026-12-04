@@ -15,25 +15,28 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 
 const isNum = (v, min, max) => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
 
+// Ключі помилок: title, description, route, color, icon, iconScale, background, offset
 const validatePetal = (p) => {
-  if (!p.text.title) return 'вкажіть назву';
-  if (p.text.title.length > MAX_TITLE) return `назва задовга (максимум ${MAX_TITLE} символів)`;
-  if (p.text.description.length > MAX_DESCRIPTION) return `опис задовгий (максимум ${MAX_DESCRIPTION} символів)`;
-  if (!HEX.test(p.color)) return 'колір має бути у форматі #RRGGBB';
-  if (!p.icon.path) return 'завантажте іконку';
-  if (!isNum(p.icon.scale, SCALE.min, SCALE.max)) return `масштаб іконки від ${SCALE.min} до ${SCALE.max}`;
-  if (!p.backgroundImage.src) return 'завантажте фон пелюстки';
-  if (![p.text.offset.x, p.text.offset.y].every((v) => isNum(v, -MAX_SHIFT, MAX_SHIFT))) return `зсув тексту має бути числом від -${MAX_SHIFT} до ${MAX_SHIFT}`;
-  if (p.route && !isWebUrl(p.route) && !isSitePath(p.route)) return 'посилання має бути шляхом на сайті (/craft) або починатися з https://';
-  return '';
+  const e = {};
+  if (!p.text.title) e.title = 'Вкажіть назву';
+  else if (p.text.title.length > MAX_TITLE) e.title = `Назва задовга (максимум ${MAX_TITLE} символів)`;
+  if (p.text.description.length > MAX_DESCRIPTION) e.description = `Опис задовгий (максимум ${MAX_DESCRIPTION} символів)`;
+  if (!HEX.test(p.color)) e.color = 'Колір має бути у форматі #RRGGBB';
+  if (!p.icon.path) e.icon = 'Завантажте іконку';
+  if (!isNum(p.icon.scale, SCALE.min, SCALE.max)) e.iconScale = `Масштаб іконки від ${SCALE.min} до ${SCALE.max}`;
+  if (!p.backgroundImage.src) e.background = 'Завантажте фон пелюстки';
+  if (![p.text.offset.x, p.text.offset.y].every((v) => isNum(v, -MAX_SHIFT, MAX_SHIFT))) e.offset = `Зсув тексту має бути числом від -${MAX_SHIFT} до ${MAX_SHIFT}`;
+  if (p.route && !isWebUrl(p.route) && !isSitePath(p.route)) e.route = 'Посилання має бути шляхом на сайті (/craft) або починатися з https://';
+  return e;
 };
 
 // Порожнє поле лишається порожнім (щоб можна було стерти і ввести заново), валідація не пропустить його
-const NumberField = ({ label, value, onChange, step = 1, min, max }) => (
+const NumberField = ({ label, value, onChange, error, step = 1, min, max }) => (
   <TextInput
     type="number"
     inputMode="decimal"
     label={label}
+    error={error}
     step={step}
     min={min}
     max={max}
@@ -42,15 +45,23 @@ const NumberField = ({ label, value, onChange, step = 1, min, max }) => (
   />
 );
 
-const ColorField = ({ label, value, onChange }) => {
+const ColorField = ({ label, value, onChange, error }) => {
   const id = useId();
   return (
-    <div className="adm-field">
+    <div className={error ? 'adm-field adm-field-invalid' : 'adm-field'}>
       <label htmlFor={id}>{label}</label>
       <div className="adm-color">
         <input id={id} type="color" value={HEX.test(value) ? value.toLowerCase() : '#000000'} onChange={(e) => onChange(e.target.value)} />
-        <input className="adm-input" aria-label={`${label} (HEX)`} value={value} maxLength={7} onChange={(e) => onChange(e.target.value)} />
+        <input
+          className="adm-input"
+          aria-label={`${label} (HEX)`}
+          aria-invalid={error ? 'true' : undefined}
+          value={value}
+          maxLength={7}
+          onChange={(e) => onChange(e.target.value)}
+        />
       </div>
+      {error && <p className="adm-field-error">{error}</p>}
     </div>
   );
 };
@@ -99,28 +110,29 @@ export default function PetalsEditor() {
       itemTitle={(p) => p.text?.title}
       validateItem={validatePetal}
       renderAbove={(items) => items.length > 0 && <PetalsPreview items={items} />}
-      renderItem={(p, set) => {
+      renderItem={(p, set, errors) => {
         const setText = (patch) => set({ text: { ...p.text, ...patch } });
         const setOffset = (patch) => setText({ offset: { ...p.text.offset, ...patch } });
         const setIcon = (patch) => set({ icon: { ...p.icon, ...patch } });
         const setBg = (patch) => set({ backgroundImage: { ...p.backgroundImage, ...patch } });
         return (
           <>
-            <TextInput label="Назва" value={p.text.title} onChange={(title) => setText({ title })} />
-            <TextInput label="Опис (показується при наведенні)" value={p.text.description} onChange={(description) => setText({ description })} />
+            <TextInput label="Назва" error={errors.title} value={p.text.title} onChange={(title) => setText({ title })} />
+            <TextInput label="Опис (показується при наведенні)" error={errors.description} value={p.text.description} onChange={(description) => setText({ description })} />
             <TextInput
               label="Посилання"
               placeholder="/craft або https://…"
+              error={errors.route}
               value={p.route ?? ''}
               onChange={(route) => set({ route: route === '' ? undefined : route })}
             />
-            <ColorField label="Колір пелюстки" value={p.color} onChange={(color) => set({ color })} />
-            <FileField label="Іконка" folder="petals-icons" value={p.icon.path} onChange={(path) => setIcon({ path })} />
-            <NumberField label="Масштаб іконки" step={0.05} min={SCALE.min} max={SCALE.max} value={p.icon.scale} onChange={(scale) => setIcon({ scale })} />
+            <ColorField label="Колір пелюстки" error={errors.color} value={p.color} onChange={(color) => set({ color })} />
+            <FileField label="Іконка" folder="petals-icons" error={errors.icon} value={p.icon.path} onChange={(path) => setIcon({ path })} />
+            <NumberField label="Масштаб іконки" error={errors.iconScale} step={0.05} min={SCALE.min} max={SCALE.max} value={p.icon.scale} onChange={(scale) => setIcon({ scale })} />
             {/* Нова картинка стає по центру: старий підбір зсувів до неї не стосується */}
-            <FileField label="Фон пелюстки" folder="petals-bg" value={p.backgroundImage.src} onChange={(src) => setBg({ src, offsetX: 0, offsetY: 0 })} />
+            <FileField label="Фон пелюстки" folder="petals-bg" error={errors.background} value={p.backgroundImage.src} onChange={(src) => setBg({ src, offsetX: 0, offsetY: 0 })} />
             <div className="adm-subrow adm-subrow-2">
-              <NumberField label="Зсув тексту X" min={-MAX_SHIFT} max={MAX_SHIFT} value={p.text.offset.x} onChange={(x) => setOffset({ x })} />
+              <NumberField label="Зсув тексту X" error={errors.offset} min={-MAX_SHIFT} max={MAX_SHIFT} value={p.text.offset.x} onChange={(x) => setOffset({ x })} />
               <NumberField label="Зсув тексту Y" min={-MAX_SHIFT} max={MAX_SHIFT} value={p.text.offset.y} onChange={(y) => setOffset({ y })} />
             </div>
           </>

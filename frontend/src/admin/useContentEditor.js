@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchContent, saveContent } from './adminApi';
+import { focusFirstInvalid } from './forms';
+import { useUnsavedGuard } from './unsaved';
 
 // Обрізає пробіли в усіх рядках: сервер зберігає значення вже обрізаними
 const trimStrings = (v) => {
@@ -8,6 +10,18 @@ const trimStrings = (v) => {
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, trimStrings(x)]));
   return v;
 };
+
+// validate повертає '' (все гаразд), рядок (помилка всього блоку) або { поле: повідомлення }.
+// Ключі полів збігаються зі шляхами в схемі сервера (zod): 'email', '2.name', 'title.uk'.
+const normalize = (result) => {
+  if (!result) return null;
+  if (typeof result === 'string') return { error: result };
+  const entries = Object.entries(result).filter(([, message]) => message);
+  if (entries.length === 0) return null;
+  return { error: `Виправте помилки у формі (${entries.length})`, fieldErrors: Object.fromEntries(entries) };
+};
+
+const NO_ERRORS = {};
 
 const saveError = (status) => {
   if (status === 401) return 'Сесія завершилась. Оновіть сторінку і увійдіть знову';
@@ -18,6 +32,7 @@ const saveError = (status) => {
 // Завантажує розділи Content за ключами з defaults і зберігає кожен окремо
 // (PUT /api/admin/content/:key). validate(key, value) повертає текст помилки або ''.
 // onSaved(key, saved, previous) викликається після успішного збереження (previous — що було в БД до цього).
+// Також попереджає про незбережені зміни (закриття вкладки, перехід по меню адмінки), див. unsaved.jsx.
 // defaults — стала поза компонентом: { mission: { uk: '', en: '' }, ... }
 export const useContentEditor = (defaults, { validate, onSaved } = {}) => {
   const defaultsRef = useRef(defaults);
@@ -53,16 +68,22 @@ export const useContentEditor = (defaults, { validate, onSaved } = {}) => {
 
   const setValue = (key, value) => {
     setValues((v) => ({ ...v, [key]: value }));
-    setMeta((m) => ({ ...m, [key]: {} }));
+    // Після першої невдалої спроби перевіряємо наживо: виправлене поле одразу втрачає помилку
+    setMeta((m) => ({ ...m, [key]: (m[key]?.fieldErrors && normalize(validate?.(key, trimStrings(value)))) || {} }));
   };
 
   const isDirty = (key) => JSON.stringify(values[key]) !== JSON.stringify(saved[key]);
 
+  useUnsavedGuard(status === 'ready' && Object.keys(defaultsRef.current).some(isDirty));
+
+  const errors = (key) => meta[key]?.fieldErrors ?? NO_ERRORS;
+
   const save = async (key) => {
     const value = trimStrings(values[key]);
-    const invalid = validate?.(key, value);
+    const invalid = normalize(validate?.(key, value));
     if (invalid) {
-      setMeta((m) => ({ ...m, [key]: { error: invalid } }));
+      setMeta((m) => ({ ...m, [key]: invalid }));
+      setTimeout(focusFirstInvalid, 0);
       return;
     }
     setMeta((m) => ({ ...m, [key]: { saving: true } }));
@@ -74,12 +95,17 @@ export const useContentEditor = (defaults, { validate, onSaved } = {}) => {
         setValues((v) => ({ ...v, [key]: value }));
         setMeta((m) => ({ ...m, [key]: { ok: true } }));
       } else {
-        setMeta((m) => ({ ...m, [key]: { error: saveError(res.status) } }));
+        // 400: сервер називає поля з помилкою (issues) — позначаємо їх біля полів
+        const body = await res.json().catch(() => ({}));
+        const fieldErrors = Object.fromEntries((body?.issues ?? []).map((i) => [i.path, 'Некоректне значення']));
+        const withFields = Object.keys(fieldErrors).length > 0;
+        setMeta((m) => ({ ...m, [key]: { error: saveError(res.status), ...(withFields && { fieldErrors }) } }));
+        if (withFields) setTimeout(focusFirstInvalid, 0);
       }
     } catch {
       setMeta((m) => ({ ...m, [key]: { error: 'Немає зв’язку з сервером' } }));
     }
   };
 
-  return { status, values, meta, setValue, isDirty, save, reload: load };
+  return { status, values, meta, errors, setValue, isDirty, save, reload: load };
 };

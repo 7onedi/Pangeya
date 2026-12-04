@@ -11,13 +11,13 @@ const FIELDS = [
 
 const DEFAULTS = { joinUs: { volunteer: '', specialist: '', partner: '', sponsor: '' } };
 
-const validate = (key, value) => {
-  const bad = FIELDS.find(({ id }) => !isWebUrl(value[id]));
-  return bad ? `${bad.label}: некоректне посилання. Повне посилання, що починається з https://` : '';
-};
+const validate = (key, value) =>
+  Object.fromEntries(
+    FIELDS.filter(({ id }) => !isWebUrl(value[id])).map(({ id }) => [id, 'Некоректне посилання. Повне посилання, що починається з https://'])
+  );
 
 export default function JoinUsEditor() {
-  const { status, values, meta, setValue, isDirty, save, reload } = useContentEditor(DEFAULTS, { validate });
+  const { status, values, meta, errors, setValue, isDirty, save, reload } = useContentEditor(DEFAULTS, { validate });
 
   return (
     <>
@@ -41,6 +41,7 @@ export default function JoinUsEditor() {
               key={id}
               label={`Форма: ${label}`}
               placeholder="https://docs.google.com/forms/…"
+              error={errors('joinUs')[id]}
               value={values.joinUs[id]}
               onChange={(url) => setValue('joinUs', { ...values.joinUs, [id]: url })}
             />

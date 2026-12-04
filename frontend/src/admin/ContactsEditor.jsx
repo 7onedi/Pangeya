@@ -13,20 +13,20 @@ const NETWORKS = ['Facebook', 'Telegram', 'Instagram', 'Flickr'];
 
 const URL_HINT = 'Повне посилання, що починається з https://';
 
+// Повертає { поле: повідомлення } для всіх помилкових полів; для соцмереж ключ це назва мережі
 const validateContact = (v) => {
-  if (!v.email) return 'Вкажіть email';
-  if (!isEmail(v.email)) return 'Email: некоректна адреса';
-  if (!v.phone) return 'Вкажіть телефон';
-  if (v.phone.length > 50) return 'Телефон: максимум 50 символів';
-  if (!isWebUrl(v.whatsappUrl)) return `WhatsApp: некоректне посилання. ${URL_HINT}`;
-  if (!isWebUrl(v.telegramUrl)) return `Telegram: некоректне посилання. ${URL_HINT}`;
-  return '';
+  const e = {};
+  if (!v.email) e.email = 'Вкажіть email';
+  else if (!isEmail(v.email)) e.email = 'Некоректна адреса';
+  if (!v.phone) e.phone = 'Вкажіть телефон';
+  else if (v.phone.length > 50) e.phone = 'Максимум 50 символів';
+  if (!isWebUrl(v.whatsappUrl)) e.whatsappUrl = `Некоректне посилання. ${URL_HINT}`;
+  if (!isWebUrl(v.telegramUrl)) e.telegramUrl = `Некоректне посилання. ${URL_HINT}`;
+  return e;
 };
 
-const validateSocial = (list) => {
-  const bad = list.find((s) => !isWebUrl(s.url));
-  return bad ? `${bad.name}: некоректне посилання. ${URL_HINT}` : '';
-};
+const validateSocial = (list) =>
+  Object.fromEntries(list.filter((s) => !isWebUrl(s.url)).map((s) => [s.name, `Некоректне посилання. ${URL_HINT}`]));
 
 const validate = (key, value) => (key === 'contact' ? validateContact(value) : validateSocial(value));
 
@@ -42,7 +42,7 @@ const withNetwork = (list, name, url) => {
 };
 
 export default function ContactsEditor() {
-  const { status, values, meta, setValue, isDirty, save, reload } = useContentEditor(DEFAULTS, { validate });
+  const { status, values, meta, errors, setValue, isDirty, save, reload } = useContentEditor(DEFAULTS, { validate });
   const formProps = (key) => ({
     dirty: isDirty(key),
     saving: meta[key]?.saving,
@@ -64,24 +64,28 @@ export default function ContactsEditor() {
             <TextInput
               label="Email"
               type="email"
+              error={errors('contact').email}
               value={values.contact.email}
               onChange={(email) => setValue('contact', { ...values.contact, email })}
             />
             <TextInput
               label="Телефон (як на сайті)"
               type="tel"
+              error={errors('contact').phone}
               value={values.contact.phone}
               onChange={(phone) => setValue('contact', { ...values.contact, phone })}
             />
             <TextInput
               label="Посилання на WhatsApp"
               placeholder="https://wa.me/380…"
+              error={errors('contact').whatsappUrl}
               value={values.contact.whatsappUrl}
               onChange={(whatsappUrl) => setValue('contact', { ...values.contact, whatsappUrl })}
             />
             <TextInput
               label="Посилання на Telegram"
               placeholder="https://t.me/…"
+              error={errors('contact').telegramUrl}
               value={values.contact.telegramUrl}
               onChange={(telegramUrl) => setValue('contact', { ...values.contact, telegramUrl })}
             />
@@ -97,6 +101,7 @@ export default function ContactsEditor() {
                 key={name}
                 label={name}
                 placeholder="https://…"
+                error={errors('social')[name]}
                 value={values.social.find((s) => s.name === name)?.url ?? ''}
                 onChange={(url) => setValue('social', withNetwork(values.social, name, url))}
               />

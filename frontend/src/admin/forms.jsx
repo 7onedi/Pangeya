@@ -2,32 +2,54 @@ import { useId } from 'react';
 
 // onChange у всіх компонентів отримує значення (рядок або { uk, en }), а не подію.
 
-const Field = ({ label, id, children }) => (
-  <div className="adm-field">
+const Field = ({ label, id, error, children }) => (
+  <div className={error ? 'adm-field adm-field-invalid' : 'adm-field'}>
     <label htmlFor={id}>{label}</label>
     {children}
+    {error && (
+      <p className="adm-field-error" id={`${id}-error`}>
+        {error}
+      </p>
+    )}
   </div>
 );
 
-export const TextInput = ({ label, value, onChange, ...rest }) => {
+// Після невдалої перевірки ставимо курсор у перше помилкове поле (або прокручуємо до першого повідомлення)
+export const focusFirstInvalid = () => {
+  const field = document.querySelector('[aria-invalid="true"]');
+  if (field) field.focus();
+  else document.querySelector('.adm-field-error')?.scrollIntoView?.({ block: 'center' });
+};
+
+const invalidProps = (id, error) => (error ? { 'aria-invalid': 'true', 'aria-describedby': `${id}-error` } : {});
+
+export const TextInput = ({ label, value, onChange, error, ...rest }) => {
   const id = useId();
   return (
-    <Field label={label} id={id}>
-      <input id={id} className="adm-input" value={value ?? ''} onChange={(e) => onChange(e.target.value)} {...rest} />
+    <Field label={label} id={id} error={error}>
+      <input
+        id={id}
+        className="adm-input"
+        value={value ?? ''}
+        onChange={(e) => onChange(e.target.value)}
+        {...invalidProps(id, error)}
+        {...rest}
+      />
     </Field>
   );
 };
 
-export const TextArea = ({ label, value, onChange, rows = 5, ...rest }) => {
+export const TextArea = ({ label, value, onChange, error, rows = 5, ...rest }) => {
   const id = useId();
   return (
-    <Field label={label} id={id}>
+    <Field label={label} id={id} error={error}>
       <textarea
         id={id}
         className="adm-input"
         rows={rows}
         value={value ?? ''}
         onChange={(e) => onChange(e.target.value)}
+        {...invalidProps(id, error)}
         {...rest}
       />
     </Field>
@@ -35,14 +57,15 @@ export const TextArea = ({ label, value, onChange, rows = 5, ...rest }) => {
 };
 
 // Поле з двома мовами: value = { uk, en }. multiline — textarea замість input.
-export const LangField = ({ label, value, onChange, error, multiline = false, rows = 5 }) => {
+// errors = { uk, en } — помилки біля кожної мови; error — одна помилка під обома полями.
+export const LangField = ({ label, value, onChange, error, errors, multiline = false, rows = 5 }) => {
   const Control = multiline ? TextArea : TextInput;
   const extra = multiline ? { rows } : {};
   return (
     <fieldset className="adm-lang-field">
       <legend>{label}</legend>
-      <Control label="Українська (UK)" value={value?.uk} onChange={(uk) => onChange({ ...value, uk })} {...extra} />
-      <Control label="English (EN)" value={value?.en} onChange={(en) => onChange({ ...value, en })} {...extra} />
+      <Control label="Українська (UK)" value={value?.uk} error={errors?.uk} onChange={(uk) => onChange({ ...value, uk })} {...extra} />
+      <Control label="English (EN)" value={value?.en} error={errors?.en} onChange={(en) => onChange({ ...value, en })} {...extra} />
       {error && (
         <p className="adm-error" role="alert">
           {error}
@@ -58,6 +81,11 @@ export const SaveActions = ({ dirty, saving, ok }) => (
     <button type="submit" disabled={!dirty || saving}>
       {saving ? 'Збереження…' : 'Зберегти'}
     </button>
+    {dirty && !saving && (
+      <span className="adm-dirty" role="status">
+        Є незбережені зміни
+      </span>
+    )}
     {ok && (
       <span className="adm-ok" role="status">
         Збережено

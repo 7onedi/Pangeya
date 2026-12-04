@@ -5,11 +5,13 @@ import RequireAuth from './RequireAuth';
 import LoginPage from './LoginPage';
 import AdminLayout from './AdminLayout';
 import SectionPage from './SectionPage';
+import { UnsavedProvider } from './unsaved';
 import { sections } from './sections';
 
 export default function AdminApp() {
   return (
     <AuthProvider>
+      <UnsavedProvider>
       <Routes>
         <Route path="login" element={<LoginPage />} />
         <Route
@@ -23,6 +25,7 @@ export default function AdminApp() {
           <Route path=":section" element={<SectionPage />} />
         </Route>
       </Routes>
+      </UnsavedProvider>
     </AuthProvider>
   );
 }
