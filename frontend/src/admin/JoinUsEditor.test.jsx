@@ -48,11 +48,11 @@ test('rejects an empty or non-http link and does not call the server', async () 
   await renderLoaded();
   fireEvent.change(screen.getByLabelText('Форма: Волонтер'), { target: { value: '' } });
   fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Волонтер: некоректне посилання');
+  expect(await screen.findByText(/Некоректне посилання/)).toBeInTheDocument();
 
   fireEvent.change(screen.getByLabelText('Форма: Волонтер'), { target: { value: 'docs.google.com/forms' } });
   fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Волонтер: некоректне посилання');
+  expect(await screen.findByText(/Некоректне посилання/)).toBeInTheDocument();
   expect(putCalls()).toHaveLength(0);
 });
 

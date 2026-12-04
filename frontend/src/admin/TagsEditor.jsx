@@ -3,10 +3,11 @@ import ListSection from './ListSection';
 import { isWebUrl } from './validators';
 
 const validateTag = (t) => {
-  if (!t.text) return 'вкажіть текст тега';
-  if (t.text.length > 100) return 'текст задовгий (максимум 100 символів)';
-  if (!isWebUrl(t.url)) return 'посилання некоректне (має починатися з https://)';
-  return '';
+  const e = {};
+  if (!t.text) e.text = 'Вкажіть текст тега';
+  else if (t.text.length > 100) e.text = 'Текст задовгий (максимум 100 символів)';
+  if (!isWebUrl(t.url)) e.url = 'Посилання некоректне (має починатися з https://)';
+  return e;
 };
 
 export default function TagsEditor() {
@@ -20,10 +21,10 @@ export default function TagsEditor() {
       itemTitle={(t) => t.text}
       newItem={(id) => ({ id, text: '', url: '' })}
       validateItem={validateTag}
-      renderItem={(t, set) => (
+      renderItem={(t, set, errors) => (
         <>
-          <TextInput label="Текст" placeholder="#pangeyaultima" value={t.text} onChange={(text) => set({ text })} />
-          <TextInput label="Посилання" placeholder="https://…" value={t.url} onChange={(url) => set({ url })} />
+          <TextInput label="Текст" placeholder="#pangeyaultima" error={errors.text} value={t.text} onChange={(text) => set({ text })} />
+          <TextInput label="Посилання" placeholder="https://…" error={errors.url} value={t.url} onChange={(url) => set({ url })} />
         </>
       )}
     />

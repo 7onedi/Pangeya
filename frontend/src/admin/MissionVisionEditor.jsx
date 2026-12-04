@@ -9,16 +9,21 @@ const BLOCKS = [
 ];
 const MAX_LENGTH = 2000; // як у схемі сервера (content-admin.js)
 
-const validate = (key, value) => {
-  if (!value.uk || !value.en) return 'Заповніть обидві мови';
-  if (value.uk.length > MAX_LENGTH || value.en.length > MAX_LENGTH) {
-    return `Максимум ${MAX_LENGTH} символів на кожну мову`;
-  }
-  return '';
-};
+const LANGS = [
+  { id: 'uk', empty: 'Заповніть українську версію' },
+  { id: 'en', empty: 'Заповніть англійську версію' },
+];
+
+const validate = (key, value) =>
+  Object.fromEntries(
+    LANGS.map(({ id, empty }) => [
+      id,
+      !value[id] ? empty : value[id].length > MAX_LENGTH ? `Максимум ${MAX_LENGTH} символів` : '',
+    ])
+  );
 
 export default function MissionVisionEditor() {
-  const { status, values, meta, setValue, isDirty, save, reload } = useContentEditor(DEFAULTS, { validate });
+  const { status, values, meta, errors, setValue, isDirty, save, reload } = useContentEditor(DEFAULTS, { validate });
 
   return (
     <>
@@ -50,6 +55,7 @@ export default function MissionVisionEditor() {
             <LangField
               label={label}
               multiline
+              errors={errors(key)}
               value={values[key]}
               onChange={(v) => setValue(key, v)}
               error={meta[key]?.error}

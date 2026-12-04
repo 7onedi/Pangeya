@@ -81,7 +81,9 @@ describe('Team', () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Додати учасника' }));
     save();
-    expect(await screen.findByRole('alert')).toHaveTextContent('№3 «Новий учасник»: вкажіть ім’я');
+    expect(await item(2).findByText('Вкажіть ім’я')).toBeInTheDocument();
+    expect(item(2).getByLabelText('Ім’я')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent('Виправте помилки у формі');
     expect(calls('PUT')).toHaveLength(0);
   });
 
@@ -129,7 +131,7 @@ describe('Team', () => {
     fireEvent.change(item(1).getByLabelText('Тип'), { target: { value: 'email' } });
     fireEvent.change(item(1).getByLabelText('Email'), { target: { value: 'oops' } });
     save();
-    expect(await screen.findByRole('alert')).toHaveTextContent('некоректний email');
+    expect(await item(1).findByText('Некоректний email у контактах')).toBeInTheDocument();
     expect(calls('PUT')).toHaveLength(0);
 
     fireEvent.change(item(1).getByLabelText('Email'), { target: { value: 'b@x.org' } });
@@ -142,7 +144,7 @@ describe('Team', () => {
     await open();
     fireEvent.change(item(0).getByLabelText('Посилання'), { target: { value: 'facebook.com/anna' } });
     save();
-    expect(await screen.findByRole('alert')).toHaveTextContent('«Facebook» некоректне');
+    expect(await item(0).findByText(/«Facebook» некоректне/)).toBeInTheDocument();
   });
 
   test('photo upload: client-side checks and server error messages', async () => {
@@ -188,12 +190,12 @@ describe('Projects', () => {
     await open();
     fireEvent.change(item(1).getByLabelText('English (EN)'), { target: { value: '' } });
     save();
-    expect(await screen.findByRole('alert')).toHaveTextContent('№2 «Проєкт Два»: заповніть назву обома мовами');
+    expect(await item(1).findByText('Заповніть англійську назву')).toBeInTheDocument();
 
     fireEvent.change(item(1).getByLabelText('English (EN)'), { target: { value: 'Project Two' } });
     fireEvent.change(item(1).getByLabelText('Посилання на презентацію (Google Drive)'), { target: { value: 'drive.google.com/x' } });
     save();
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('презентацію некоректне'));
+    expect(await item(1).findByText('Посилання некоректне (має починатися з https://)')).toBeInTheDocument();
     expect(calls('PUT')).toHaveLength(0);
   });
 
@@ -221,14 +223,14 @@ describe('Partners', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Додати партнера' }));
     fireEvent.change(item(1).getByLabelText('Назва'), { target: { value: 'Acme' } });
     save();
-    expect(await screen.findByRole('alert')).toHaveTextContent('№2 «Acme»: завантажте логотип');
+    expect(await item(1).findByText('Завантажте логотип')).toBeInTheDocument();
 
     pickFile(item(1), 'Логотип', image());
     await waitFor(() => expect(item(1).getByText('Замінити')).toBeInTheDocument());
     expect(calls('POST')[0][0]).toMatch(/folder=partners$/);
     fireEvent.change(item(1).getByLabelText('Сайт партнера'), { target: { value: 'https://acme.org' } });
     save();
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('вкажіть опис логотипу'));
+    expect(await item(1).findByText(/Вкажіть опис логотипу/)).toBeInTheDocument();
 
     fireEvent.change(item(1).getByLabelText('Опис логотипу (alt)'), { target: { value: 'Acme logo' } });
     save();
@@ -246,7 +248,7 @@ describe('Tags', () => {
     fireEvent.change(item(1).getByLabelText('Текст'), { target: { value: ' #eco ' } });
     fireEvent.change(item(1).getByLabelText('Посилання'), { target: { value: 'javascript:alert(1)' } });
     save();
-    expect(await screen.findByRole('alert')).toHaveTextContent('№2 «#eco»: посилання некоректне');
+    expect(await item(1).findByText('Посилання некоректне (має починатися з https://)')).toBeInTheDocument();
     expect(calls('PUT')).toHaveLength(0);
 
     fireEvent.change(item(1).getByLabelText('Посилання'), { target: { value: 'https://facebook.com/hashtag/eco' } });

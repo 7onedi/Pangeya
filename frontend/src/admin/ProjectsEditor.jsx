@@ -5,14 +5,18 @@ import { isSitePath, isWebUrl } from './validators';
 
 const MAX_TITLE = 200;
 
+// Ключі 'title.uk' / 'title.en' збігаються зі шляхами в схемі сервера
 const validateProject = (p) => {
-  if (!p.title.uk || !p.title.en) return 'заповніть назву обома мовами';
-  if (p.title.uk.length > MAX_TITLE || p.title.en.length > MAX_TITLE) return `назва задовга (максимум ${MAX_TITLE} символів)`;
-  if (!p.image) return 'завантажте зображення';
-  if (!p.downloadUrl) return 'вкажіть посилання на презентацію';
+  const e = {};
+  [['uk', 'українську'], ['en', 'англійську']].forEach(([lang, name]) => {
+    if (!p.title[lang]) e[`title.${lang}`] = `Заповніть ${name} назву`;
+    else if (p.title[lang].length > MAX_TITLE) e[`title.${lang}`] = `Назва задовга (максимум ${MAX_TITLE} символів)`;
+  });
+  if (!p.image) e.image = 'Завантажте зображення';
+  if (!p.downloadUrl) e.downloadUrl = 'Вкажіть посилання на презентацію';
   // Старі значення /downloads/*.pdf сервер ще приймає, тому не блокуємо збереження інших змін
-  if (!isWebUrl(p.downloadUrl) && !isSitePath(p.downloadUrl)) return 'посилання на презентацію некоректне (має починатися з https://)';
-  return '';
+  else if (!isWebUrl(p.downloadUrl) && !isSitePath(p.downloadUrl)) e.downloadUrl = 'Посилання некоректне (має починатися з https://)';
+  return e;
 };
 
 export default function ProjectsEditor() {
@@ -26,13 +30,19 @@ export default function ProjectsEditor() {
       itemTitle={(p) => p.title?.uk}
       newItem={(id) => ({ id, title: { uk: '', en: '' }, image: '', downloadUrl: '' })}
       validateItem={validateProject}
-      renderItem={(p, set) => (
+      renderItem={(p, set, errors) => (
         <>
-          <LangField label="Назва" value={p.title} onChange={(title) => set({ title })} />
-          <FileField label="Зображення" folder="projects" value={p.image} onChange={(image) => set({ image })} />
+          <LangField
+            label="Назва"
+            errors={{ uk: errors['title.uk'], en: errors['title.en'] }}
+            value={p.title}
+            onChange={(title) => set({ title })}
+          />
+          <FileField label="Зображення" folder="projects" error={errors.image} value={p.image} onChange={(image) => set({ image })} />
           <TextInput
             label="Посилання на презентацію (Google Drive)"
             placeholder="https://drive.google.com/file/d/…"
+            error={errors.downloadUrl}
             value={p.downloadUrl}
             onChange={(downloadUrl) => set({ downloadUrl })}
           />

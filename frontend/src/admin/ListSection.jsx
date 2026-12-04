@@ -34,8 +34,9 @@ const nextId = (items) => items.reduce((max, it) => Math.max(max, it.id), 0) + 1
  * contentKey   — ключ у Content
  * itemTitle    — (item) => рядок для заголовка картки
  * newItem      — (id) => порожній елемент
- * validateItem — (item) => текст помилки або '' (префікс «№N «назва»:» додається автоматично)
- * renderItem   — (item, set) => поля; set(patch) оновлює частину елемента
+ * validateItem — (item) => { поле: повідомлення } (порожній об'єкт, якщо все гаразд)
+ * renderItem   — (item, set, errors) => поля; set(patch) оновлює частину елемента,
+ *                errors — помилки цього елемента за назвою поля ('name', 'title.uk')
  * renderAbove   — (items) => вузол над списком (необов'язково)
  * allowAddRemove — false ховає «Додати» і «Видалити» (за замовчуванням true)
  */
@@ -55,15 +56,13 @@ export default function ListSection({
   const [defaults] = useState(() => ({ [contentKey]: [] }));
   const [confirmingId, setConfirmingId] = useState(null);
 
-  const validate = (key, list) => {
-    for (let i = 0; i < list.length; i += 1) {
-      const problem = validateItem(list[i]);
-      if (problem) return `№${i + 1} «${itemTitle(list[i]) || emptyTitle}»: ${problem}`;
-    }
-    return '';
-  };
+  // Ключі помилок '<індекс>.<поле>' збігаються зі шляхами в схемі сервера
+  const validate = (key, list) =>
+    Object.fromEntries(
+      list.flatMap((item, i) => Object.entries(validateItem(item)).map(([field, message]) => [`${i}.${field}`, message]))
+    );
 
-  const { status, values, meta, setValue, isDirty, save, reload } = useContentEditor(defaults, {
+  const { status, values, meta, errors, setValue, isDirty, save, reload } = useContentEditor(defaults, {
     validate,
     onSaved: removeUnusedUploads,
   });
@@ -80,6 +79,12 @@ export default function ListSection({
     set(items.filter((_, i) => i !== index));
     setConfirmingId(null);
   };
+  const errorsOf = (index) =>
+    Object.fromEntries(
+      Object.entries(errors(contentKey))
+        .filter(([path]) => path.startsWith(`${index}.`))
+        .map(([path, message]) => [path.slice(`${index}.`.length), message])
+    );
 
   return (
     <>
@@ -98,7 +103,7 @@ export default function ListSection({
           {items.length === 0 && <p className="adm-hint">Список порожній.</p>}
           <ol className="adm-items">
             {items.map((item, index) => (
-              <li className="adm-item" key={item.id}>
+              <li className={Object.keys(errorsOf(index)).length ? 'adm-item adm-item-invalid' : 'adm-item'} key={item.id}>
                 <div className="adm-item-head">
                   <span className="adm-item-title">
                     {index + 1}. {itemTitle(item) || emptyTitle}
@@ -128,7 +133,7 @@ export default function ListSection({
                       ))}
                   </div>
                 </div>
-                <div className="adm-item-body">{renderItem(item, (patch) => update(index, patch))}</div>
+                <div className="adm-item-body">{renderItem(item, (patch) => update(index, patch), errorsOf(index))}</div>
               </li>
             ))}
           </ol>
