@@ -115,7 +115,49 @@ rm -rf /tmp/pangeya-seed
 
 Без `--force` seed нічого не перезаписує, тому повторний запуск безпечний.
 
-**8. Nginx** (проксі `/v2/api`, роздача `/uploads/`, `client_max_body_size`) налаштовується в картці DEPLOY-3. До того API доступний лише з самого сервера, а сайт працює зі вбудованого контенту.
+### Nginx
+
+Фронтенд зібраний для кореня сайту (`homepage` у `frontend/package.json`, коміт «serve site from root»), тому він звертається до `/api/...` і `/uploads/...` від кореня домену. Конфіг лежить у репозиторії: `server/deploy/nginx/pangeya-api.conf` (після деплою API він є на сервері в `/var/www/pangeya-api/deploy/nginx/`). Він додає два правила:
+
+- `/api/` проксіюється на `127.0.0.1:4000`, ліміт тіла запиту 12 МБ (потрібен для завантаження фото; стандартний 1 МБ їх відсікає);
+- `/uploads/` віддається nginx напряму з `/var/www/pangeya-data/uploads/`.
+
+Обидва правила з `^~`, щоб загальні правила сайту (кеш статики, PHP/WordPress) їх не перехоплювали.
+
+**Підключення (від користувача з sudo, після першого успішного деплою API):**
+
+```bash
+# 1. копія поточного конфігу сайту
+sudo cp /etc/nginx/sites-available/pangeya-v2.conf /etc/nginx/sites-available/pangeya-v2.conf.bak-$(date +%F)
+
+# 2. посилання на конфіг із репозиторію (оновлюватиметься разом із деплоєм)
+sudo ln -s /var/www/pangeya-api/deploy/nginx/pangeya-api.conf /etc/nginx/snippets/pangeya-api.conf
+
+# 3. додай рядок у server { }, який віддає фронтенд (де root /var/www/pangeya-v2)
+sudo nano /etc/nginx/sites-available/pangeya-v2.conf
+#      include snippets/pangeya-api.conf;
+
+# 4. перевірка синтаксису; перезавантажуй лише якщо тест успішний
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Правила безпеки: редагується лише конфіг цього сайту (`pangeya-v2.conf`), чужі конфіги не чіпаємо. Якщо `nginx -t` скаржиться, `reload` не виконуємо.
+
+Якщо сторінка `/admin` після F5 дає 404, у цьому ж `server { }` для `location /` має бути `try_files $uri $uri/ /index.html;` (SPA-перенаправлення).
+
+**Перевірка з комп'ютера:**
+
+```bash
+curl -s https://pangeya.org.ua/api/content | head -c 200     # JSON з контентом
+curl -sI https://pangeya.org.ua/uploads/team/team1.png       # 200 і Cache-Control (після seed)
+curl -s -o /dev/null -w '%{http_code}\n' https://pangeya.org.ua/api/admin/me   # 401 без входу
+```
+
+Потім відкрий `https://pangeya.org.ua/admin`, увійди, заміни фото учаснику і перевір, що воно з'явилося на сайті.
+
+**Відкат:** прибрати рядок `include snippets/pangeya-api.conf;`, `sudo nginx -t && sudo systemctl reload nginx` (або повернути `.bak-…`). Сайт повернеться на вбудований контент.
+
+Якщо перед nginx стоїть Cloudflare або інший проксі, справжній IP відвідувача прийде в іншому заголовку, і конфіг доведеться доповнити (скажи, зробимо).
 
 ### Якщо щось пішло не так
 

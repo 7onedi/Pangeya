@@ -28,5 +28,11 @@ export function validateEnv(env = process.env) {
     errors.push('UPLOADS_DIR must be set in production, outside the deployed code directory (a deploy would delete uploaded photos)');
   }
 
+  if (/^\d+$/.test(env.TRUST_PROXY || '')) {
+    errors.push('TRUST_PROXY must not be a number (Fastify 5 ignores hop counts and would keep every visitor at 127.0.0.1). Use "loopback" for nginx on the same host');
+  } else if (production && !env.TRUST_PROXY) {
+    warnings.push('TRUST_PROXY is not set: behind nginx every visitor looks like 127.0.0.1, so the login rate limit is shared by everyone (set TRUST_PROXY=loopback)');
+  }
+
   return { errors, warnings };
 }

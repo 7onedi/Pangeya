@@ -31,7 +31,7 @@ The `deploy` user has:
 
 - **Web root:** `/var/www/pangeya-v2`
 - **Nginx config:** `/etc/nginx/sites-available/pangeya-v2.conf`
-- **URL:** `pangeya.org.ua/v2/` (subpath of existing site)
+- **URL:** frontend is built for the site root (`homepage` = `https://pangeya.org.ua`, commit "serve site from root"); API at `/api/`, uploads at `/uploads/`. Verify against the actual nginx config before changing it.
 - **FTP user:** `pangeya-v2-deploy` (used by GitHub Actions for deployment)
 - **FTP method:** LFTP over SSH/SFTP (uses same SSH key, no separate FTP daemon needed)
 
@@ -42,6 +42,7 @@ The `deploy` user has:
 - **Env file:** `/home/deploy/pangeya/server.env` (chmod 600)
 - **Deploy script:** `server/deploy/remote-deploy.sh` (npm ci only when the lockfile changes, DB backup, `prisma migrate deploy`, pm2 reload, /health check)
 - API deploy runs only when the GitHub Actions variable `DEPLOY_API` is `true`
+- **Nginx:** `server/deploy/nginx/pangeya-api.conf` (`^~ /api/` proxy to 127.0.0.1:4000 with 12m body limit, `^~ /uploads/` alias to data dir), included from `pangeya-v2.conf`
 - Full setup steps: `DEPLOY.md`
 
 ## CI/CD
