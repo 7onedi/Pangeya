@@ -22,7 +22,7 @@ export function validateEnv(env = process.env) {
     );
   }
 
-  if (!env.DATABASE_URL) errors.push('DATABASE_URL is not set (e.g. file:/var/lib/pangeya/pangeya.db)');
+  if (!env.DATABASE_URL) errors.push('DATABASE_URL is not set (e.g. file:/var/www/pangeya-data/pangeya.db)');
 
   if (production && !env.UPLOADS_DIR) {
     errors.push('UPLOADS_DIR must be set in production, outside the deployed code directory (a deploy would delete uploaded photos)');

@@ -35,11 +35,20 @@ The `deploy` user has:
 - **FTP user:** `pangeya-v2-deploy` (used by GitHub Actions for deployment)
 - **FTP method:** LFTP over SSH/SFTP (uses same SSH key, no separate FTP daemon needed)
 
+## API (Fastify + SQLite) — DEPLOY-2
+
+- **Code:** `/var/www/pangeya-api` (rsync from `server/`, runs under pm2 as `pangeya-api`, port 4000)
+- **Data (never deleted by deploys):** `/var/www/pangeya-data/{pangeya.db,uploads,backups}`
+- **Env file:** `/home/deploy/pangeya/server.env` (chmod 600)
+- **Deploy script:** `server/deploy/remote-deploy.sh` (npm ci only when the lockfile changes, DB backup, `prisma migrate deploy`, pm2 reload, /health check)
+- API deploy runs only when the GitHub Actions variable `DEPLOY_API` is `true`
+- Full setup steps: `DEPLOY.md`
+
 ## CI/CD
 
 - **Workflow:** `.github/workflows/deploy.yml`
 - **Trigger:** Push to `main`
-- **Steps:** Build CRA app, SFTP upload `frontend/build/` contents to `/var/www/pangeya-v2/`
+- **Steps:** server tests, build CRA app, (if `DEPLOY_API`) rsync API + run `remote-deploy.sh`, rsync `frontend/build/` to `/var/www/pangeya-v2/`
 - **Secret needed:** `DEPLOY_SSH_KEY` — contents of `~/.ssh/pangeya_deploy` (private key)
 
 ## Common Commands
