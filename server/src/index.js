@@ -7,6 +7,14 @@ import cookie from '@fastify/cookie';
 import auth from './auth.js';
 import contentAdmin from './content-admin.js';
 import mediaAdmin from './media-admin.js';
+import { validateEnv } from './env.js';
+
+const { errors, warnings } = validateEnv();
+warnings.forEach((w) => console.warn(`[config] ${w}`));
+if (errors.length) {
+  console.error(`Invalid configuration:\n${errors.map((e) => ` - ${e}`).join('\n')}`);
+  process.exit(1);
+}
 
 const here = dirname(fileURLToPath(import.meta.url));
 const uploadsDir = process.env.UPLOADS_DIR || resolve(here, '../uploads');
