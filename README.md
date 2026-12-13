@@ -41,6 +41,8 @@ docker compose up frontend
 
 Access the application at http://localhost:3000.
 
+Сервер, адмінка, змінні середовища і секрети: див. [DEPLOY.md](DEPLOY.md).
+
 ### Development Flow
 
 1. Make changes to the frontend code
