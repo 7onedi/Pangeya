@@ -26,7 +26,11 @@ docker compose run --rm server npm run hash-password   # попросить па
 
 ```bash
 docker compose up -d --build server
+docker compose run --rm server npx prisma migrate deploy   # створити таблиці
+docker compose run --rm server node prisma/seed.js          # наповнити поточним контентом
 ```
+
+Seed нічого не перезаписує; `--force` перезаписує, тож не вживай його на БД з реальними правками.
 
 Після зміни залежностей у `server/package.json` ще й `--renew-anon-volumes`, інакше контейнер бачить старий `node_modules`.
 
