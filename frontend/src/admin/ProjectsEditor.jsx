@@ -13,9 +13,9 @@ const validateProject = (p) => {
     else if (p.title[lang].length > MAX_TITLE) e[`title.${lang}`] = `Назва задовга (максимум ${MAX_TITLE} символів)`;
   });
   if (!p.image) e.image = 'Завантажте зображення';
-  if (!p.downloadUrl) e.downloadUrl = 'Вкажіть посилання на презентацію';
+  // Посилання необов'язкове: без нього кнопки «Завантажити» на сайті немає.
   // Старі значення /downloads/*.pdf сервер ще приймає, тому не блокуємо збереження інших змін
-  else if (!isWebUrl(p.downloadUrl) && !isSitePath(p.downloadUrl)) e.downloadUrl = 'Посилання некоректне (має починатися з https://)';
+  if (p.downloadUrl && !isWebUrl(p.downloadUrl) && !isSitePath(p.downloadUrl)) e.downloadUrl = 'Посилання некоректне (має починатися з https://)';
   return e;
 };
 
@@ -40,14 +40,14 @@ export default function ProjectsEditor() {
           />
           <FileField label="Зображення" folder="projects" error={errors.image} value={p.image} onChange={(image) => set({ image })} />
           <TextInput
-            label="Посилання на презентацію (Google Drive)"
+            label="Посилання на презентацію (Google Drive), необов’язково"
             placeholder="https://drive.google.com/file/d/…"
             error={errors.downloadUrl}
             value={p.downloadUrl}
             onChange={(downloadUrl) => set({ downloadUrl })}
           />
           {p.downloadUrl.startsWith('/downloads/') && (
-            <p className="adm-warn">Це старе посилання не працює. Вставте посилання на файл у Google Drive.</p>
+            <p className="adm-warn">Це старе посилання не працює, кнопку на сайті не показано. Вставте посилання на файл у Google Drive або очистіть поле.</p>
           )}
         </>
       )}

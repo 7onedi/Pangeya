@@ -186,6 +186,14 @@ describe('Projects', () => {
     expect(putBody()[0].downloadUrl).toBe('/downloads/one.pdf');
   });
 
+  test('presentation link is optional: a project without it saves with an empty link', async () => {
+    await open();
+    fireEvent.change(item(1).getByLabelText(/Посилання на презентацію/), { target: { value: '' } });
+    save();
+    await screen.findByRole('status');
+    expect(putBody()[1].downloadUrl).toBe('');
+  });
+
   test('requires both languages and a valid link', async () => {
     await open();
     fireEvent.change(item(1).getByLabelText('English (EN)'), { target: { value: '' } });
@@ -193,7 +201,7 @@ describe('Projects', () => {
     expect(await item(1).findByText('Заповніть англійську назву')).toBeInTheDocument();
 
     fireEvent.change(item(1).getByLabelText('English (EN)'), { target: { value: 'Project Two' } });
-    fireEvent.change(item(1).getByLabelText('Посилання на презентацію (Google Drive)'), { target: { value: 'drive.google.com/x' } });
+    fireEvent.change(item(1).getByLabelText(/Посилання на презентацію/), { target: { value: 'drive.google.com/x' } });
     save();
     expect(await item(1).findByText('Посилання некоректне (має починатися з https://)')).toBeInTheDocument();
     expect(calls('PUT')).toHaveLength(0);
@@ -208,7 +216,7 @@ describe('Projects', () => {
     pickFile(item(n), 'Зображення', image());
     await waitFor(() => expect(item(n).getByText('Замінити')).toBeInTheDocument());
     expect(calls('POST')[0][0]).toMatch(/folder=projects$/);
-    fireEvent.change(item(n).getByLabelText('Посилання на презентацію (Google Drive)'), { target: { value: 'https://drive.google.com/file/d/3/view' } });
+    fireEvent.change(item(n).getByLabelText(/Посилання на презентацію/), { target: { value: 'https://drive.google.com/file/d/3/view' } });
     save();
     await screen.findByRole('status');
     expect(putBody()[2]).toEqual({ id: 3, title: { uk: 'Новий', en: 'New' }, image: NEW_PATH, downloadUrl: 'https://drive.google.com/file/d/3/view' });

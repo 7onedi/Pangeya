@@ -8,5 +8,6 @@ tools/figma-context-mcp/
 
 # local DB and uploads (added for backend)
 *.db
+*.db.*
 *.db-journal
 server/uploads/
