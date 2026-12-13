@@ -12,7 +12,9 @@ module.exports = {
       script: 'src/index.js',
       cwd: __dirname,
       node_args: `--env-file=${envFile}`,
-      env: { NODE_ENV: 'production' },
+      // HOST: слухаємо лише локальний інтерфейс, назовні API виходить тільки через nginx.
+      // TRUST_PROXY=loopback: перед сервером nginx на цьому ж хості, тож справжній IP береться з X-Forwarded-For.
+      env: { NODE_ENV: 'production', HOST: '127.0.0.1', TRUST_PROXY: 'loopback' },
       exec_mode: 'fork',
       instances: 1,
       // Сервер ділить VPS з іншими сайтами. Ліміт з запасом на обробку фото (sharp), при перевищенні pm2 перезапустить процес

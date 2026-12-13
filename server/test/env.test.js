@@ -42,3 +42,16 @@ test('production requires UPLOADS_DIR so deploys do not wipe uploaded files', ()
   assert.match(errors[0], /UPLOADS_DIR/);
   assert.equal(validateEnv({ ...good, NODE_ENV: 'production', UPLOADS_DIR: '/var/www/uploads' }).errors.length, 0);
 });
+
+test('production without TRUST_PROXY warns that the login rate limit would be shared', () => {
+  const prod = { ...good, NODE_ENV: 'production', UPLOADS_DIR: '/var/www/pangeya-data/uploads' };
+  assert.match(validateEnv(prod).warnings.join('\n'), /TRUST_PROXY/);
+  assert.deepEqual(validateEnv({ ...prod, TRUST_PROXY: 'loopback' }).warnings, []);
+  assert.deepEqual(validateEnv({ ...prod, TRUST_PROXY: 'loopback' }).errors, []);
+});
+
+test('a numeric TRUST_PROXY is rejected because Fastify 5 would silently ignore it', () => {
+  const { errors } = validateEnv({ ...good, TRUST_PROXY: '1' });
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /loopback/);
+});
