@@ -4,6 +4,9 @@ import { useLanguage } from '../../utils/i18n/LanguageContext';
 import { useContent } from '../../utils/content/ContentContext';
 import './HomeProjects.css';
 
+// Кнопка потрібна лише для робочого посилання (Google Drive тощо). Старі /downloads/*.pdf файлів не мають.
+const hasDownload = (url) => /^https?:\/\//i.test(url || '');
+
 /**
  * HomeProjects component - displays organization's projects in 4x2 grid with pagination
  */
@@ -46,23 +49,25 @@ const HomeProjects = () => {
                 className="project-image"
                 style={{ backgroundImage: `url(${project.image})` }}
               >
-                <a
-                  href={project.downloadUrl}
-                  className="download-button"
-                  download
-                  onClick={(e) => {}}
-                >
-                  <span className="download-text">{downloadText}</span>
-                  <svg
-                    className="download-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
+                {hasDownload(project.downloadUrl) && (
+                  <a
+                    href={project.downloadUrl}
+                    className="download-button"
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    <path d="M12 5v14M5 12l7 7 7-7" />
-                  </svg>
-                </a>
+                    <span className="download-text">{downloadText}</span>
+                    <svg
+                      className="download-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <path d="M12 5v14M5 12l7 7 7-7" />
+                    </svg>
+                  </a>
+                )}
               </div>
             </div>
           ))}

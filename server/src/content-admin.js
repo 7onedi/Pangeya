@@ -88,7 +88,8 @@ export const schemas = {
       socialLinks: z.array(z.object({ type: socialType, url: link })).max(10),
     })
   ),
-  projects: list(z.object({ id, title: bi(200), image: link, downloadUrl: link })),
+  // downloadUrl порожній = у проєкта немає презентації, кнопки «Завантажити» на сайті не буде
+  projects: list(z.object({ id, title: bi(200), image: link, downloadUrl: link.or(z.literal('')) })),
   partners: list(z.object({ id, name: text(200), logo: link, url: link, altText: text(200) })),
   gallery: list(z.array(galleryItem).min(1).max(12)),
   petals: z.array(petal).min(1).max(12),

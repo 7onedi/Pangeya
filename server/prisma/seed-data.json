@@ -175,7 +175,7 @@
         "en": "Climate Justice Education"
       },
       "image": "/uploads/pangeya/project1.jpg",
-      "downloadUrl": "/downloads/climate-justice.pdf"
+      "downloadUrl": ""
     },
     {
       "id": 2,
@@ -184,7 +184,7 @@
         "en": "Eco-Center Stina"
       },
       "image": "/uploads/pangeya/project2.jpg",
-      "downloadUrl": "/downloads/eco-center-stina.pdf"
+      "downloadUrl": ""
     },
     {
       "id": 3,
@@ -193,7 +193,7 @@
         "en": "Pangeya Ultima"
       },
       "image": "/uploads/pangeya/project3.jpg",
-      "downloadUrl": "/downloads/pangeya-ultima.pdf"
+      "downloadUrl": ""
     },
     {
       "id": 4,
@@ -202,7 +202,7 @@
         "en": "Eco-Network"
       },
       "image": "/uploads/pangeya/project1.jpg",
-      "downloadUrl": "/downloads/eco-network.pdf"
+      "downloadUrl": ""
     },
     {
       "id": 5,
@@ -211,7 +211,7 @@
         "en": "Intercultural Youth Studio"
       },
       "image": "/uploads/pangeya/project2.jpg",
-      "downloadUrl": "/downloads/youth-studio.pdf"
+      "downloadUrl": ""
     },
     {
       "id": 6,
@@ -220,7 +220,7 @@
         "en": "Image Mapping"
       },
       "image": "/uploads/pangeya/project3.jpg",
-      "downloadUrl": "/downloads/image-mapping.pdf"
+      "downloadUrl": ""
     },
     {
       "id": 7,
@@ -229,7 +229,7 @@
         "en": "Terra Incognita"
       },
       "image": "/uploads/pangeya/project1.jpg",
-      "downloadUrl": "/downloads/terra-incognita.pdf"
+      "downloadUrl": ""
     },
     {
       "id": 8,
@@ -238,7 +238,7 @@
         "en": "ESC in Pangeya Ultima"
       },
       "image": "/uploads/pangeya/project2.jpg",
-      "downloadUrl": "/downloads/esc-pangeya.pdf"
+      "downloadUrl": ""
     }
   ],
   "gallery": [
@@ -266,10 +266,9 @@
       },
       {
         "id": 4,
-        "type": "video",
+        "type": "image",
         "src": "/uploads/gallery/collage4.png",
-        "videoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
-        "alt": "Outdoor activity video",
+        "alt": "Outdoor activity",
         "gridArea": "1 / 4 / 2 / 5"
       },
       {
@@ -281,10 +280,9 @@
       },
       {
         "id": 6,
-        "type": "video",
+        "type": "image",
         "src": "/uploads/gallery/collage6.png",
-        "videoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
-        "alt": "Indoor workshop video",
+        "alt": "Indoor workshop",
         "gridArea": "2 / 2 / 3 / 3"
       },
       {
@@ -296,9 +294,8 @@
       },
       {
         "id": 8,
-        "type": "video",
+        "type": "image",
         "src": "/uploads/gallery/collage8.png",
-        "videoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
         "alt": "Landscape with bench",
         "gridArea": "2 / 3 / 4 / 5"
       }
@@ -320,9 +317,8 @@
       },
       {
         "id": 11,
-        "type": "video",
+        "type": "image",
         "src": "/uploads/gallery/collage3.png",
-        "videoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
         "alt": "Event 3",
         "gridArea": "2 / 1 / 4 / 2"
       },
