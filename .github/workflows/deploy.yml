@@ -8,6 +8,12 @@ concurrency:
   group: deploy
   cancel-in-progress: true
 
+env:
+  DEPLOY_HOST: pangeya.org.ua
+  DEPLOY_USER: deploy
+  FRONTEND_DIR: /var/www/pangeya-v2
+  API_DIR: /var/www/pangeya-api
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -18,25 +24,51 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            server/package-lock.json
 
-      - name: Install dependencies
+      # Тести сервера зупиняють деплой, якщо щось зламано
+      - name: Server tests
+        run: |
+          npm ci --ignore-scripts
+          npm test
+        working-directory: server
+
+      - name: Install frontend dependencies
         run: npm ci
         working-directory: frontend
 
-      - name: Build
+      - name: Build frontend
         run: npm run build
         working-directory: frontend
 
-      - name: Deploy via rsync over SSH
+      - name: Prepare SSH
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
           mkdir -p ~/.ssh
           echo "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H pangeya.org.ua >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      # API розгортається лише коли в Settings → Secrets and variables → Actions → Variables
+      # є змінна DEPLOY_API = true. Поки VPS не підготовлений (див. DEPLOY.md), статика деплоїться як раніше.
+      - name: Deploy API (rsync + migrate + pm2 reload)
+        if: vars.DEPLOY_API == 'true'
+        run: |
+          SSH="ssh -i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=no"
+          rsync -az --delete \
+            --exclude 'node_modules/' --exclude 'uploads/' --exclude 'test/' \
+            --exclude '.env' --exclude '.env.*' --exclude '*.db' --exclude '*.db-journal' \
+            --exclude '.installed-lock' \
+            -e "$SSH" \
+            server/ "$DEPLOY_USER@$DEPLOY_HOST:$API_DIR/"
+          $SSH "$DEPLOY_USER@$DEPLOY_HOST" "APP_DIR='$API_DIR' bash '$API_DIR/deploy/remote-deploy.sh'"
+
+      - name: Deploy frontend via rsync over SSH
+        run: |
           rsync -avz --delete \
-            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+            -e "ssh -i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=no" \
             frontend/build/ \
-            deploy@pangeya.org.ua:/var/www/pangeya-v2/
+            "$DEPLOY_USER@$DEPLOY_HOST:$FRONTEND_DIR/"
