@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
   contact,
+  sideLinks,
   socialMedia,
   joinUs,
   missionContent,
@@ -72,6 +73,7 @@ export const ContentProvider = ({ children }) => {
     const pick = (key, fallback) => (api && api[key] != null ? api[key] : fallback);
     return {
       contact: pick('contact', contact),
+      sideLinks: pick('sideLinks', sideLinks),
       socialMedia: pick('social', socialMedia),
       joinUs: pick('joinUs', joinUs),
       missionContent: pick('mission', missionContent),

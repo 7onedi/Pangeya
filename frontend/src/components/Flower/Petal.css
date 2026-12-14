@@ -14,6 +14,11 @@
   border: none !important;
 }
 
+/* Кольорова плівка пелюстки поверх фото: що вона прозоріша, то чіткіше видно фото */
+.petal-shape {
+  opacity: var(--petal-overlay-opacity, 0.6);
+}
+
 /* Hover state for petal shape */
 .petal:hover .petal-shape {
   opacity: 0.6 !important; /* Important to override inline style */
@@ -36,7 +41,7 @@
 
 /* Background image styling */
 .petal-background-image {
-  opacity: 0.3; /* Default 30% opacity */
+  opacity: var(--petal-photo-opacity, 0.5);
 }
 
 .petal:hover .petal-background-image {

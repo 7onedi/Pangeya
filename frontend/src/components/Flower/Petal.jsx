@@ -180,9 +180,6 @@ const Petal = ({
           className="petal-shape"
           stroke="white"
           strokeWidth="2"
-          style={{
-            opacity: 0.75 // Default opacity is 75%
-          }}
         />
       </g>
       

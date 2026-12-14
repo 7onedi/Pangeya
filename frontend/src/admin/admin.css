@@ -6,6 +6,12 @@
 }
 
 .adm-sidebar {
+  /* Сайдбар не прокручується разом зі сторінкою; якщо розділів забагато, скролиться лише він */
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
@@ -150,6 +156,26 @@
   margin-bottom: var(--spacing-xl);
 }
 
+/* Кнопка «Зберегти» завжди на видноті: прилипає до нижнього краю екрана справа,
+   доки форма в полі зору, а в кінці форми стає на своє місце. На мобільному це смуга на всю ширину внизу. */
+.adm-actions {
+  position: sticky;
+  bottom: 16px;
+  z-index: 20;
+  justify-content: flex-end;
+  width: fit-content;
+  margin-left: auto;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--color-border-light);
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.adm-actions:empty {
+  display: none;
+}
+
 /* Явні кольори: інакше disabled-кнопка зливається з фоном і її не видно */
 .adm-main button[type='submit'],
 .adm-login-card button[type='submit'] {
@@ -199,8 +225,27 @@
   }
 
   .adm-sidebar {
+    position: static;
+    height: auto;
+    overflow: visible;
     border-right: none;
     border-bottom: 1px solid var(--color-border-light);
+  }
+
+  /* Смуга з кнопкою знизу екрана на всю ширину */
+  .adm-actions {
+    bottom: 0;
+    justify-content: space-between;
+    width: auto;
+    margin: 0 calc(-1 * var(--spacing-lg)) var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border-width: 1px 0 0;
+    border-radius: 0;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .adm-actions button[type='submit'] {
+    flex: 1;
   }
 
   .adm-nav {

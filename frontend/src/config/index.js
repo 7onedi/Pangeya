@@ -4,7 +4,7 @@
  * Usage: import { teamMembers, contact, projects } from '../../config';
  */
 
-export { contact, socialMedia, joinUs, missionContent, visionContent, getCopyright } from './content';
+export { contact, sideLinks, socialMedia, joinUs, missionContent, visionContent, getCopyright } from './content';
 export { teamMembers, getSocialIcon } from './team';
 export { projects } from './projects';
 export { galleryPages } from './gallery';

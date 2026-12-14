@@ -22,6 +22,9 @@
   height: 100%; 
   background-repeat: no-repeat;
   opacity: 0.4; /* Set to 40% opacity as requested */
+  /* Розмиття фону. Змінюється одним числом; scale ховає світлі краї, які дає blur */
+  filter: blur(var(--flower-bg-blur, 14px));
+  transform: scale(1.08);
   z-index: 0;
   /* Ensure the background extends fully on mobile */
   min-height: 100vh;
@@ -41,7 +44,7 @@
   position: relative;
   z-index: 1; /* Ensure the flower menu appears above the background */
   width: 100%;
-  max-width: 900px;
+  max-width: 1000px;
   margin: 0 auto;
   padding-bottom: 40px; /* Reduced padding (2x smaller) as requested */
 }

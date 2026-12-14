@@ -14,7 +14,6 @@ const FlowerMenu = ({ items = [], onPetalClick }) => {
   const flowerItems = items.length > 0 ? items : menuItems;
   
   // References for flower menu
-  const contentRef = useRef(null);
   const menuRef = useRef(null);
   
   // Set up keyboard navigation
@@ -145,18 +144,6 @@ const FlowerMenu = ({ items = [], onPetalClick }) => {
           />
         ))}
       </svg>
-      
-      {/* Active content area */}
-      {activeIndex !== null && (
-        <div 
-          className="flower-content" 
-          ref={contentRef}
-          aria-live="polite" // Announce content changes to screen readers
-        >
-          <h2>{flowerItems[activeIndex].text.title}</h2>
-          <p>{flowerItems[activeIndex].text.description}</p>
-        </div>
-      )}
     </div>
   );
 };

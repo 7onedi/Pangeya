@@ -10,6 +10,7 @@ import HomeTagsCloud from './HomeTagsCloud';
 import HomeTeam from './HomeTeam';
 import HomePartners from './HomePartners';
 import HomeJoinUs from './HomeJoinUs';
+import SideLinks from '../Layout/SideLinks';
 import './HomePage.css';
 
 /**
@@ -20,6 +21,7 @@ const HomePage = () => {
   return (
     <div className="home-page" id="home">
       <Header />
+      <SideLinks />
       <FlowerSection />
       <section id="mission">
         <HomeMission />
