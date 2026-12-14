@@ -4,7 +4,7 @@ import CardGrid from './Cards/CardGrid';
 import useMediaQuery from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../utils/i18n/LanguageContext';
 import { useContent } from '../../utils/content/ContentContext';
-import backgroundImage from '../../assets/images/backgrounds/bg-flower.png';
+import backgroundImage from '../../assets/images/backgrounds/bg-flower.jpg';
 import './FlowerSection.css';
 
 /**
