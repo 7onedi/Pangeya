@@ -1,0 +1,100 @@
+/* Скільки слайдів видно й відступ між ними задають --carousel-per-view і --carousel-gap (див. HomeTeam.css, HomeProjects.css) */
+.carousel {
+  --carousel-per-view: 4;
+  --carousel-gap: 24px;
+  position: relative;
+  width: 100%;
+}
+
+.carousel-track {
+  position: relative; /* offsetLeft слайдів рахується від треку */
+  display: flex;
+  gap: var(--carousel-gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  /* overflow-x вимикає видимість по вертикалі, тому запас під тінь і підйом картки при hover */
+  padding: 12px 0 20px;
+  margin: -12px 0 -20px;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-track:focus-visible {
+  outline: 3px solid #5DADE2;
+  outline-offset: 2px;
+}
+
+.carousel-slide {
+  flex: 0 0 calc((100% - var(--carousel-gap) * (var(--carousel-per-view) - 1)) / var(--carousel-per-view));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* Стрілки: ті самі кружечки, що в галереї */
+.carousel .carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  color: #333;
+  background: rgba(255, 255, 255, 0.95);
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.carousel .carousel-arrow:hover {
+  background: #fff;
+  transform: translateY(-50%) scale(1.05);
+}
+
+.carousel .carousel-arrow:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.carousel-arrow svg {
+  width: 24px;
+  height: 24px;
+}
+
+.carousel-arrow-prev {
+  left: -24px;
+}
+
+.carousel-arrow-next {
+  right: -24px;
+}
+
+@media (max-width: 1200px) {
+  .carousel-arrow-prev {
+    left: 4px;
+  }
+
+  .carousel-arrow-next {
+    right: 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .carousel .carousel-arrow {
+    width: 36px;
+    height: 36px;
+  }
+
+  .carousel-arrow svg {
+    width: 18px;
+    height: 18px;
+  }
+}

@@ -116,3 +116,23 @@ test('shows an error with a retry button when loading fails', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Спробувати ще раз' }));
   expect(await screen.findByDisplayValue('info@example.org')).toBeInTheDocument();
 });
+
+test('saves the footer address in both languages; contacts without address still load', async () => {
+  await renderLoaded();
+  const contacts = group('Контакти');
+  expect(contacts.getAllByLabelText(/Українська/)[0]).toHaveValue('');
+  fireEvent.change(contacts.getByLabelText('Українська (UK)'), { target: { value: '  вул. Хрещатик, 1\nКиїв ' } });
+  fireEvent.change(contacts.getByLabelText('English (EN)'), { target: { value: '1 Khreshchatyk St' } });
+  fireEvent.click(saveButton(CONTACT));
+
+  expect(await screen.findByRole('status')).toHaveTextContent('Збережено');
+  expect(JSON.parse(putCalls()[0][1].body).address).toEqual({ uk: 'вул. Хрещатик, 1\nКиїв', en: '1 Khreshchatyk St' });
+});
+
+test('rejects an address over 500 characters', async () => {
+  await renderLoaded();
+  fireEvent.change(group('Контакти').getByLabelText('English (EN)'), { target: { value: 'x'.repeat(501) } });
+  fireEvent.click(saveButton(CONTACT));
+  expect(await screen.findByText(/Максимум 500 символів/)).toBeInTheDocument();
+  expect(putCalls()).toHaveLength(0);
+});

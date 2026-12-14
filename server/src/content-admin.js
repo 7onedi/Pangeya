@@ -76,6 +76,8 @@ export const schemas = {
     phone: text(50),
     whatsappUrl: link,
     telegramUrl: link,
+    // Адреса у футері. Може бути порожньою (тоді блок не показується); старі записи без поля теж валідні
+    address: z.object({ uk: z.string().trim().max(500).default(''), en: z.string().trim().max(500).default('') }).default({}),
   }),
   social: list(z.object({ name: text(50), url: link })),
   joinUs: z.object({ volunteer: link, specialist: link, partner: link, sponsor: link }),

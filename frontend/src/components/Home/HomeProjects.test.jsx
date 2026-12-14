@@ -3,29 +3,64 @@ import HomeProjects from './HomeProjects';
 import { useLanguage } from '../../utils/i18n/LanguageContext';
 
 jest.mock('../../utils/i18n/LanguageContext');
+let mockProjects;
 jest.mock('../../utils/content/ContentContext', () => ({
-  useContent: () => ({
-    projects: [
-      { id: 1, title: { uk: 'З Google Drive', en: 'With Drive' }, image: '/a.jpg', downloadUrl: 'https://drive.google.com/file/d/1/view' },
-      { id: 2, title: { uk: 'Без файлу', en: 'No file' }, image: '/b.jpg', downloadUrl: '' },
-      { id: 3, title: { uk: 'Старе посилання', en: 'Legacy link' }, image: '/c.jpg', downloadUrl: '/downloads/old.pdf' },
-    ],
-  }),
+  useContent: () => ({ projects: mockProjects }),
 }));
 
-beforeEach(() => useLanguage.mockReturnValue({ language: 'uk', t: (key) => key }));
+const FEW = [
+  { id: 1, title: { uk: 'З Google Drive', en: 'With Drive' }, image: '/a.jpg', downloadUrl: 'https://drive.google.com/file/d/1/view' },
+  { id: 2, title: { uk: 'Без файлу', en: 'No file' }, image: '/b.jpg', downloadUrl: '' },
+  { id: 3, title: { uk: 'Старе посилання', en: 'Legacy link' }, image: '/c.jpg', downloadUrl: '/downloads/old.pdf' },
+];
+const many = (n) =>
+  Array.from({ length: n }, (_, i) => ({ id: i + 1, title: { uk: `Проєкт ${i + 1}`, en: `Project ${i + 1}` }, image: '/a.jpg', downloadUrl: `https://example.org/${i + 1}` }));
 
-test('кнопка «Завантажити» є лише в проєкта з робочим посиланням', () => {
+beforeEach(() => {
+  mockProjects = FEW;
+  useLanguage.mockReturnValue({ language: 'uk', t: (key) => key });
+});
+afterEach(() => jest.restoreAllMocks());
+
+test('кнопка «Перейти» є лише в проєкта з робочим посиланням', () => {
   render(<HomeProjects />);
   expect(screen.getAllByText('Без файлу')).toHaveLength(1);
-  const buttons = screen.getAllByRole('link', { name: /завантажити/i });
+  const buttons = screen.getAllByRole('link', { name: /перейти/i });
   expect(buttons).toHaveLength(1);
   expect(buttons[0]).toHaveAttribute('href', 'https://drive.google.com/file/d/1/view');
 });
 
 test('посилання відкривається в новій вкладці безпечно', () => {
   render(<HomeProjects />);
-  const button = screen.getByRole('link', { name: /завантажити/i });
+  const button = screen.getByRole('link', { name: /перейти/i });
   expect(button).toHaveAttribute('target', '_blank');
   expect(button).toHaveAttribute('rel', expect.stringContaining('noopener'));
+});
+
+test('кнопка називається «Перейти», а не «Завантажити»', () => {
+  render(<HomeProjects />);
+  expect(screen.queryByText(/завантажити/i)).toBeNull();
+  expect(screen.getByText('ПЕРЕЙТИ')).toBeInTheDocument();
+});
+
+test('англійською кнопка «GO TO»', () => {
+  useLanguage.mockReturnValue({ language: 'en', t: (key) => key });
+  render(<HomeProjects />);
+  expect(screen.getByRole('link', { name: /go to/i })).toBeInTheDocument();
+});
+
+test('до 8 проєктів: сітка без каруселі', () => {
+  mockProjects = many(8);
+  const { container } = render(<HomeProjects />);
+  expect(container.querySelector('.projects-grid')).not.toBeNull();
+  expect(container.querySelector('.carousel')).toBeNull();
+});
+
+test('більше 8 проєктів: карусель замість сітки і сторінок', () => {
+  mockProjects = many(9);
+  const { container } = render(<HomeProjects />);
+  expect(container.querySelector('.projects-grid')).toBeNull();
+  expect(screen.getByRole('region', { name: 'Проєкти' })).toBeInTheDocument();
+  expect(screen.getByText('Проєкт 9')).toBeInTheDocument();
+  expect(screen.queryByLabelText(/Go to page/)).toBeNull();
 });

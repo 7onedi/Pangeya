@@ -9,6 +9,7 @@ export const contact = {
   phone: '+38 (097) 640 27 56',
   whatsappUrl: 'https://wa.me/380976402756',
   telegramUrl: 'https://t.me/pangeyaultima',
+  address: { uk: '', en: '' }, // задається в адмінці
 };
 
 // Social media profiles

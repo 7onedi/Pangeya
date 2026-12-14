@@ -1,15 +1,17 @@
-import { EditorStatus, SaveForm, TextInput } from './forms';
+import { EditorStatus, LangField, SaveForm, TextInput } from './forms';
 import { useContentEditor } from './useContentEditor';
 import { isEmail, isWebUrl } from './validators';
 
 const DEFAULTS = {
-  contact: { email: '', phone: '', whatsappUrl: '', telegramUrl: '' },
+  contact: { email: '', phone: '', whatsappUrl: '', telegramUrl: '', address: { uk: '', en: '' } },
   social: [],
 };
 
 // Іконки у футері є лише для цих мереж (Footer.jsx), тому інші назви не додаємо:
 // посилання без іконки на сайті було б невидимим.
 const NETWORKS = ['Facebook', 'Telegram', 'Instagram', 'Flickr'];
+
+const MAX_ADDRESS = 500; // як у схемі сервера (content-admin.js)
 
 const URL_HINT = 'Повне посилання, що починається з https://';
 
@@ -22,6 +24,9 @@ const validateContact = (v) => {
   else if (v.phone.length > 50) e.phone = 'Максимум 50 символів';
   if (!isWebUrl(v.whatsappUrl)) e.whatsappUrl = `Некоректне посилання. ${URL_HINT}`;
   if (!isWebUrl(v.telegramUrl)) e.telegramUrl = `Некоректне посилання. ${URL_HINT}`;
+  if ((v.address?.uk || '').length > MAX_ADDRESS || (v.address?.en || '').length > MAX_ADDRESS) {
+    e.address = `Максимум ${MAX_ADDRESS} символів на кожну мову`;
+  }
   return e;
 };
 
@@ -88,6 +93,14 @@ export default function ContactsEditor() {
               error={errors('contact').telegramUrl}
               value={values.contact.telegramUrl}
               onChange={(telegramUrl) => setValue('contact', { ...values.contact, telegramUrl })}
+            />
+            <LangField
+              label="Адреса (у футері, під написом «Адреса» / «Address»)"
+              multiline
+              rows={3}
+              error={errors('contact').address}
+              value={values.contact.address ?? { uk: '', en: '' }}
+              onChange={(address) => setValue('contact', { ...values.contact, address })}
             />
           </SaveForm>
 
