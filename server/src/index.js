@@ -33,7 +33,7 @@ const app = buildApp({ prisma, uploadsDir, trustProxy: parseTrustProxy(process.e
 app.addHook('onClose', () => prisma.$disconnect());
 
 await app.register(cookie, { secret: process.env.COOKIE_SECRET });
-await app.register(auth);
+await app.register(auth, { prisma });
 await app.register(contentAdmin, { prisma });
 await app.register(mediaAdmin, { prisma, uploadsDir });
 
