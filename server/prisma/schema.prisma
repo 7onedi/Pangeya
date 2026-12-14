@@ -19,3 +19,11 @@ model Media {
   h    Int?
   size Int
 }
+
+// Налаштування сервера. Зараз лише хеш пароля адміна, змінений через адмінку (перекриває ADMIN_PASSWORD_HASH з .env).
+// Не кладемо в Content: його віддає публічний GET /api/content.
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

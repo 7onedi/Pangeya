@@ -9,4 +9,5 @@ export const sections = [
   { path: 'tags', label: 'Теги' },
   { path: 'gallery', label: 'Галерея' },
   { path: 'petals', label: 'Flower-пелюстки' },
+  { path: 'password', label: 'Пароль' },
 ];
