@@ -12,6 +12,13 @@ export const contact = {
   address: { uk: '', en: '' }, // задається в адмінці
 };
 
+// Фіксовані бокові посилання (Google Photos з'явиться, коли в адмінці вкажуть посилання)
+export const sideLinks = {
+  googlePhotosUrl: '',
+  email: 'administrator@pangeya.org.ua',
+  phone: '+380976402756',
+};
+
 // Social media profiles
 export const socialMedia = [
   {

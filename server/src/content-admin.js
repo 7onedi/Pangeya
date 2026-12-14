@@ -79,6 +79,18 @@ export const schemas = {
     // Адреса у футері. Може бути порожньою (тоді блок не показується); старі записи без поля теж валідні
     address: z.object({ uk: z.string().trim().max(500).default(''), en: z.string().trim().max(500).default('') }).default({}),
   }),
+  // Фіксовані бокові посилання на сайті. Порожнє посилання на Google Photos ховає кнопку.
+  // WhatsApp-посилання сайт будує з номера (wa.me/<цифри>), email стає mailto:
+  sideLinks: z.object({
+    googlePhotosUrl: z.union([z.literal(''), z.string().trim().max(2000).url().regex(/^https?:\/\//i, 'Потрібне посилання http(s)')]),
+    email: z.string().trim().email().max(200),
+    phone: z
+      .string()
+      .trim()
+      .max(30)
+      .regex(/^\+?[\d\s().-]+$/, 'Номер: цифри, пробіли, дужки, + на початку')
+      .refine((v) => /^\d{7,15}$/.test(v.replace(/\D/g, '')), 'Номер має містити від 7 до 15 цифр'),
+  }),
   social: list(z.object({ name: text(50), url: link })),
   joinUs: z.object({ volunteer: link, specialist: link, partner: link, sponsor: link }),
   team: list(

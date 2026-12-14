@@ -55,11 +55,11 @@
 }
 
 .gallery-nav-prev {
-  left: 16px;
+  left: 64px; /* симетрично до правої, яку підсунуто від фіксованих бокових посилань */
 }
 
 .gallery-nav-next {
-  right: 16px;
+  right: 64px;
 }
 
 /* Masonry grid - 4 columns, 3 rows */
@@ -82,7 +82,7 @@
   background-color: #f0f0f0;
 }
 
-.gallery-item:focus {
+.gallery-item:focus-visible {
   outline: 3px solid #5DADE2;
   outline-offset: 2px;
 }
@@ -249,11 +249,11 @@
   }
 
   .gallery-nav-prev {
-    left: 8px;
+    left: 52px;
   }
 
   .gallery-nav-next {
-    right: 8px;
+    right: 52px;
   }
 
   .play-button {
@@ -283,11 +283,11 @@
   }
 
   .gallery-nav-prev {
-    left: 4px;
+    left: 48px;
   }
 
   .gallery-nav-next {
-    right: 4px;
+    right: 48px;
   }
 
   .play-button {
@@ -331,11 +331,11 @@
   }
 
   .gallery-nav-prev {
-    left: 2px;
+    left: 44px;
   }
 
   .gallery-nav-next {
-    right: 2px;
+    right: 44px;
   }
 
   .play-button {

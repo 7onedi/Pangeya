@@ -608,5 +608,10 @@
       },
       "route": "/sesu"
     }
-  ]
+  ],
+  "sideLinks": {
+    "googlePhotosUrl": "",
+    "email": "administrator@pangeya.org.ua",
+    "phone": "+380976402756"
+  }
 }

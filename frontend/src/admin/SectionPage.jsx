@@ -7,6 +7,7 @@ import TeamEditor from './TeamEditor';
 import ProjectsEditor from './ProjectsEditor';
 import PartnersEditor from './PartnersEditor';
 import TagsEditor from './TagsEditor';
+import SideLinksEditor from './SideLinksEditor';
 import GalleryEditor from './GalleryEditor';
 import PetalsEditor from './PetalsEditor';
 import PasswordEditor from './PasswordEditor';
@@ -15,6 +16,7 @@ import PasswordEditor from './PasswordEditor';
 const editors = {
   'mission-vision': MissionVisionEditor,
   contacts: ContactsEditor,
+  'side-links': SideLinksEditor,
   'join-us': JoinUsEditor,
   team: TeamEditor,
   projects: ProjectsEditor,
