@@ -4,15 +4,16 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-width: 1000px;
   margin: 0 auto;
-  padding: 30px 0;
+  padding: 0;
 }
 
 .flower-menu {
-  width: 100%;
+  /* Колесо вміщується в екран: менше з ширини блоку і висоти екрана без шапки та відступів */
+  width: min(100%, calc(100vh - 170px));
+  width: min(100%, calc(100dvh - 170px));
   height: auto;
-  max-width: 1000px; /* колесо займає місце, де раніше з'являвся блок з назвою */
+  aspect-ratio: 1 / 1;
   background: rgba(255, 255, 255, 0.1);
   border-radius: 50%;
   -webkit-tap-highlight-color: transparent; /* Remove tap highlight on mobile */

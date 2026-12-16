@@ -13,6 +13,7 @@ import {
   galleryPages,
 } from '../../config';
 import { menuItems } from '../../components/Flower/config';
+import { normalizeContact } from './contact';
 import './ContentLoader.css';
 
 const API_BASE = process.env.REACT_APP_API_URL || '';
@@ -72,7 +73,7 @@ export const ContentProvider = ({ children }) => {
   const value = useMemo(() => {
     const pick = (key, fallback) => (api && api[key] != null ? api[key] : fallback);
     return {
-      contact: pick('contact', contact),
+      contact: normalizeContact(pick('contact', contact)),
       sideLinks: pick('sideLinks', sideLinks),
       socialMedia: pick('social', socialMedia),
       joinUs: pick('joinUs', joinUs),

@@ -98,3 +98,11 @@
     height: 18px;
   }
 }
+
+/* Кілька рядків: слайд — колонка з картками одна під одною */
+.carousel-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--carousel-row-gap, var(--carousel-gap));
+  height: 100%;
+}

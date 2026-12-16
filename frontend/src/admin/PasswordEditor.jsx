@@ -3,7 +3,7 @@ import { adminFetch } from './adminApi';
 import { TextInput } from './forms';
 import { useUnsavedGuard } from './unsaved';
 
-const MIN_LENGTH = 12; // як на сервері (auth.js)
+const MIN_LENGTH = 8; // як на сервері (auth.js)
 const MAX_BYTES = 72; // bcrypt ігнорує все, що далі 72 байтів
 
 const EMPTY = { current: '', next: '', repeat: '' };

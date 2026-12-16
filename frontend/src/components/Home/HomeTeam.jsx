@@ -7,7 +7,7 @@ import { useContent } from '../../utils/content/ContentContext';
 import { useLanguage } from '../../utils/i18n/LanguageContext';
 
 /**
- * HomeTeam component - team members in a looping carousel
+ * HomeTeam component - team members in 2 rows (4 per row); with more than 8 the columns loop as a carousel
  */
 const HomeTeam = () => {
   const { teamMembers } = useContent();
@@ -49,6 +49,7 @@ const HomeTeam = () => {
         <Carousel
           className="team-carousel"
           items={teamMembers}
+          rows={2}
           getKey={(m) => m.id}
           renderItem={renderMember}
           label={uk ? 'Команда' : 'Team'}

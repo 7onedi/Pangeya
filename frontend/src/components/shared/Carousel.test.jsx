@@ -73,3 +73,44 @@ test('стрілки клавіатури теж гортають', () => {
   fireEvent.keyDown(track, { key: 'ArrowRight' });
   expect(track.scrollBy).toHaveBeenCalledWith({ left: 240, behavior: 'smooth' });
 });
+
+const cellTexts = (column) => [...column.querySelectorAll('.carousel-cell')].map((c) => c.textContent);
+const range = (n) => Array.from({ length: n }, (_, i) => ({ id: i + 1, name: `${i + 1}` }));
+const renderRows = (n) =>
+  render(<Carousel items={range(n)} rows={2} getKey={(i) => i.id} renderItem={(i) => <span>{i.name}</span>} />);
+
+test('rows=2: елементи складаються в колонки по два', () => {
+  mockLayout({ viewport: 1000 });
+  const { container } = renderRows(5);
+  const columns = container.querySelectorAll('.carousel-slide');
+  expect(columns).toHaveLength(3); // вміщається: без дублів
+  expect(cellTexts(columns[0])).toEqual(['1', '2']);
+  expect(cellTexts(columns[2])).toEqual(['5']); // непарний останній
+  expect(screen.queryByRole('button')).toBeNull();
+});
+
+test('rows=2: 8 елементів у 4 колонки вміщаються без стрілок', () => {
+  mockLayout({ viewport: 480 }); // 4 колонки по 120 px з відступом 20
+  const { container } = renderRows(8);
+  expect(screen.queryByRole('button')).toBeNull();
+  expect(container.querySelectorAll('.carousel-slide')).toHaveLength(4);
+});
+
+test('rows=2, 9 елементів: після останнього одразу перший, порожнього місця немає (9 1 / 2 3 / 4 5 / 6 7)', () => {
+  mockLayout({ viewport: 480 });
+  const { container } = renderRows(9);
+  const columns = [...container.querySelectorAll('.carousel-slide')];
+  expect(columns).toHaveLength(27); // цикл із 9 колонок × 3 копії
+  const middle = columns.slice(9, 18).map(cellTexts);
+  expect(middle).toEqual([['1', '2'], ['3', '4'], ['5', '6'], ['7', '8'], ['9', '1'], ['2', '3'], ['4', '5'], ['6', '7'], ['8', '9']]);
+  expect(middle.every((c) => c.length === 2)).toBe(true);
+  // повторні входження в реальній копії приховані від скрінрідерів, перші ні
+  expect(columns[9].querySelector('[aria-hidden="true"]')).toBeNull();
+  expect(columns[13].querySelectorAll('.carousel-cell[aria-hidden="true"]')).toHaveLength(1); // (9, 1): друга '1'
+});
+
+test('rows=2, 10 елементів: цикл із 5 колонок', () => {
+  mockLayout({ viewport: 480 });
+  const { container } = renderRows(10);
+  expect(container.querySelectorAll('.carousel-slide')).toHaveLength(15);
+});

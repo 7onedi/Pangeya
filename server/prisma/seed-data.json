@@ -1,9 +1,8 @@
 {
   "contact": {
-    "email": "pangeyaultimadc@gmail.com",
-    "phone": "+38 (097) 640 27 56",
-    "whatsappUrl": "https://wa.me/380976402756",
-    "telegramUrl": "https://t.me/pangeyaultima"
+    "emails": ["pangeyaultimadc@gmail.com"],
+    "phones": ["+38 (097) 640 27 56"],
+    "addresses": []
   },
   "social": [
     {

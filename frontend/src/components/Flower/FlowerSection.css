@@ -3,8 +3,9 @@
   padding: 96px 0 0; /* Only add padding for the top to account for fixed header */
   overflow: hidden;
   position: relative;
-  height: auto; /* Remove fixed height */
-  min-height: 100vh; /* Ensure it takes at least full viewport height */
+  height: auto;
+  min-height: 100vh; /* на мобільному: щонайменше екран, висоту задають картки */
+  box-sizing: border-box;
   -webkit-tap-highlight-color: transparent; /* Prevent tap highlight */
   -webkit-touch-callout: none; /* Prevent iOS callout */
   -webkit-user-select: none; /* Safari */
@@ -30,6 +31,41 @@
   min-height: 100vh;
 }
 
+/* Десктоп: секція рівно на висоту екрана, колесо по центру під шапкою */
+@media (min-width: 768px) {
+  .flower-section {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 560px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .flower-section .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .flower-menu-wrapper {
+    padding-bottom: 0;
+  }
+}
+
+/* Білий градієнт зверху вниз поверх розмитого фону: плавний перехід від шапки */
+.flower-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, #fff 0%, rgba(255, 255, 255, 0.85) 18%, rgba(255, 255, 255, 0) 55%);
+}
+
+.flower-section .container {
+  max-width: none; /* колесо росте разом з екраном (висота екрана за вирахуванням шапки) */
+}
+
 .container {
   width: 100%;
   max-width: 1200px;
@@ -44,7 +80,6 @@
   position: relative;
   z-index: 1; /* Ensure the flower menu appears above the background */
   width: 100%;
-  max-width: 1000px;
   margin: 0 auto;
   padding-bottom: 40px; /* Reduced padding (2x smaller) as requested */
 }
@@ -55,9 +90,6 @@
     padding-top: 96px;
   }
   
-  .flower-menu-wrapper {
-    max-width: 800px; /* Slightly smaller on tablets */
-  }
 }
 
 @media (max-width: 768px) {

@@ -91,7 +91,7 @@ test('validates the new password: length, bcrypt 72-byte limit, must differ', as
   const { app, settings } = await makeApp();
   const { cookie: session } = await login(app, ENV_PASSWORD);
   const tryPassword = async (newPassword) => (await change(app, session, { currentPassword: ENV_PASSWORD, newPassword })).json().error;
-  assert.equal(await tryPassword('short'), 'password_too_short');
+  assert.equal(await tryPassword('1234567'), 'password_too_short'); // 7 символів: мінімум 8
   assert.equal(await tryPassword('a'.repeat(73)), 'password_too_long');
   assert.equal(await tryPassword('я'.repeat(37)), 'password_too_long'); // 74 байти
   assert.equal(await tryPassword(ENV_PASSWORD), 'password_unchanged');

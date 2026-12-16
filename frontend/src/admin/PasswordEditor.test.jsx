@@ -37,7 +37,7 @@ test('does not send a too short, mismatching or unchanged password', () => {
   render(<PasswordEditor />);
   fill('old-password-1', 'short', 'short');
   submit();
-  expect(screen.getByText('Мінімум 12 символів')).toBeInTheDocument();
+  expect(screen.getByText('Мінімум 8 символів')).toBeInTheDocument();
   fill('old-password-1', 'new-password-123', 'new-password-124');
   submit();
   expect(screen.getByText('Паролі не збігаються')).toBeInTheDocument();
@@ -84,4 +84,17 @@ test('shows a message when the server is unreachable', async () => {
   fill();
   submit();
   await waitFor(() => expect(screen.getByText('Немає зв’язку з сервером')).toBeInTheDocument());
+});
+
+test('minimum is 8 characters: 7 is rejected, 8 is sent', async () => {
+  mockApi();
+  render(<PasswordEditor />);
+  fill('old-password-1', 'abcd123', 'abcd123');
+  submit();
+  expect(screen.getByText('Мінімум 8 символів')).toBeInTheDocument();
+  expect(global.fetch).not.toHaveBeenCalled();
+  fill('old-password-1', 'abcd1234', 'abcd1234');
+  submit();
+  expect(await screen.findByRole('status')).toHaveTextContent('Пароль змінено');
+  expect(JSON.parse(global.fetch.mock.calls[0][1].body).newPassword).toBe('abcd1234');
 });

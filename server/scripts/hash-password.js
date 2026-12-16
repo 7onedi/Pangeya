@@ -35,8 +35,8 @@ const readPassword = () =>
   });
 
 const password = process.argv[2] ?? (await readPassword());
-if (password.length < 12) {
-  console.error('Пароль має бути щонайменше 12 символів.');
+if (password.length < 8) {
+  console.error('Пароль має бути щонайменше 8 символів.');
   process.exit(1);
 }
 

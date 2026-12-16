@@ -1,86 +1,92 @@
-import { EditorStatus, LangField, SaveForm, TextInput } from './forms';
+import { EditorStatus, LangListField, SaveForm, StringListField } from './forms';
 import { useContentEditor } from './useContentEditor';
-import { isEmail, isWebUrl } from './validators';
+import { normalizeContact } from '../utils/content/contact';
+import { isEmail } from './validators';
 
-const DEFAULTS = {
-  contact: { email: '', phone: '', whatsappUrl: '', telegramUrl: '', address: { uk: '', en: '' } },
-};
+const DEFAULTS = { contact: { emails: [], phones: [], addresses: [] } };
 
-const MAX_ADDRESS = 500; // як у схемі сервера (content-admin.js)
-const URL_HINT = 'Повне посилання, що починається з https://';
+const MAX_ITEMS = 10; // як у схемі сервера (content-admin.js)
+const MAX_ADDRESS = 500;
+const MAX_PHONE = 50;
 
-// Повертає { поле: повідомлення } для всіх помилкових полів
+// Старий запис (email/phone/address по одному) показуємо як списки з одним елементом
+const transform = (key, value) => normalizeContact(value);
+
+// Повертає { поле: повідомлення }; помилки елементів мають ключі 'emails.0', 'phones.1', 'addresses.0'
 const validateContact = (v) => {
   const e = {};
-  if (!v.email) e.email = 'Вкажіть email';
-  else if (!isEmail(v.email)) e.email = 'Некоректна адреса';
-  if (!v.phone) e.phone = 'Вкажіть телефон';
-  else if (v.phone.length > 50) e.phone = 'Максимум 50 символів';
-  if (!isWebUrl(v.whatsappUrl)) e.whatsappUrl = `Некоректне посилання. ${URL_HINT}`;
-  if (!isWebUrl(v.telegramUrl)) e.telegramUrl = `Некоректне посилання. ${URL_HINT}`;
-  if ((v.address?.uk || '').length > MAX_ADDRESS || (v.address?.en || '').length > MAX_ADDRESS) {
-    e.address = `Максимум ${MAX_ADDRESS} символів на кожну мову`;
-  }
+  v.emails.forEach((email, i) => {
+    if (!email) e[`emails.${i}`] = 'Заповніть або прибрайте порожнє поле';
+    else if (!isEmail(email)) e[`emails.${i}`] = 'Некоректна адреса';
+  });
+  v.phones.forEach((phone, i) => {
+    if (!phone) e[`phones.${i}`] = 'Заповніть або прибрайте порожнє поле';
+    else if (phone.length > MAX_PHONE) e[`phones.${i}`] = `Максимум ${MAX_PHONE} символів`;
+  });
+  v.addresses.forEach((a, i) => {
+    if (!a.uk && !a.en) e[`addresses.${i}`] = 'Заповніть адресу хоча б однією мовою або прибирайте блок';
+    else if (a.uk.length > MAX_ADDRESS || a.en.length > MAX_ADDRESS) e[`addresses.${i}`] = `Максимум ${MAX_ADDRESS} символів на кожну мову`;
+  });
   return e;
 };
 
 const validate = (key, value) => validateContact(value);
 
+// { '0': msg, ... } для елементів списку prefix
+const itemErrors = (errors, prefix) =>
+  Object.fromEntries(Object.entries(errors).filter(([k]) => k.startsWith(`${prefix}.`)).map(([k, msg]) => [k.slice(prefix.length + 1), msg]));
+
 export default function ContactsEditor() {
-  const { status, values, meta, errors, setValue, isDirty, save, reload } = useContentEditor(DEFAULTS, { validate });
-  const formProps = (key) => ({
-    dirty: isDirty(key),
-    saving: meta[key]?.saving,
-    ok: meta[key]?.ok,
-    error: meta[key]?.error,
-    onSubmit: () => save(key),
-  });
+  const { status, values, meta, errors, setValue, isDirty, save, reload } = useContentEditor(DEFAULTS, { validate, transform });
+  const set = (field) => (value) => setValue('contact', { ...values.contact, [field]: value });
+  const errs = errors('contact');
 
   return (
     <>
       <h1>Контакти і адреса</h1>
       <p className="adm-hint">
-        Показуються у футері сайту: email, телефон з посиланнями на WhatsApp і Telegram та адреса. Оновіть сторінку сайту, щоб побачити зміни.
+        Показуються у футері сайту. Можна додати кілька email, телефонів і адрес; порожній список ховає свій блок. Оновіть
+        сторінку сайту, щоб побачити зміни.
       </p>
       <EditorStatus status={status} onRetry={reload} />
       {status === 'ready' && (
-        <SaveForm legend="Контакти" {...formProps('contact')}>
-            <TextInput
-              label="Email"
-              type="email"
-              error={errors('contact').email}
-              value={values.contact.email}
-              onChange={(email) => setValue('contact', { ...values.contact, email })}
-            />
-            <TextInput
-              label="Телефон (як на сайті)"
-              type="tel"
-              error={errors('contact').phone}
-              value={values.contact.phone}
-              onChange={(phone) => setValue('contact', { ...values.contact, phone })}
-            />
-            <TextInput
-              label="Посилання на WhatsApp"
-              placeholder="https://wa.me/380…"
-              error={errors('contact').whatsappUrl}
-              value={values.contact.whatsappUrl}
-              onChange={(whatsappUrl) => setValue('contact', { ...values.contact, whatsappUrl })}
-            />
-            <TextInput
-              label="Посилання на Telegram"
-              placeholder="https://t.me/…"
-              error={errors('contact').telegramUrl}
-              value={values.contact.telegramUrl}
-              onChange={(telegramUrl) => setValue('contact', { ...values.contact, telegramUrl })}
-            />
-            <LangField
-              label="Адреса"
-              multiline
-              rows={3}
-              error={errors('contact').address}
-              value={values.contact.address ?? { uk: '', en: '' }}
-              onChange={(address) => setValue('contact', { ...values.contact, address })}
-            />
+        <SaveForm
+          legend="Контакти"
+          dirty={isDirty('contact')}
+          saving={meta.contact?.saving}
+          ok={meta.contact?.ok}
+          error={meta.contact?.error}
+          onSubmit={() => save('contact')}
+        >
+          <StringListField
+            legend="Email"
+            itemLabel="Email"
+            type="email"
+            items={values.contact.emails}
+            errors={itemErrors(errs, 'emails')}
+            addLabel="Додати email"
+            max={MAX_ITEMS}
+            onChange={set('emails')}
+          />
+          <StringListField
+            legend="Телефони"
+            itemLabel="Телефон"
+            type="tel"
+            items={values.contact.phones}
+            errors={itemErrors(errs, 'phones')}
+            addLabel="Додати телефон"
+            max={MAX_ITEMS}
+            onChange={set('phones')}
+          />
+          <LangListField
+            legend="Адреси"
+            itemLabel="Адреса"
+            items={values.contact.addresses}
+            errors={itemErrors(errs, 'addresses')}
+            addLabel="Додати адресу"
+            max={MAX_ITEMS}
+            onChange={set('addresses')}
+          />
         </SaveForm>
       )}
     </>

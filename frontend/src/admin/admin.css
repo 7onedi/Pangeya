@@ -557,3 +557,45 @@
   color: #8a5a00;
   font-size: var(--font-size-sm);
 }
+
+/* Списки контактів (кілька email, телефонів, адрес) */
+.adm-subrow.adm-subrow-list {
+  grid-template-columns: 1fr auto;
+}
+
+.adm-list-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px dashed var(--color-border-light);
+  width: 100%;
+}
+
+.adm-list-item .adm-lang-field {
+  width: 100%;
+}
+
+/* Палітра Pangeya: поточні кольори пелюсток, щоб їх можна було повернути одним кліком */
+.adm-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: var(--spacing-sm);
+}
+
+.adm-palette .adm-swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #bbb;
+  cursor: pointer;
+}
+
+.adm-palette .adm-swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px #222;
+}

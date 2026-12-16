@@ -11,11 +11,18 @@ const SETTLE_MS = 120; // пауза після останнього scroll, к�
  * реальна середня копія і дві копії-«дублі» по краях. Коли прокрутка заходить у крайню копію,
  * ми без анімації повертаємося в середню на рівно ту саму позицію.
  *
+ * rows > 1: елементи складаються в колонки по rows штук (команда, проєкти: 2 ряди). Зациклення безперервне:
+ * після останнього елемента одразу йде перший, тож порожнього місця немає (9 карток у 2 ряди: наступна
+ * сторінка 9 1 / 2 3 / 4 5 / 6 7). Для непарної кількості цикл довший, і частина елементів з'являється двічі.
+ *
  * renderItem(item, isClone): для дублів (isClone) прибирайте посилання з Tab-порядку (tabIndex={-1}),
  * самі дублі приховані від скрінрідерів (aria-hidden).
  */
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+
 export default function Carousel({
   items,
+  rows = 1,
   getKey,
   renderItem,
   className = '',
@@ -23,9 +30,14 @@ export default function Carousel({
   prevLabel = 'Previous',
   nextLabel = 'Next',
 }) {
-  const count = items.length;
+  const n = items.length;
+  // Колонки без зациклення: 1-2 / 3-4 / ...; остання може бути неповною
+  const plainColumns = Math.ceil(n / rows);
+  // Цикл колонок для зациклення: елемент у колонці c, рядку r = items[(c * rows + r) % n], тож після останнього
+  // елемента одразу знову йде перший і порожнього місця немає (9 карток: ...(9,1)(2,3)(4,5)(6,7)...)
+  const loopColumns = n ? (n / gcd(n, rows)) : 0;
   const trackRef = useRef(null);
-  const metrics = useRef({ pitch: 0, setWidth: 0 });
+  const metrics = useRef({ pitch: 0, gap: 0, setWidth: 0 });
   const timer = useRef(null);
   const [loop, setLoop] = useState(false);
 
@@ -33,16 +45,18 @@ export default function Carousel({
     const track = trackRef.current;
     const first = track?.children[0];
     const second = track?.children[1];
-    if (!first || !second || count < 2) {
-      metrics.current = { pitch: 0, setWidth: 0 };
+    if (!first || !second || plainColumns < 2) {
+      metrics.current = { pitch: 0, gap: 0, setWidth: 0 };
       setLoop(false);
       return;
     }
     const pitch = second.offsetLeft - first.offsetLeft;
     const gap = pitch - first.offsetWidth;
-    metrics.current = { pitch, setWidth: pitch * count };
-    setLoop(pitch > 0 && pitch * count - gap > track.clientWidth + 1);
-  }, [count]);
+    // offsetLeft округлюється до пікселя, тож похибка накопичується: допускаємо 1px на колонку
+    const overflows = pitch > 0 && pitch * plainColumns - gap > track.clientWidth + plainColumns;
+    metrics.current = { pitch, gap, setWidth: pitch * (overflows ? loopColumns : plainColumns) };
+    setLoop(overflows);
+  }, [plainColumns, loopColumns]);
 
   useLayoutEffect(measure, [measure, items]);
 
@@ -79,9 +93,10 @@ export default function Carousel({
   // Гортаємо на «сторінку»: стільки слайдів, скільки зараз видно
   const step = (direction) => {
     const track = trackRef.current;
-    const { pitch } = metrics.current;
+    const { pitch, gap } = metrics.current;
     if (!track || !pitch) return;
-    const page = Math.max(1, Math.floor(track.clientWidth / pitch)) * pitch;
+    // видимих колонок: ширина треку без останнього відступу, тому додаємо gap (4 колонки = 4·pitch − gap); +0.1 гасить округлення offsetLeft
+    const page = Math.max(1, Math.floor((track.clientWidth + gap) / pitch + 0.1)) * pitch;
     track.scrollBy({ left: direction * page, behavior: 'smooth' });
   };
 
@@ -93,7 +108,13 @@ export default function Carousel({
     e.preventDefault();
   };
 
+  const columnCount = loop ? loopColumns : plainColumns;
   const copies = loop ? [0, 1, 2] : [0];
+  // Індекси елементів колонки; в останній звичайній колонці може бракувати елементів
+  const columnItems = (column) =>
+    Array.from({ length: rows }, (_, r) => column * rows + r)
+      .filter((index) => loop || index < n)
+      .map((index) => ({ item: items[index % n], index }));
 
   return (
     <div className={`carousel ${className}`}>
@@ -114,11 +135,26 @@ export default function Carousel({
         onKeyDown={onKeyDown}
       >
         {copies.map((copy) =>
-          items.map((item) => {
-            const clone = loop && copy !== 1;
+          Array.from({ length: columnCount }, (_, column) => {
+            // Дублі: крайні копії, а при непарній кількості ще й повторне входження елемента в середній копії
+            const cells = columnItems(column);
             return (
-              <div className="carousel-slide" key={`${copy}-${getKey(item)}`} aria-hidden={clone ? true : undefined}>
-                {renderItem(item, clone)}
+              <div
+                className="carousel-slide"
+                key={`${copy}-${column}`}
+                aria-hidden={loop && copy !== 1 ? true : undefined}
+              >
+                {rows > 1 ? (
+                  <div className="carousel-column">
+                    {cells.map(({ item, index }) => (
+                      <div className="carousel-cell" key={`${getKey(item)}-${index}`} aria-hidden={loop && index >= n ? true : undefined}>
+                        {renderItem(item, loop && (copy !== 1 || index >= n))}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  renderItem(cells[0].item, loop && (copy !== 1 || cells[0].index >= n))
+                )}
               </div>
             );
           })

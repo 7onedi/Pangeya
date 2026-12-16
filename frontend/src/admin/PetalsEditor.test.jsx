@@ -78,6 +78,18 @@ test('колір, масштаб і зсуви зберігаються числ
   expect(p.text.offset.y).toBe(7);
 });
 
+test('палітра Pangeya: 9 поточних кольорів, клік ставить колір', async () => {
+  await open();
+  const palette = within(item(0).getByRole('group', { name: /палітра Pangeya/ }));
+  expect(palette.getAllByRole('button')).toHaveLength(9);
+  expect(palette.getByRole('button', { name: '#8B5328' })).toHaveAttribute('aria-pressed', 'true'); // поточний колір пелюстки
+  fireEvent.click(palette.getByRole('button', { name: '#96D019' }));
+  expect(item(0).getByLabelText('Колір пелюстки (HEX)')).toHaveValue('#96D019');
+  save();
+  await waitFor(() => expect(calls('PUT')).toHaveLength(1));
+  expect(putBody()[0].color).toBe('#96D019');
+});
+
 test('порожній або некоректний колір і масштаб не зберігаються', async () => {
   await open();
   type(item(0), 'Колір пелюстки (HEX)', 'red');
