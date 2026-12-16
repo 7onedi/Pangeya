@@ -125,26 +125,13 @@ describe('Team', () => {
     await waitFor(() => expect(deletedPaths()).toEqual(['/uploads/team/a.webp']));
   });
 
-  test('email contact is stored as mailto: and validated', async () => {
+  test('social links are not editable in the admin but are kept when saving', async () => {
     await open();
-    fireEvent.click(item(1).getByRole('button', { name: 'Додати посилання' }));
-    fireEvent.change(item(1).getByLabelText('Тип'), { target: { value: 'email' } });
-    fireEvent.change(item(1).getByLabelText('Email'), { target: { value: 'oops' } });
-    save();
-    expect(await item(1).findByText('Некоректний email у контактах')).toBeInTheDocument();
-    expect(calls('PUT')).toHaveLength(0);
-
-    fireEvent.change(item(1).getByLabelText('Email'), { target: { value: 'b@x.org' } });
+    expect(screen.queryByText('Соцмережі й контакти')).toBeNull();
+    fireEvent.change(item(0).getByLabelText('Посада'), { target: { value: 'Лідер' } });
     save();
     await screen.findByRole('status');
-    expect(putBody()[1].socialLinks).toEqual([{ type: 'email', url: 'mailto:b@x.org' }]);
-  });
-
-  test('rejects a non-https social link', async () => {
-    await open();
-    fireEvent.change(item(0).getByLabelText('Посилання'), { target: { value: 'facebook.com/anna' } });
-    save();
-    expect(await item(0).findByText(/«Facebook» некоректне/)).toBeInTheDocument();
+    expect(putBody()[0].socialLinks).toEqual(TEAM[0].socialLinks);
   });
 
   test('photo upload: client-side checks and server error messages', async () => {

@@ -71,13 +71,19 @@ const socialType = z.enum(['facebook', 'instagram', 'email', 'telegram', 'github
 export const schemas = {
   mission: bi(),
   vision: bi(),
+  // Контакти у футері: кілька email, телефонів і адрес. Порожній список ховає свій блок.
+  // Старі записи (email/phone/address по одному) сайт і адмінка читають через normalizeContact
   contact: z.object({
-    email: z.string().email().max(200),
-    phone: text(50),
-    whatsappUrl: link,
-    telegramUrl: link,
-    // Адреса у футері. Може бути порожньою (тоді блок не показується); старі записи без поля теж валідні
-    address: z.object({ uk: z.string().trim().max(500).default(''), en: z.string().trim().max(500).default('') }).default({}),
+    emails: z.array(z.string().trim().email().max(200)).max(10).default([]),
+    phones: z.array(text(50)).max(10).default([]),
+    addresses: z
+      .array(
+        z
+          .object({ uk: z.string().trim().max(500).default(''), en: z.string().trim().max(500).default('') })
+          .refine((a) => a.uk || a.en, 'Адреса не може бути порожньою')
+      )
+      .max(10)
+      .default([]),
   }),
   // Фіксовані бокові посилання на сайті. Порожнє посилання на Google Photos ховає кнопку.
   // WhatsApp-посилання сайт будує з номера (wa.me/<цифри>), email стає mailto:

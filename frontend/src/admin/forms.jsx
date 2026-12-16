@@ -152,3 +152,55 @@ export const EditorStatus = ({ status, onRetry }) => {
     </>
   );
 };
+
+// Список з кількох рядків (кілька email, телефонів): «Додати», «Прибрати» біля кожного.
+// errors — { [індекс]: повідомлення }; error — помилка всього списку.
+export const StringListField = ({ legend, itemLabel, items, onChange, errors = {}, error, addLabel, max = 10, ...inputProps }) => (
+  <fieldset className="adm-sublist">
+    <legend>{legend}</legend>
+    {error && <p className="adm-field-error">{error}</p>}
+    {items.map((value, index) => (
+      <div className="adm-subrow adm-subrow-list" key={index}>
+        <TextInput
+          label={`${itemLabel} ${index + 1}`}
+          value={value}
+          error={errors[index]}
+          onChange={(v) => onChange(items.map((x, i) => (i === index ? v : x)))}
+          {...inputProps}
+        />
+        <button type="button" className="adm-btn adm-btn-danger" onClick={() => onChange(items.filter((_, i) => i !== index))}>
+          Прибрати
+        </button>
+      </div>
+    ))}
+    <button type="button" className="adm-btn" disabled={items.length >= max} onClick={() => onChange([...items, ''])}>
+      {addLabel}
+    </button>
+  </fieldset>
+);
+
+// Список двомовних багаторядкових полів (адреси): items = [{ uk, en }]
+export const LangListField = ({ legend, itemLabel, items, onChange, errors = {}, error, addLabel, max = 10, rows = 3 }) => (
+  <fieldset className="adm-sublist">
+    <legend>{legend}</legend>
+    {error && <p className="adm-field-error">{error}</p>}
+    {items.map((value, index) => (
+      <div className="adm-list-item" key={index}>
+        <LangField
+          label={`${itemLabel} ${index + 1}`}
+          multiline
+          rows={rows}
+          error={errors[index]}
+          value={value}
+          onChange={(v) => onChange(items.map((x, i) => (i === index ? v : x)))}
+        />
+        <button type="button" className="adm-btn adm-btn-danger" onClick={() => onChange(items.filter((_, i) => i !== index))}>
+          Прибрати
+        </button>
+      </div>
+    ))}
+    <button type="button" className="adm-btn" disabled={items.length >= max} onClick={() => onChange([...items, { uk: '', en: '' }])}>
+      {addLabel}
+    </button>
+  </fieldset>
+);

@@ -1,22 +1,43 @@
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import './HomeGallery.css';
 import { useContent } from '../../utils/content/ContentContext';
 import { useLanguage } from '../../utils/i18n/LanguageContext';
+import useMediaQuery from '../../hooks/useMediaQuery';
+import { partImageStyle, toMobileSlides } from './galleryMobile';
 
 // alt може бути рядком (старий формат) або { uk, en }
 const altOf = (alt, language) => (typeof alt === 'string' ? alt : alt?.[language] || alt?.uk || alt?.en || '');
 
 /**
- * HomeGallery component - Masonry grid layout matching Figma design
+ * HomeGallery component - Masonry grid layout matching Figma design.
+ * On mobile every desktop page is split along the seam into two 2x3 slides; a photo that crosses the seam
+ * is drawn in both slides, each showing its half.
  */
 const HomeGallery = () => {
   const { galleryPages } = useContent();
   const { language } = useLanguage();
   const [activeItem, setActiveItem] = useState(null);
-  const [currentPage, setCurrentPage] = useState(0);
+  const [page, setCurrentPage] = useState(0);
+  const isMobile = useMediaQuery('(max-width: 768px)');
 
-  const totalPages = galleryPages.length;
-  const currentItems = galleryPages[currentPage] || [];
+  const pages = useMemo(() => (isMobile ? toMobileSlides(galleryPages) : galleryPages), [isMobile, galleryPages]);
+  const totalPages = pages.length;
+  const currentPage = Math.min(page, Math.max(totalPages - 1, 0)); // після зміни розміру екрана сторінка могла зникнути
+  const currentItems = pages[currentPage] || [];
+
+  // Свайп на мобільному: вліво - далі, вправо - назад
+  const touchStartX = useRef(null);
+  const onTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+  const onTouchEnd = (e) => {
+    if (touchStartX.current === null || totalPages < 2) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(dx) < 50) return;
+    if (dx < 0) goToNextPage();
+    else goToPrevPage();
+  };
 
   const goToPrevPage = () => {
     setCurrentPage((prev) => (prev > 0 ? prev - 1 : totalPages - 1));
@@ -55,10 +76,14 @@ const HomeGallery = () => {
           </svg>
         </button>
 
-        <div className="gallery-masonry">
+        <div
+          className={`gallery-masonry${isMobile ? ' gallery-masonry-mobile' : ''}`}
+          onTouchStart={isMobile ? onTouchStart : undefined}
+          onTouchEnd={isMobile ? onTouchEnd : undefined}
+        >
           {currentItems.map((item) => (
             <div
-              key={item.id}
+              key={`${currentPage}-${item.id}`}
               className={`gallery-item ${item.type}`}
               style={{ gridArea: item.gridArea }}
               onClick={() => openLightbox(item)}
@@ -71,6 +96,7 @@ const HomeGallery = () => {
                 src={item.src}
                 alt={altOf(item.alt, language)}
                 className="gallery-image"
+                style={partImageStyle(item.part)}
                 loading="lazy"
               />
 
@@ -105,7 +131,7 @@ const HomeGallery = () => {
 
       {totalPages > 1 && (
         <div className="gallery-pagination">
-          {galleryPages.map((_, index) => (
+          {pages.map((_, index) => (
             <button
               key={index}
               className={`pagination-dot ${currentPage === index ? 'active' : ''}`}

@@ -230,14 +230,6 @@
 /* Responsive styles */
 
 @media (max-width: 992px) {
-  .gallery-masonry {
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(4, 120px);
-    aspect-ratio: auto;
-    max-height: none;
-    padding: 0;
-  }
-
   .gallery-nav {
     width: 40px;
     height: 40px;
@@ -263,15 +255,6 @@
 }
 
 @media (max-width: 768px) {
-  .gallery-masonry {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(4, 100px);
-    aspect-ratio: auto;
-    max-height: none;
-    padding: 0;
-    gap: 3px;
-  }
-
   .gallery-nav {
     width: 36px;
     height: 36px;
@@ -311,15 +294,6 @@
     padding: 0;
   }
 
-  .gallery-masonry {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(4, 90px);
-    aspect-ratio: auto;
-    max-height: none;
-    padding: 0;
-    gap: 2px;
-  }
-
   .gallery-nav {
     width: 32px;
     height: 32px;
@@ -351,4 +325,19 @@
     width: 95vw;
     height: 53vw;
   }
+}
+
+/* Мобільна версія: слайд 2×3 (половина десктопної сторінки), фото, що перетинає шов, є в обох слайдах */
+.gallery-masonry.gallery-masonry-mobile {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  aspect-ratio: 4 / 5;
+  max-height: none;
+  gap: 3px;
+  touch-action: pan-y;
+}
+
+.gallery-masonry-mobile .gallery-item .gallery-image {
+  /* без наведення на тач-екранах; половини фото через шов позиціонуються inline */
+  transform: none;
 }

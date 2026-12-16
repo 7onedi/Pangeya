@@ -8,11 +8,8 @@ import './HomeProjects.css';
 // Кнопка потрібна лише для робочого посилання (Google Drive тощо). Старі /downloads/*.pdf файлів не мають.
 const hasLink = (url) => /^https?:\/\//i.test(url || '');
 
-// До цієї кількості проєкти показуються сіткою 4×2, більше: нескінченна карусель
-const GRID_LIMIT = 8;
-
 /**
- * HomeProjects component - projects grid (up to 8) or an infinite slider (more than 8)
+ * HomeProjects component - projects in 2 rows (4 per row); with more than 8 the columns loop as an infinite slider
  */
 const HomeProjects = () => {
   const { language } = useLanguage();
@@ -52,23 +49,16 @@ const HomeProjects = () => {
       backgroundColor="color-bg-primary"
     >
       <div className="projects-grid-container">
-        {projects.length > GRID_LIMIT ? (
-          <Carousel
-            className="projects-carousel"
-            items={projects}
-            getKey={(p) => p.id}
-            renderItem={renderProject}
-            label={language === 'uk' ? 'Проєкти' : 'Projects'}
-            prevLabel={language === 'uk' ? 'Попередні проєкти' : 'Previous projects'}
-            nextLabel={language === 'uk' ? 'Наступні проєкти' : 'Next projects'}
-          />
-        ) : (
-          <div className="projects-grid">
-            {projects.map((project) => (
-              <React.Fragment key={project.id}>{renderProject(project)}</React.Fragment>
-            ))}
-          </div>
-        )}
+        <Carousel
+          className="projects-carousel"
+          items={projects}
+          rows={2}
+          getKey={(p) => p.id}
+          renderItem={renderProject}
+          label={language === 'uk' ? 'Проєкти' : 'Projects'}
+          prevLabel={language === 'uk' ? 'Попередні проєкти' : 'Previous projects'}
+          nextLabel={language === 'uk' ? 'Наступні проєкти' : 'Next projects'}
+        />
       </div>
     </Section>
   );

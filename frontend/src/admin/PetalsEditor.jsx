@@ -5,6 +5,7 @@ import { mediaUrl } from './adminApi';
 import FileField from './FileField';
 import { TextInput } from './forms';
 import ListSection from './ListSection';
+import { menuItems } from '../components/Flower/config';
 import { isSitePath, isWebUrl } from './validators';
 
 const MAX_TITLE = 60; // як у схемі сервера (content-admin.js)
@@ -45,8 +46,12 @@ const NumberField = ({ label, value, onChange, error, step = 1, min, max }) => (
   />
 );
 
+// Поточні кольори пелюсток (з початкового набору Pangeya): окрема палітра, щоб їх можна було повернути одним кліком
+const PALETTE = [...new Set(menuItems.map((m) => m.color.toLowerCase()))];
+
 const ColorField = ({ label, value, onChange, error }) => {
   const id = useId();
+  const current = (value || '').toLowerCase();
   return (
     <div className={error ? 'adm-field adm-field-invalid' : 'adm-field'}>
       <label htmlFor={id}>{label}</label>
@@ -60,6 +65,20 @@ const ColorField = ({ label, value, onChange, error }) => {
           maxLength={7}
           onChange={(e) => onChange(e.target.value)}
         />
+      </div>
+      <div className="adm-palette" role="group" aria-label={`${label}: палітра Pangeya`}>
+        {PALETTE.map((color) => (
+          <button
+            key={color}
+            type="button"
+            className="adm-swatch"
+            style={{ backgroundColor: color }}
+            title={color.toUpperCase()}
+            aria-label={color.toUpperCase()}
+            aria-pressed={current === color}
+            onClick={() => onChange(color.toUpperCase())}
+          />
+        ))}
       </div>
       {error && <p className="adm-field-error">{error}</p>}
     </div>

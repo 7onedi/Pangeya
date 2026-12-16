@@ -16,23 +16,22 @@
 
 /* Кольорова плівка пелюстки поверх фото: що вона прозоріша, то чіткіше видно фото */
 .petal-shape {
-  opacity: var(--petal-overlay-opacity, 0.6);
+  opacity: var(--petal-overlay-opacity, 0.72);
 }
 
 /* Hover state for petal shape */
 .petal:hover .petal-shape {
-  opacity: 0.6 !important; /* Important to override inline style */
+  opacity: var(--petal-overlay-hover-opacity, 0.23) !important;
 }
 
 /* Active state (clicked) */
 .petal.active .petal-shape {
-  filter: brightness(1.1);
-  opacity: 1 !important; /* Full opacity on active state */
+  opacity: var(--petal-overlay-hover-opacity, 0.23) !important; /* як при наведенні: фото видно чітко */
 }
 
 /* Focus state for keyboard navigation */
 .petal.petal-focus .petal-shape {
-  opacity: 0.8 !important;
+  opacity: var(--petal-overlay-hover-opacity, 0.23) !important;
   stroke: #ffffff;
   stroke-width: 3;
   stroke-dasharray: 5, 5;
@@ -41,19 +40,19 @@
 
 /* Background image styling */
 .petal-background-image {
-  opacity: var(--petal-photo-opacity, 0.5);
+  opacity: var(--petal-photo-opacity, 0.35);
 }
 
 .petal:hover .petal-background-image {
-  opacity: 0.7; /* 70% opacity on hover */
+  opacity: 1; /* при наведенні фото без затемнення */
 }
 
 .petal.active .petal-background-image {
-  opacity: 0.9; /* 90% opacity when active */
+  opacity: 1;
 }
 
 .petal.petal-focus .petal-background-image {
-  opacity: 0.8; /* 80% opacity when focused */
+  opacity: 1;
 }
 
 .petal-icon-bg {

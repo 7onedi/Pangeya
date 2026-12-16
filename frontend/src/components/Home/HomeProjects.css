@@ -19,13 +19,6 @@
   padding: 0 40px;
 }
 
-.projects-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 24px;
-  width: 100%;
-}
 
 /* Project card - title above image as per Figma */
 .project-card {
@@ -45,7 +38,7 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 1.4;
-  text-align: left;
+  text-align: center;
   color: #333;
   margin: 0;
   padding: 0 4px;
@@ -111,6 +104,7 @@
 .projects-carousel {
   --carousel-per-view: 4;
   --carousel-gap: 24px;
+  --carousel-row-gap: 32px;
 }
 
 /* Responsive design */
@@ -119,16 +113,9 @@
     padding: 0 30px;
   }
 
-  .projects-grid {
-    gap: 20px;
-  }
 }
 
 @media (max-width: 992px) {
-  .projects-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-  }
 
   .projects-carousel {
     --carousel-per-view: 3;
@@ -145,10 +132,6 @@
     padding: 40px 0;
   }
 
-  .projects-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-  }
 
   .projects-carousel {
     --carousel-per-view: 2;
@@ -176,10 +159,6 @@
 }
 
 @media (max-width: 480px) {
-  .projects-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
 
   .projects-carousel {
     --carousel-per-view: 1;

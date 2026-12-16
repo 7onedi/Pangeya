@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 const COOKIE = 'admin_session';
 const TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const PASSWORD_KEY = 'adminPasswordHash'; // Setting.key
-export const MIN_PASSWORD = 12; // як у scripts/hash-password.js
+export const MIN_PASSWORD = 8; // як у scripts/hash-password.js
 export const MAX_PASSWORD_BYTES = 72; // bcrypt ігнорує все, що далі 72 байтів
 
 const cookieOpts = () => ({

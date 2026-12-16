@@ -4,7 +4,7 @@ import AdminApp from './AdminApp';
 import ContactsEditor from './ContactsEditor';
 
 const CONTENT = {
-  contact: { email: 'a@b.org', phone: '+380', whatsappUrl: 'https://wa.me/1', telegramUrl: 'https://t.me/x' },
+  contact: { emails: ['a@b.org'], phones: ['+380'], addresses: [] },
   social: [],
   mission: { uk: 'Місія', en: 'Mission' },
   vision: { uk: 'Візія', en: 'Vision' },
@@ -38,42 +38,42 @@ describe('errors next to fields', () => {
   test('shows every invalid field at once, marks them and focuses the first', async () => {
     render(<ContactsEditor />);
     const contacts = await loaded('Контакти');
-    fireEvent.change(contacts.getByLabelText('Email'), { target: { value: 'oops' } });
-    fireEvent.change(contacts.getByLabelText('Телефон (як на сайті)'), { target: { value: '' } });
+    fireEvent.change(contacts.getByLabelText('Email 1'), { target: { value: 'oops' } });
+    fireEvent.change(contacts.getByLabelText('Телефон 1'), { target: { value: '' } });
     saveContacts();
 
     expect(await contacts.findByText('Некоректна адреса')).toBeInTheDocument();
-    expect(contacts.getByText('Вкажіть телефон')).toBeInTheDocument();
-    expect(contacts.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
-    expect(contacts.getByLabelText('Телефон (як на сайті)')).toHaveAttribute('aria-invalid', 'true');
+    expect(contacts.getByText('Заповніть або прибрайте порожнє поле')).toBeInTheDocument();
+    expect(contacts.getByLabelText('Email 1')).toHaveAttribute('aria-invalid', 'true');
+    expect(contacts.getByLabelText('Телефон 1')).toHaveAttribute('aria-invalid', 'true');
     expect(contacts.getByRole('alert')).toHaveTextContent('Виправте помилки у формі (2)');
-    await waitFor(() => expect(contacts.getByLabelText('Email')).toHaveFocus());
+    await waitFor(() => expect(contacts.getByLabelText('Email 1')).toHaveFocus());
     expect(putCalls()).toHaveLength(0);
   });
 
   test('an error disappears as soon as that field is fixed', async () => {
     render(<ContactsEditor />);
     const contacts = await loaded('Контакти');
-    fireEvent.change(contacts.getByLabelText('Email'), { target: { value: 'oops' } });
-    fireEvent.change(contacts.getByLabelText('Телефон (як на сайті)'), { target: { value: '' } });
+    fireEvent.change(contacts.getByLabelText('Email 1'), { target: { value: 'oops' } });
+    fireEvent.change(contacts.getByLabelText('Телефон 1'), { target: { value: '' } });
     saveContacts();
     await contacts.findByText('Некоректна адреса');
 
-    fireEvent.change(contacts.getByLabelText('Email'), { target: { value: 'ok@x.org' } });
+    fireEvent.change(contacts.getByLabelText('Email 1'), { target: { value: 'ok@x.org' } });
     expect(contacts.queryByText('Некоректна адреса')).not.toBeInTheDocument();
-    expect(contacts.getByLabelText('Email')).not.toHaveAttribute('aria-invalid');
-    expect(contacts.getByText('Вкажіть телефон')).toBeInTheDocument();
+    expect(contacts.getByLabelText('Email 1')).not.toHaveAttribute('aria-invalid');
+    expect(contacts.getByText('Заповніть або прибрайте порожнє поле')).toBeInTheDocument();
   });
 
   test('field errors named by the server are shown next to those fields', async () => {
-    mockApi({ putResponse: { status: 400, body: { error: 'Validation failed', issues: [{ path: 'email', message: 'Invalid email' }] } } });
+    mockApi({ putResponse: { status: 400, body: { error: 'Validation failed', issues: [{ path: 'emails.0', message: 'Invalid email' }] } } });
     render(<ContactsEditor />);
     const contacts = await loaded('Контакти');
-    fireEvent.change(contacts.getByLabelText('Email'), { target: { value: 'new@x.org' } });
+    fireEvent.change(contacts.getByLabelText('Email 1'), { target: { value: 'new@x.org' } });
     saveContacts();
 
     expect(await contacts.findByText('Некоректне значення')).toBeInTheDocument();
-    expect(contacts.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
+    expect(contacts.getByLabelText('Email 1')).toHaveAttribute('aria-invalid', 'true');
     expect(contacts.getByRole('alert')).toHaveTextContent('Сервер відхилив дані');
   });
 });
@@ -85,7 +85,7 @@ describe('save indicator', () => {
     const contacts = await loaded('Контакти');
     expect(screen.queryByText('Є незбережені зміни')).not.toBeInTheDocument();
 
-    fireEvent.change(contacts.getByLabelText('Email'), { target: { value: 'new@x.org' } });
+    fireEvent.change(contacts.getByLabelText('Email 1'), { target: { value: 'new@x.org' } });
     expect(screen.getAllByRole('status')[0]).toHaveTextContent('Є незбережені зміни');
 
     saveContacts();

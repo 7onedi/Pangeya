@@ -5,11 +5,9 @@
 
 // Contact information (email typo fixed: was 'pangeyaultimaadc', correct is 'pangeyaultimadc')
 export const contact = {
-  email: 'pangeyaultimadc@gmail.com',
-  phone: '+38 (097) 640 27 56',
-  whatsappUrl: 'https://wa.me/380976402756',
-  telegramUrl: 'https://t.me/pangeyaultima',
-  address: { uk: '', en: '' }, // задається в адмінці
+  emails: ['pangeyaultimadc@gmail.com'],
+  phones: ['+38 (097) 640 27 56'],
+  addresses: [], // [{ uk, en }], задаються в адмінці
 };
 
 // Фіксовані бокові посилання (Google Photos з'явиться, коли в адмінці вкажуть посилання)

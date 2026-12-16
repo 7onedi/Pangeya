@@ -31,10 +31,11 @@ const saveError = (status) => {
 
 // Завантажує розділи Content за ключами з defaults і зберігає кожен окремо
 // (PUT /api/admin/content/:key). validate(key, value) повертає текст помилки або ''.
+// transform(key, value) приводить завантажене значення до формату форми (наприклад, старий запис до нового).
 // onSaved(key, saved, previous) викликається після успішного збереження (previous — що було в БД до цього).
 // Також попереджає про незбережені зміни (закриття вкладки, перехід по меню адмінки), див. unsaved.jsx.
 // defaults — стала поза компонентом: { mission: { uk: '', en: '' }, ... }
-export const useContentEditor = (defaults, { validate, onSaved } = {}) => {
+export const useContentEditor = (defaults, { validate, onSaved, transform } = {}) => {
   const defaultsRef = useRef(defaults);
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [saved, setSaved] = useState({}); // що лежить у БД
@@ -52,7 +53,10 @@ export const useContentEditor = (defaults, { validate, onSaved } = {}) => {
       .then((json) => {
         if (cancelled) return;
         const initial = Object.fromEntries(
-          Object.entries(defaultsRef.current).map(([key, fallback]) => [key, json[key] ?? fallback])
+          Object.entries(defaultsRef.current).map(([key, fallback]) => {
+            const value = json[key] ?? fallback;
+            return [key, transform ? transform(key, value) : value];
+          })
         );
         setSaved(initial);
         setValues(initial);

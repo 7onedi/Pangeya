@@ -43,7 +43,7 @@ The files below in `frontend/src/config/` are the **fallback and the seed source
 ### Layout
 - `Header.jsx` - Site header with responsive design and language switcher
 - `Menu.jsx` - Navigation menu with slide animation
-- `Footer.jsx` - 3-column footer (email, messaging, social links)
+- `Footer.jsx` - 3-column footer (emails, phones, addresses; lists from the admin)
 
 ### Flower Menu
 - `FlowerMenu.jsx` - SVG flower-shaped menu with 9 petals

@@ -49,18 +49,19 @@ test('англійською кнопка «GO TO»', () => {
   expect(screen.getByRole('link', { name: /go to/i })).toBeInTheDocument();
 });
 
-test('до 8 проєктів: сітка без каруселі', () => {
+test('до 8 проєктів: усі в 2 рядки, без стрілок і дублів', () => {
   mockProjects = many(8);
-  const { container } = render(<HomeProjects />);
-  expect(container.querySelector('.projects-grid')).not.toBeNull();
-  expect(container.querySelector('.carousel')).toBeNull();
-});
-
-test('більше 8 проєктів: карусель замість сітки і сторінок', () => {
-  mockProjects = many(9);
   const { container } = render(<HomeProjects />);
   expect(container.querySelector('.projects-grid')).toBeNull();
   expect(screen.getByRole('region', { name: 'Проєкти' })).toBeInTheDocument();
+  expect(container.querySelectorAll('.carousel-column')).toHaveLength(4); // 4 колонки по 2 картки
+  expect(screen.getAllByText(/^Проєкт \d$/)).toHaveLength(8);
+  expect(screen.queryByRole('button', { name: /проєкти/i })).toBeNull();
+});
+
+test('більше 8 проєктів: усі картки на місці, без сторінок', () => {
+  mockProjects = many(9);
+  render(<HomeProjects />);
   expect(screen.getByText('Проєкт 9')).toBeInTheDocument();
   expect(screen.queryByLabelText(/Go to page/)).toBeNull();
 });

@@ -4,18 +4,30 @@ import { readFileSync } from 'node:fs';
 import { schemas } from '../src/content-admin.js';
 
 const seed = JSON.parse(readFileSync(new URL('../prisma/seed-data.json', import.meta.url), 'utf8'));
-const { address, ...legacy } = { ...seed.contact, address: undefined };
 
-test('contact: старий запис без адреси лишається валідним, адреса стає порожньою', () => {
-  const parsed = schemas.contact.parse(legacy);
-  assert.deepEqual(parsed.address, { uk: '', en: '' });
+test('contact: сід містить списки і проходить схему', () => {
+  assert.equal(schemas.contact.safeParse(seed.contact).success, true);
 });
 
-test('contact: адреса зберігається обрізаною, окремі мови необов’язкові', () => {
-  assert.deepEqual(schemas.contact.parse({ ...legacy, address: { uk: '  вул. Хрещатик, 1 ' } }).address, { uk: 'вул. Хрещатик, 1', en: '' });
+test('contact: списки обрізаються, порожні списки валідні', () => {
+  const parsed = schemas.contact.parse({
+    emails: [' a@b.org '],
+    phones: [' +38 000 '],
+    addresses: [{ uk: '  вул. Хрещатик, 1 ' }],
+  });
+  assert.deepEqual(parsed, { emails: ['a@b.org'], phones: ['+38 000'], addresses: [{ uk: 'вул. Хрещатик, 1', en: '' }] });
+  assert.deepEqual(schemas.contact.parse({}), { emails: [], phones: [], addresses: [] });
 });
 
-test('contact: адреса довша за 500 символів відхиляється', () => {
-  assert.equal(schemas.contact.safeParse({ ...legacy, address: { uk: 'x'.repeat(501), en: '' } }).success, false);
-  assert.equal(schemas.contact.safeParse({ ...legacy, address: { uk: 'x'.repeat(500), en: '' } }).success, true);
+test('contact: некоректний email, порожній телефон і порожня адреса відхиляються', () => {
+  assert.equal(schemas.contact.safeParse({ emails: ['oops'] }).success, false);
+  assert.equal(schemas.contact.safeParse({ phones: [' '] }).success, false);
+  assert.equal(schemas.contact.safeParse({ addresses: [{ uk: '', en: '' }] }).success, false);
+});
+
+test('contact: не більше 10 елементів, адреса до 500 символів', () => {
+  assert.equal(schemas.contact.safeParse({ emails: Array(11).fill('a@b.org') }).success, false);
+  assert.equal(schemas.contact.safeParse({ emails: Array(10).fill('a@b.org') }).success, true);
+  assert.equal(schemas.contact.safeParse({ addresses: [{ uk: 'x'.repeat(501), en: '' }] }).success, false);
+  assert.equal(schemas.contact.safeParse({ addresses: [{ uk: 'x'.repeat(500), en: '' }] }).success, true);
 });
