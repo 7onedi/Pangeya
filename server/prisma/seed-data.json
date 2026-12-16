@@ -1,7 +1,11 @@
 {
   "contact": {
-    "emails": ["pangeyaultimadc@gmail.com"],
-    "phones": ["+38 (097) 640 27 56"],
+    "emails": [
+      "pangeyaultimadc@gmail.com"
+    ],
+    "phones": [
+      "+38 (097) 640 27 56"
+    ],
     "addresses": []
   },
   "social": [
@@ -39,8 +43,14 @@
   "team": [
     {
       "id": 1,
-      "name": "Ярослав Геращенко",
-      "position": "Засновник, координатор, фандрейзер",
+      "name": {
+        "uk": "Ярослав Геращенко",
+        "en": "Yaroslav Herashchenko"
+      },
+      "position": {
+        "uk": "Засновник, координатор, фандрейзер",
+        "en": "Founder, coordinator, fundraiser"
+      },
       "photo": "/uploads/team/team1.png",
       "socialLinks": [
         {
@@ -55,8 +65,14 @@
     },
     {
       "id": 2,
-      "name": "Володимир Мисак",
-      "position": "Веб-розробник",
+      "name": {
+        "uk": "Володимир Мисак",
+        "en": "Volodymyr Mysak"
+      },
+      "position": {
+        "uk": "Веб-розробник",
+        "en": "Web developer"
+      },
       "photo": "/uploads/team/team2.png",
       "socialLinks": [
         {
@@ -71,8 +87,14 @@
     },
     {
       "id": 3,
-      "name": "Марія Геращенко",
-      "position": "Молодіжна працівниця, тренерка, педагогиня",
+      "name": {
+        "uk": "Марія Геращенко",
+        "en": "Mariia Herashchenko"
+      },
+      "position": {
+        "uk": "Молодіжна працівниця, тренерка, педагогиня",
+        "en": "Youth worker, trainer, educator"
+      },
       "photo": "/uploads/team/team3.png",
       "socialLinks": [
         {
@@ -87,8 +109,14 @@
     },
     {
       "id": 4,
-      "name": "Алла Юхимчук",
-      "position": "Молодіжна працівниця, координаторка, промо",
+      "name": {
+        "uk": "Алла Юхимчук",
+        "en": "Alla Yukhymchuk"
+      },
+      "position": {
+        "uk": "Молодіжна працівниця, координаторка, промо",
+        "en": "Youth worker, coordinator, promo"
+      },
       "photo": "/uploads/team/team4.png",
       "socialLinks": [
         {
@@ -103,8 +131,14 @@
     },
     {
       "id": 5,
-      "name": "Женя Мартинюк",
-      "position": "Засновник, музичний напрямок",
+      "name": {
+        "uk": "Женя Мартинюк",
+        "en": "Zhenia Martyniuk"
+      },
+      "position": {
+        "uk": "Засновник, музичний напрямок",
+        "en": "Founder, music direction"
+      },
       "photo": "/uploads/team/team5.png",
       "socialLinks": [
         {
@@ -119,8 +153,14 @@
     },
     {
       "id": 6,
-      "name": "Михайло Осипенко",
-      "position": "Координатор ЕкоЦентр Стіна",
+      "name": {
+        "uk": "Михайло Осипенко",
+        "en": "Mykhailo Osypenko"
+      },
+      "position": {
+        "uk": "Координатор ЕкоЦентр Стіна",
+        "en": "Coordinator, Eco-Center Stina"
+      },
       "photo": "/uploads/team/team6.png",
       "socialLinks": [
         {
@@ -135,8 +175,14 @@
     },
     {
       "id": 7,
-      "name": "Олександра Гончарук",
-      "position": "Молодіжна працівниця, координаторка",
+      "name": {
+        "uk": "Олександра Гончарук",
+        "en": "Oleksandra Honcharuk"
+      },
+      "position": {
+        "uk": "Молодіжна працівниця, координаторка",
+        "en": "Youth worker, coordinator"
+      },
       "photo": "/uploads/team/team7.png",
       "socialLinks": [
         {
@@ -151,8 +197,14 @@
     },
     {
       "id": 8,
-      "name": "Ольга Ладюкова",
-      "position": "Дизайнерка",
+      "name": {
+        "uk": "Ольга Ладюкова",
+        "en": "Olha Ladiukova"
+      },
+      "position": {
+        "uk": "Дизайнерка",
+        "en": "Designer"
+      },
       "photo": "/uploads/team/team8.png",
       "socialLinks": [
         {

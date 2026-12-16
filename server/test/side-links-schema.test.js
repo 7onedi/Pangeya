@@ -25,3 +25,13 @@ test('sideLinks: перевіряє пошту і телефон', () => {
   assert.ok(!parse({ phone: '+1234567890123456' }).success); // 16 цифр
   assert.ok(!parse({ phone: '' }).success);
 });
+
+test('team: ім’я й посада двомовні, англійська необов’язкова', async () => {
+  const { schemas } = await import('../src/content-admin.js');
+  const member = { id: 1, photo: '/uploads/team/a.webp', socialLinks: [] };
+  const ok = schemas.team.safeParse([{ ...member, name: { uk: ' Анна ' }, position: { uk: 'Координатор', en: 'Coordinator' } }]);
+  assert.equal(ok.success, true);
+  assert.deepEqual(ok.data[0].name, { uk: 'Анна', en: '' });
+  assert.equal(schemas.team.safeParse([{ ...member, name: { uk: '' }, position: { uk: 'x' } }]).success, false);
+  assert.equal(schemas.team.safeParse([{ ...member, name: 'Анна', position: 'x' }]).success, false); // рядок уже не приймається
+});
