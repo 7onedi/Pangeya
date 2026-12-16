@@ -102,8 +102,9 @@ export const schemas = {
   team: list(
     z.object({
       id,
-      name: text(100),
-      position: text(200),
+      // uk обов'язковий, en за бажанням (порожній = на сайті показується українська). Старі записи-рядки читає сайт
+      name: z.object({ uk: text(100), en: z.string().trim().max(100).default('') }),
+      position: z.object({ uk: text(200), en: z.string().trim().max(200).default('') }),
       photo: link,
       socialLinks: z.array(z.object({ type: socialType, url: link })).max(10),
     })

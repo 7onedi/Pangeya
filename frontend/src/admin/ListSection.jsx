@@ -41,6 +41,7 @@ const nextId = (items) => items.reduce((max, it) => Math.max(max, it.id), 0) + 1
  * allowAddRemove — false ховає «Додати» і «Видалити» (за замовчуванням true)
  */
 export default function ListSection({
+  transformItems, // приводить елемент зі старого формату до поточного при завантаженні
   contentKey,
   title,
   hint,
@@ -64,6 +65,7 @@ export default function ListSection({
 
   const { status, values, meta, errors, setValue, isDirty, save, reload } = useContentEditor(defaults, {
     validate,
+    transform: transformItems ? (key, list) => list.map(transformItems) : undefined,
     onSaved: removeUnusedUploads,
   });
 

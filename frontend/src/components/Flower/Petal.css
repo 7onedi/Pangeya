@@ -21,17 +21,17 @@
 
 /* Hover state for petal shape */
 .petal:hover .petal-shape {
-  opacity: var(--petal-overlay-hover-opacity, 0.23) !important;
+  opacity: var(--petal-overlay-hover-opacity, 0.42) !important;
 }
 
 /* Active state (clicked) */
 .petal.active .petal-shape {
-  opacity: var(--petal-overlay-hover-opacity, 0.23) !important; /* як при наведенні: фото видно чітко */
+  opacity: var(--petal-overlay-hover-opacity, 0.42) !important; /* як при наведенні: фото видно чітко */
 }
 
 /* Focus state for keyboard navigation */
 .petal.petal-focus .petal-shape {
-  opacity: var(--petal-overlay-hover-opacity, 0.23) !important;
+  opacity: var(--petal-overlay-hover-opacity, 0.42) !important;
   stroke: #ffffff;
   stroke-width: 3;
   stroke-dasharray: 5, 5;

@@ -5,8 +5,8 @@ import PartnersEditor from './PartnersEditor';
 import TagsEditor from './TagsEditor';
 
 const TEAM = [
-  { id: 1, name: 'Анна', position: 'Координатор', photo: '/uploads/team/a.webp', socialLinks: [{ type: 'facebook', url: 'https://facebook.com/anna' }] },
-  { id: 2, name: 'Богдан', position: 'Дизайнер', photo: '/uploads/team/b.webp', socialLinks: [] },
+  { id: 1, name: { uk: 'Анна', en: 'Anna' }, position: { uk: 'Координатор', en: 'Coordinator' }, photo: '/uploads/team/a.webp', socialLinks: [{ type: 'facebook', url: 'https://facebook.com/anna' }] },
+  { id: 2, name: { uk: 'Богдан', en: '' }, position: { uk: 'Дизайнер', en: '' }, photo: '/uploads/team/b.webp', socialLinks: [] },
 ];
 const PROJECTS = [
   { id: 1, title: { uk: 'Проєкт Один', en: 'Project One' }, image: '/uploads/pangeya/p1.jpg', downloadUrl: '/downloads/one.pdf' },
@@ -18,10 +18,10 @@ const CONTENT = { team: TEAM, projects: PROJECTS, partners: PARTNERS, tags: TAGS
 
 const NEW_PATH = '/uploads/team/new-photo.webp';
 
-const mockApi = ({ uploadStatus = 200, putStatus = 200, deleteStatus = 200 } = {}) => {
+const mockApi = ({ uploadStatus = 200, putStatus = 200, deleteStatus = 200, content = CONTENT } = {}) => {
   global.fetch = jest.fn(async (url, options = {}) => {
     const res = (status, body = {}) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
-    if (url.endsWith('/api/content')) return res(200, CONTENT);
+    if (url.endsWith('/api/content')) return res(200, content);
     if (options.method === 'PUT') return res(putStatus);
     if (options.method === 'POST' && url.includes('/api/admin/media')) {
       return uploadStatus === 200 ? res(200, { path: NEW_PATH, w: 10, h: 10, size: 5 }) : res(uploadStatus);
@@ -47,14 +47,18 @@ const renderEditor = async (Editor, api, waitFor_) => {
   await screen.findByText(waitFor_);
 };
 
+// Поле двомовної групи (Ім’я, Посада) в елементі списку
+const lang = (it, group, label = 'Українська (UK)') => within(it.getByRole('group', { name: group })).getByLabelText(label);
+
 describe('Team', () => {
   const open = (api) => renderEditor(TeamEditor, api, /Анна/);
 
   test('lists members in order with their data', async () => {
     await open();
     expect(items()).toHaveLength(2);
-    expect(item(0).getByLabelText('Ім’я')).toHaveValue('Анна');
-    expect(item(1).getByLabelText('Посада')).toHaveValue('Дизайнер');
+    expect(lang(item(0), 'Ім’я')).toHaveValue('Анна');
+    expect(lang(item(0), 'Ім’я', 'English (EN)')).toHaveValue('Anna');
+    expect(lang(item(1), 'Посада')).toHaveValue('Дизайнер');
     expect(screen.getByRole('button', { name: 'Зберегти' })).toBeDisabled();
   });
 
@@ -62,8 +66,9 @@ describe('Team', () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Додати учасника' }));
     expect(items()).toHaveLength(3);
-    fireEvent.change(item(2).getByLabelText('Ім’я'), { target: { value: '  Віка ' } });
-    fireEvent.change(item(2).getByLabelText('Посада'), { target: { value: 'PR' } });
+    fireEvent.change(lang(item(2), 'Ім’я'), { target: { value: '  Віка ' } });
+    fireEvent.change(lang(item(2), 'Ім’я', 'English (EN)'), { target: { value: 'Vika' } });
+    fireEvent.change(lang(item(2), 'Посада'), { target: { value: 'PR' } });
     pickFile(item(2), 'Фото', image());
     await waitFor(() => expect(item(2).getByText('Замінити')).toBeInTheDocument());
 
@@ -74,15 +79,16 @@ describe('Team', () => {
 
     save();
     expect(await screen.findByRole('status')).toHaveTextContent('Збережено');
-    expect(putBody()).toEqual([...TEAM, { id: 3, name: 'Віка', position: 'PR', photo: NEW_PATH, socialLinks: [] }]);
+    expect(putBody()).toEqual([...TEAM, { id: 3, name: { uk: 'Віка', en: 'Vika' }, position: { uk: 'PR', en: '' }, photo: NEW_PATH, socialLinks: [] }]);
   });
 
   test('does not save an incomplete member and says which one', async () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Додати учасника' }));
     save();
-    expect(await item(2).findByText('Вкажіть ім’я')).toBeInTheDocument();
-    expect(item(2).getByLabelText('Ім’я')).toHaveAttribute('aria-invalid', 'true');
+    expect(await item(2).findByText('Вкажіть ім’я українською')).toBeInTheDocument();
+    expect(lang(item(2), 'Ім’я')).toHaveAttribute('aria-invalid', 'true');
+    expect(item(2).getByText('Вкажіть посаду українською')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Виправте помилки у формі');
     expect(calls('PUT')).toHaveLength(0);
   });
@@ -91,7 +97,7 @@ describe('Team', () => {
     await open();
     expect(item(0).getByRole('button', { name: 'Підняти вище' })).toBeDisabled();
     fireEvent.click(item(1).getByRole('button', { name: 'Підняти вище' }));
-    expect(item(0).getByLabelText('Ім’я')).toHaveValue('Богдан');
+    expect(lang(item(0), 'Ім’я')).toHaveValue('Богдан');
     save();
     await screen.findByRole('status');
     expect(putBody().map((m) => m.id)).toEqual([2, 1]);
@@ -125,10 +131,24 @@ describe('Team', () => {
     await waitFor(() => expect(deletedPaths()).toEqual(['/uploads/team/a.webp']));
   });
 
+  test('old records with plain-string name and position open as Ukrainian text and are not dirty', async () => {
+    const legacy = [{ id: 1, name: 'Анна', position: 'Координатор', photo: '/uploads/team/a.webp', socialLinks: [] }];
+    mockApi({ content: { team: legacy } });
+    render(<TeamEditor />);
+    await screen.findByText(/Анна/);
+    expect(lang(item(0), 'Ім’я')).toHaveValue('Анна');
+    expect(lang(item(0), 'Ім’я', 'English (EN)')).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Зберегти' })).toBeDisabled();
+    fireEvent.change(lang(item(0), 'Ім’я', 'English (EN)'), { target: { value: 'Anna' } });
+    save();
+    await screen.findByRole('status');
+    expect(putBody()[0]).toMatchObject({ name: { uk: 'Анна', en: 'Anna' }, position: { uk: 'Координатор', en: '' } });
+  });
+
   test('social links are not editable in the admin but are kept when saving', async () => {
     await open();
     expect(screen.queryByText('Соцмережі й контакти')).toBeNull();
-    fireEvent.change(item(0).getByLabelText('Посада'), { target: { value: 'Лідер' } });
+    fireEvent.change(lang(item(0), 'Посада'), { target: { value: 'Лідер' } });
     save();
     await screen.findByRole('status');
     expect(putBody()[0].socialLinks).toEqual(TEAM[0].socialLinks);
@@ -152,10 +172,10 @@ describe('Team', () => {
 
   test('shows a session-expired message on 401 and keeps the edits', async () => {
     await open({ putStatus: 401 });
-    fireEvent.change(item(0).getByLabelText('Посада'), { target: { value: 'Нова посада' } });
+    fireEvent.change(lang(item(0), 'Посада'), { target: { value: 'Нова посада' } });
     save();
     expect(await screen.findByRole('alert')).toHaveTextContent('Сесія завершилась');
-    expect(item(0).getByLabelText('Посада')).toHaveValue('Нова посада');
+    expect(lang(item(0), 'Посада')).toHaveValue('Нова посада');
   });
 });
 
