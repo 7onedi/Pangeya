@@ -34,9 +34,30 @@ The files below in `frontend/src/config/` are the **fallback and the seed source
 
 - `server/src/`: `app.js` (routes, static), `auth.js` (login, signed httpOnly cookie, `/me`), `content-admin.js` (schemas + PUT), `media-admin.js` (image upload), `env.js` (startup validation).
 - Admin editors share `useContentEditor` (load, dirty tracking, trimmed save, field errors) and `ListSection` (lists with add/reorder/delete confirmation). Validators return `{ field: message }`; keys match the zod paths, so server 400s mark the same fields.
-- Unsaved-changes guard: `admin/unsaved.jsx` (`beforeunload` and menu navigation).
+- Unsaved-changes guard: `admin/lib/unsaved.jsx` (`beforeunload` and menu navigation).
 - Commands (Docker): `docker compose run --rm server npm run hash-password`, `npx prisma migrate deploy`, `node prisma/seed.js`, `npm run clean-placeholders`; tests: `server` → `npm test`, `frontend` → `npm test`.
 - Deploy: push to `main` builds the frontend and rsyncs it; the API deploys only when the repo variable `DEPLOY_API` is `true`. Details in `DEPLOY.md`.
+
+## Frontend Structure
+
+Tests live in a `__tests__/` folder next to the code they cover (never mixed with components); styles sit next to their component.
+
+```
+frontend/src/
+  admin/
+    AdminApp.jsx, admin.css   entry and styles of the panel
+    auth/                     AuthContext, LoginPage, RequireAuth
+    layout/                   AdminLayout, SectionPage, sections.js (menu and routes)
+    editors/                  one editor per content section (+ gallery/ for the layout editor), __tests__/
+    components/               shared form pieces: forms.jsx, FileField, ListSection
+    lib/                      adminApi, useContentEditor, validators, unsaved
+    __tests__/                cross-cutting admin tests
+  components/
+    Flower/ Home/ Layout/ shared/   public site components, each with __tests__/
+  config/                     fallback content and seed source
+  hooks/                      shared hooks
+  utils/content, utils/i18n   content context, contact/locale helpers, translations
+```
 
 ## Key Components
 
