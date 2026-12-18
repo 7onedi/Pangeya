@@ -6,6 +6,6 @@ export default function RequireAuth({ children }) {
   const location = useLocation();
 
   if (status === 'loading') return null;
-  if (status === 'out') return <Navigate to="/admin/login" replace state={{ from: location }} />;
+  if (status === 'out') return <Navigate to="/gazda/login" replace state={{ from: location }} />;
   return children;
 }
