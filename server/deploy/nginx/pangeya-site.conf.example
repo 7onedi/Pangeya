@@ -1,0 +1,23 @@
+# Шаблон для окремої адреси нового сайту (наприклад, new.pangeya.org.ua), щоб показати його замовнику.
+# Потрібні: DNS-запис A для піддомену на IP сервера і Certbot (як на інших сайтах).
+#
+#   sudo cp server/deploy/nginx/pangeya-site.conf.example /etc/nginx/sites-available/pangeya-new.conf
+#   (заміни server_name на свій піддомен)
+#   sudo ln -s ../sites-available/pangeya-new.conf /etc/nginx/sites-enabled/pangeya-new.conf
+#   sudo nginx -t && sudo systemctl reload nginx
+#   sudo certbot --nginx -d new.pangeya.org.ua      # додасть HTTPS і редірект з http
+#
+# Чужі конфіги не редагуємо: це окремий файл.
+server {
+    listen 80;
+    server_name new.pangeya.org.ua;
+
+    root /var/www/pangeya-site;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    include snippets/pangeya-api.conf;
+}
