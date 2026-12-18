@@ -23,17 +23,17 @@ The `deploy` user has:
 
 - **Nginx** serving multiple sites from `/var/www/`
 - **Existing sites (DO NOT TOUCH):**
-  - `pangeya.org.ua` — WordPress (PHP 8.0-fpm) at `/var/www/pangeya.org.ua`
-  - `imagemapping.conf`, `ngo.conf`, `stina.pangeya.conf`, `studio.pangeya.conf`
+  - `pangeya.org.ua` — WordPress (PHP 8.3-fpm) at `/var/www/pangeya.org.ua`, config `/etc/nginx/sites-enabled/pangeya.org.ua.conf`
+  - `imagemapping.conf`, `ngo.conf`, `stina.pangeya.conf` (:3001), `studio.pangeya.conf` (:3000); their files live in `/usr/share/nginx/*`
+  - `/var/www/pangeya-v2` — OLD build (made for `/v2/`), served at `pangeya.org.ua/v2/` by an `alias` in `pangeya.org.ua.conf`. **CI must never write there.**
+  - `/var/www/pangeya.org.ua.tar.bz2` — backup of the old site, keep
 - **SSL:** Let's Encrypt, certs at `/etc/letsencrypt/live/pangeya.org.ua/`
 
 ## V2 Deployment
 
-- **Web root:** `/var/www/pangeya-v2`
-- **Nginx config:** `/etc/nginx/sites-available/pangeya-v2.conf`
-- **URL:** frontend is built for the site root (`homepage` = `https://pangeya.org.ua`, commit "serve site from root"); API at `/api/`, uploads at `/uploads/`. Verify against the actual nginx config before changing it.
-- **FTP user:** `pangeya-v2-deploy` (used by GitHub Actions for deployment)
-- **FTP method:** LFTP over SSH/SFTP (uses same SSH key, no separate FTP daemon needed)
+- **Web root (new build):** `/var/www/pangeya-site` (owner `deploy:www-data`)
+- **Nginx:** a NEW file per purpose (`pangeya-preview.conf` on 127.0.0.1:8081, optional subdomain from `pangeya-site.conf.example`); never edit other sites' configs
+- **URL layout:** frontend is built for the site root (`homepage` = `https://pangeya.org.ua`); API at `/api/`, uploads at `/uploads/`. Switching the main domain from WordPress is a separate, deliberate step (see `DEPLOY.md`).
 
 ## API (Fastify + SQLite) — DEPLOY-2
 
@@ -42,15 +42,15 @@ The `deploy` user has:
 - **Env file:** `/home/deploy/pangeya/server.env` (chmod 600)
 - **Deploy script:** `server/deploy/remote-deploy.sh` (npm ci only when the lockfile changes, DB backup, `prisma migrate deploy`, pm2 reload, /health check)
 - API deploy runs only when the GitHub Actions variable `DEPLOY_API` is `true`
-- **Nginx:** `server/deploy/nginx/pangeya-api.conf` (`^~ /api/` proxy to 127.0.0.1:4000 with 12m body limit, `^~ /uploads/` alias to data dir), included from `pangeya-v2.conf`
+- **Nginx:** `server/deploy/nginx/pangeya-api.conf` (`^~ /api/` proxy to 127.0.0.1:4000 with 12m body limit, `^~ /uploads/` alias to data dir), symlinked into `/etc/nginx/snippets/` and included by the new site's server block
 - Full setup steps: `DEPLOY.md`
 
 ## CI/CD
 
 - **Workflow:** `.github/workflows/deploy.yml`
 - **Trigger:** Push to `main`
-- **Steps:** server tests, build CRA app, (if `DEPLOY_API`) rsync API + run `remote-deploy.sh`, rsync `frontend/build/` to `/var/www/pangeya-v2/`
-- **Secret needed:** `DEPLOY_SSH_KEY` — contents of `~/.ssh/pangeya_deploy` (private key)
+- **Steps:** server tests, build CRA app, (if `DEPLOY_API`) rsync API + run `remote-deploy.sh`, rsync `frontend/build/` to `/var/www/pangeya-site/`; the `Check deploy paths` step refuses any other target
+- **Secret needed:** `DEPLOY_SSH_KEY` — private key whose public part is in `/home/deploy/.ssh/authorized_keys` (see `DEPLOY.md`)
 
 ## Common Commands
 
@@ -68,7 +68,7 @@ ssh pangeya 'sudo /usr/sbin/nginx -t'
 ssh pangeya 'sudo /bin/systemctl reload nginx'
 
 # Manual deploy (from project root)
-cd frontend && npm run build && rsync -avz --delete build/ pangeya:/var/www/pangeya-v2/
+cd frontend && npm run build && rsync -avz --delete build/ pangeya:/var/www/pangeya-site/
 ```
 
 ## Safety Rules
