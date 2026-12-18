@@ -16,7 +16,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  if (status === 'in') return <Navigate to={location.state?.from?.pathname || '/admin'} replace />;
+  if (status === 'in') return <Navigate to={location.state?.from?.pathname || '/gazda'} replace />;
 
   const handleSubmit = async (e) => {
     e.preventDefault();

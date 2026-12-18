@@ -22,7 +22,7 @@ function App() {
             }
           />
           <Route
-            path="/admin/*"
+            path="/gazda/*"
             element={
               <Suspense fallback={null}>
                 <AdminApp />

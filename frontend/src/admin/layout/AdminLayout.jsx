@@ -19,7 +19,7 @@ export default function AdminLayout() {
           {sections.map((s) => (
             <NavLink
               key={s.path}
-              to={`/admin/${s.path}`}
+              to={`/gazda/${s.path}`}
               className={({ isActive }) => (isActive ? 'adm-nav-link active' : 'adm-nav-link')}
               onClick={guard}
             >

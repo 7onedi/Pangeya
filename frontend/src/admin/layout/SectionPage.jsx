@@ -32,7 +32,7 @@ export default function SectionPage() {
   const { section } = useParams();
   const current = sections.find((s) => s.path === section);
 
-  if (!current) return <Navigate to={`/admin/${sections[0].path}`} replace />;
+  if (!current) return <Navigate to={`/gazda/${sections[0].path}`} replace />;
 
   const Editor = editors[current.path];
   if (Editor) return <Editor />;
