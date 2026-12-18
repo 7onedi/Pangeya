@@ -37,7 +37,7 @@ export const translations = {
     },
 
     menu: {
-      home: "Home",
+      home: "Programs",
       about: "About Us",
       gallery: "Gallery",
       projects: "Projects and Initiatives",
@@ -100,7 +100,7 @@ export const translations = {
     },
 
     menu: {
-      home: "Головна",
+      home: "Програми",
       about: "Про нас",
       gallery: "Галерея",
       projects: "Проєкти і ініціативи",

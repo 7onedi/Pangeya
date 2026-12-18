@@ -21,7 +21,7 @@ export default function AdminApp() {
             </RequireAuth>
           }
         >
-          <Route index element={<Navigate to={`/admin/${sections[0].path}`} replace />} />
+          <Route index element={<Navigate to={`/gazda/${sections[0].path}`} replace />} />
           <Route path=":section" element={<SectionPage />} />
         </Route>
       </Routes>
