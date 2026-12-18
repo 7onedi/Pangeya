@@ -74,7 +74,7 @@
   opacity: 0;
   pointer-events: none; /* Prevent it from interfering with click events */
   text-shadow: 0px 1px 2px rgba(0, 0, 0, 0.3); /* Less shadow than title */
-  font-style: italic;
+  font-style: normal;
 }
 
 .petal:hover .petal-description,
@@ -85,8 +85,7 @@
 /* Add a subtle focus style for the whole menu for keyboard users 
    This will be visible only when using keyboard navigation */
 .flower-menu:focus {
-  outline: none; /* Remove default outline */
-  filter: drop-shadow(0px 0px 15px rgba(255, 255, 255, 0.5));
+  outline: none; /* без світіння навколо колеса */
 }
 
 /* Special selector for keyboard focus only */

@@ -2,6 +2,27 @@ import React from 'react';
 import './Petal.css';
 import BackgroundImage from './BackgroundImage';
 
+// Розбиває текст по словах на рядки до maxChars символів (максимум maxLines; зайве скорочується трикрапкою)
+export const wrapText = (text, maxChars, maxLines) => {
+  const lines = [];
+  let line = '';
+  for (const word of String(text || '').split(/\s+/).filter(Boolean)) {
+    if (line && (line + ' ' + word).length > maxChars) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) {
+    const kept = lines.slice(0, maxLines);
+    kept[maxLines - 1] = kept[maxLines - 1].replace(/[\s.,;:]*$/, '') + '…';
+    return kept;
+  }
+  return lines;
+};
+
 const Petal = ({ 
   index, 
   totalPetals, 
@@ -55,6 +76,9 @@ const Petal = ({
   // Title will be positioned slightly above center, description slightly below
   const titleOffset = -10; // Pixels above center
   const descriptionOffset = 10; // Pixels below center
+
+  // Опис переноситься на наступні рядки, якщо не вміщається в пелюстку (до 3 рядків, як на мобільних картках)
+  const descriptionLines = wrapText(description, 17, 3);
 
   const petalIcoClipId = `petalIcoClipId${index}`;
   
@@ -207,14 +231,17 @@ const Petal = ({
             x={textX}
             y={textY + descriptionOffset}
             textAnchor="middle"
-            dominantBaseline="middle"
+            dominantBaseline="hanging"
             fill="white"
             fontFamily="Montserrat, sans-serif"
-            fontSize="11"
-            style={{ lineHeight: '24px' }}
+            fontSize="14"
             className="petal-description"
           >
-            {description}
+            {descriptionLines.map((line, i) => (
+              <tspan key={i} x={textX} dy={i === 0 ? 0 : 17}>
+                {line}
+              </tspan>
+            ))}
           </text>
         )}
       </g>
