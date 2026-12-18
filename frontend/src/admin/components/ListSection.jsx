@@ -90,7 +90,7 @@ export default function ListSection({
 
   return (
     <>
-      <h1>{title}</h1>
+      <h1 style={{ display: 'flex', alignItems: 'center' }}>{title}</h1>
       {hint && <p className="adm-hint">{hint}</p>}
       <EditorStatus status={status} onRetry={reload} />
       {status === 'ready' && (
