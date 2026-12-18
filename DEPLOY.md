@@ -55,40 +55,62 @@ pm2 restart pangeya-api
 
 | Що | Шлях |
 |---|---|
+| Фронтенд (статика, перезаписується кожним деплоєм) | `/var/www/pangeya-site` |
 | Код API (перезаписується кожним деплоєм) | `/var/www/pangeya-api` |
 | База SQLite | `/var/www/pangeya-data/pangeya.db` |
 | Завантажені фото | `/var/www/pangeya-data/uploads` |
 | Копії БД перед міграціями (останні 5) | `/var/www/pangeya-data/backups` |
 | Файл змінних | `/home/deploy/pangeya/server.env` (права `600`) |
 
+### Що вже є на сервері (його не чіпаємо)
+
+- `/var/www/pangeya.org.ua`: живий WordPress (PHP 8.3-fpm), конфіг `/etc/nginx/sites-enabled/pangeya.org.ua.conf`.
+- `/var/www/pangeya-v2`: **стара збірка**, яку цей конфіг віддає на `pangeya.org.ua/v2/` (блок `Pangeya v2 React SPA`). Вона зібрана для шляху `/v2/`, нова збірка для кореня, тому **CI в цю папку не пише** (це перевіряє крок «Check deploy paths»).
+- `/var/www/pangeya.org.ua.tar.bz2`: архів старого сайту, не видаляти.
+- `studio` (Next.js, порт 3000), `stina` (порт 3001), `ngo`, `imagemapping` лежать у `/usr/share/nginx/*`. Порти 3000 і 3001 зайняті, API живе на 4000.
+
+Нове розгортається в окремі папки `pangeya-site`, `pangeya-api`, `pangeya-data`.
+
 ### Підготовка VPS (один раз)
 
-**1. Від користувача з sudo (не `deploy`):**
+Команди з `sudo` виконує адміністративний користувач (`ub-user`), не `deploy`.
+
+**0. Розвідка (лише читання).** Перевір, чи Node/pm2 уже десь стоять і як працюють studio та stina, щоб не дублювати:
 
 ```bash
-sudo mkdir -p /var/www/pangeya-api /var/www/pangeya-data/uploads /var/www/pangeya-data/backups
-sudo chown -R deploy:www-data /var/www/pangeya-api /var/www/pangeya-data
-sudo chmod -R g+rwX,o+rX /var/www/pangeya-api /var/www/pangeya-data
-ss -ltn | grep ':4000' || echo "порт 4000 вільний"   # якщо зайнятий, візьми інший і вкажи PORT
+node -v; command -v pm2
+ps -eo user,args | grep -E "node|next|npm|pm2" | grep -v grep
+systemctl list-units --type=service --no-pager | grep -iE "node|next|pm2|studio|stina"
+docker ps 2>/dev/null | head
+sudo -u deploy bash -lc 'command -v node pm2' ; lsb_release -ds; openssl version; swapon --show; ss -ltn | grep -E ':(3000|3001|4000|8081)\b'
 ```
 
-**2. Node і pm2 мають бути видимі неінтерактивному ssh.** З власного комп'ютера:
+**1. Node 22 LTS і pm2** (потрібен Node 20.6 або новіший; на сервері Node для ub-user не було). Якщо крок 0 показав, що Node уже працює під іншим користувачем чи в Docker, це не заважає: нижче системна установка окремо:
 
 ```bash
-ssh deploy@pangeya.org.ua 'node -v && pm2 -v'
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt-get install -y nodejs
+sudo npm install -g pm2
+node -v && pm2 -v
 ```
 
-Потрібен Node 20.6 або новіший. Якщо pm2 немає: `sudo npm install -g pm2`. Якщо Node стоїть через nvm, неінтерактивний ssh його не бачить, тоді потрібна системна установка (наприклад, NodeSource).
-
-**3. Файл змінних від користувача `deploy`.** Пароль і секрет генеруються локально (`docker compose run --rm server npm run hash-password`), потім:
+**2. Папки:**
 
 ```bash
-mkdir -p ~/pangeya
-nano ~/pangeya/server.env
-chmod 600 ~/pangeya/server.env
+sudo mkdir -p /var/www/pangeya-site /var/www/pangeya-api /var/www/pangeya-data/uploads /var/www/pangeya-data/backups
+sudo chown -R deploy:www-data /var/www/pangeya-site /var/www/pangeya-api /var/www/pangeya-data
+sudo chmod -R g+rwX,o+rX /var/www/pangeya-site /var/www/pangeya-api /var/www/pangeya-data
 ```
 
-Вміст (значення `COOKIE_SECRET` і `ADMIN_PASSWORD_HASH` з виводу скрипта, хеш в одинарних лапках):
+**3. Файл змінних від імені `deploy`.** `COOKIE_SECRET` і `ADMIN_PASSWORD_HASH` згенеруй локально (`docker compose run --rm server npm run hash-password`), потім на сервері:
+
+```bash
+sudo -u deploy mkdir -p /home/deploy/pangeya
+sudo -u deploy nano /home/deploy/pangeya/server.env
+sudo chmod 600 /home/deploy/pangeya/server.env
+```
+
+Вміст (хеш в одинарних лапках):
 
 ```
 NODE_ENV=production
@@ -99,78 +121,85 @@ COOKIE_SECRET=...
 ADMIN_PASSWORD_HASH='...'
 ```
 
-**4. Автозапуск pm2 після перезавантаження сервера** (від користувача з sudo, команду, яку надрукує pm2, виконати як є):
+**4. Ключ для GitHub Actions** (в репозиторії-копії секрет `DEPLOY_SSH_KEY` не створюється сам). На своєму комп'ютері:
 
 ```bash
-pm2 startup systemd -u deploy --hp /home/deploy
+ssh-keygen -t ed25519 -N "" -C "github-actions pangeya" -f ~/.ssh/pangeya_ci
+cat ~/.ssh/pangeya_ci.pub | ssh ub-user@<сервер> 'sudo tee -a /home/deploy/.ssh/authorized_keys >/dev/null'
+gh secret set DEPLOY_SSH_KEY --repo 7onedi/Pangeya < ~/.ssh/pangeya_ci
 ```
 
-**5. Увімкнути деплой API:** GitHub → репозиторій → Settings → Secrets and variables → Actions → вкладка **Variables** → New repository variable: `DEPLOY_API` = `true`. До цього CI, як і раніше, лише збирає й викладає статику.
+Існуючі ключі в `authorized_keys` не видаляються. Робити це **лише після** злиття цього патча в `main`, коли `FRONTEND_DIR` уже вказує на `pangeya-site`.
 
-**6. Перший деплой** запускається пушем у `main` (або Re-run останнього workflow). Перевірка на сервері:
+**5. Автозапуск pm2 після перезавантаження сервера** (один раз; pm2 надрукує або виконає команду для systemd):
+
+```bash
+sudo env PATH=$PATH:/usr/bin pm2 startup systemd -u deploy --hp /home/deploy
+```
+
+**6. Увімкнути деплой API:**
+
+```bash
+gh variable set DEPLOY_API --body true --repo 7onedi/Pangeya
+```
+
+Потім GitHub → Actions → останній запуск «Deploy to VPS» → Re-run (або новий пуш у `main`). Перевірка на сервері:
 
 ```bash
 curl -s http://127.0.0.1:4000/health      # {"status":"ok"}
-pm2 status                                # pangeya-api: online
+sudo -u deploy pm2 status                 # pangeya-api: online
+ls /var/www/pangeya-site | head           # index.html і static/
 ```
 
-**7. Наповнення БД поточним контентом (один раз).** Скрипт seed копіює картинки з коду сайту, тому клонуємо репозиторій у тимчасову папку:
+**7. Наповнення БД поточним контентом (один раз).** Seed копіює картинки з коду сайту, тому клонуємо репозиторій у тимчасову папку:
 
 ```bash
-cd /var/www/pangeya-api
-set -a; . ~/pangeya/server.env; set +a
-git clone --depth 1 https://github.com/7onedi/Pangeya.git /tmp/pangeya-seed
-SEED_IMAGES_DIR=/tmp/pangeya-seed/frontend/src/assets/images \
-SEED_ASSETS_DIR=/tmp/pangeya-seed/frontend/src/assets \
-node prisma/seed.js
-rm -rf /tmp/pangeya-seed
+sudo -u deploy bash -c '
+  cd /var/www/pangeya-api
+  set -a; . /home/deploy/pangeya/server.env; set +a
+  git clone --depth 1 https://github.com/7onedi/Pangeya.git /tmp/pangeya-seed
+  SEED_IMAGES_DIR=/tmp/pangeya-seed/frontend/src/assets/images \
+  SEED_ASSETS_DIR=/tmp/pangeya-seed/frontend/src/assets \
+  node prisma/seed.js
+  rm -rf /tmp/pangeya-seed'
 ```
 
 Без `--force` seed нічого не перезаписує, тому повторний запуск безпечний.
 
 ### Nginx
 
-Фронтенд зібраний для кореня сайту (`homepage` у `frontend/package.json`, коміт «serve site from root»), тому він звертається до `/api/...` і `/uploads/...` від кореня домену. Конфіг лежить у репозиторії: `server/deploy/nginx/pangeya-api.conf` (після деплою API він є на сервері в `/var/www/pangeya-api/deploy/nginx/`). Він додає два правила:
+Нова збірка зібрана для кореня сайту (`homepage` у `frontend/package.json`), тому звертається до `/api/...` і `/uploads/...` від кореня домену. Правила лежать у `server/deploy/nginx/pangeya-api.conf` (на сервері після деплою: `/var/www/pangeya-api/deploy/nginx/`):
 
-- `/api/` проксіюється на `127.0.0.1:4000`, ліміт тіла запиту 12 МБ (потрібен для завантаження фото; стандартний 1 МБ їх відсікає);
+- `/api/` проксіюється на `127.0.0.1:4000`, ліміт тіла 12 МБ (стандартний 1 МБ відсікає фото);
 - `/uploads/` віддається nginx напряму з `/var/www/pangeya-data/uploads/`.
 
-Обидва правила з `^~`, щоб загальні правила сайту (кеш статики, PHP/WordPress) їх не перехоплювали.
+Обидва з `^~`, щоб загальні правила сайту (кеш статики, PHP) їх не перехоплювали.
 
-**Підключення (від користувача з sudo, після першого успішного деплою API):**
+**Правила безпеки:** чужі конфіги (`pangeya.org.ua.conf`, studio, stina, ngo, imagemapping) не редагуємо. Усе нове в окремих файлах. Спершу `sudo nginx -t`, і лише якщо тест успішний, `sudo systemctl reload nginx`.
+
+**Крок A. Закрите прев'ю через SSH-тунель** (безпечно, нічого не видно ззовні):
 
 ```bash
-# 1. копія поточного конфігу сайту
-sudo cp /etc/nginx/sites-available/pangeya-v2.conf /etc/nginx/sites-available/pangeya-v2.conf.bak-$(date +%F)
-
-# 2. посилання на конфіг із репозиторію (оновлюватиметься разом із деплоєм)
+ss -ltn | grep 8081 || echo "порт 8081 вільний"
 sudo ln -s /var/www/pangeya-api/deploy/nginx/pangeya-api.conf /etc/nginx/snippets/pangeya-api.conf
-
-# 3. додай рядок у server { }, який віддає фронтенд (де root /var/www/pangeya-v2)
-sudo nano /etc/nginx/sites-available/pangeya-v2.conf
-#      include snippets/pangeya-api.conf;
-
-# 4. перевірка синтаксису; перезавантажуй лише якщо тест успішний
+sudo ln -s /var/www/pangeya-api/deploy/nginx/pangeya-preview.conf /etc/nginx/sites-enabled/pangeya-preview.conf
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Правила безпеки: редагується лише конфіг цього сайту (`pangeya-v2.conf`), чужі конфіги не чіпаємо. Якщо `nginx -t` скаржиться, `reload` не виконуємо.
-
-Якщо сторінка `/admin` після F5 дає 404, у цьому ж `server { }` для `location /` має бути `try_files $uri $uri/ /index.html;` (SPA-перенаправлення).
-
-**Перевірка з комп'ютера:**
+З комп'ютера: `ssh -L 8081:127.0.0.1:8081 ub-user@<сервер>`, і в браузері `http://localhost:8081` (сайт) та `http://localhost:8081/admin`. Cookie входу має прапорець Secure, але Chrome і Firefox приймають його на `localhost`. Перевір: контент, вхід в адмінку, заміна фото, UK/EN, мобільний вигляд.
 
 ```bash
-curl -s https://pangeya.org.ua/api/content | head -c 200     # JSON з контентом
-curl -sI https://pangeya.org.ua/uploads/team/team1.png       # 200 і Cache-Control (після seed)
-curl -s -o /dev/null -w '%{http_code}\n' https://pangeya.org.ua/api/admin/me   # 401 без входу
+curl -s http://127.0.0.1:8081/api/content | head -c 200
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/api/admin/me     # 401 без входу
 ```
 
-Потім відкрий `https://pangeya.org.ua/admin`, увійди, заміни фото учаснику і перевір, що воно з'явилося на сайті.
+**Крок Б. Окрема адреса для замовника** (за потреби): шаблон `server/deploy/nginx/pangeya-site.conf.example` для піддомену на кшталт `new.pangeya.org.ua` (потрібні DNS-запис і `certbot`, як на інших сайтах). Інструкція в коментарях файлу.
 
-**Відкат:** прибрати рядок `include snippets/pangeya-api.conf;`, `sudo nginx -t && sudo systemctl reload nginx` (або повернути `.bak-…`). Сайт повернеться на вбудований контент.
+**Крок В. Перемикання основного домену (пізніше, окремо).** Зараз `pangeya.org.ua` віддає WordPress, і заміна кореня на нову збірку прибирає його сторінки. До цього потрібно вирішити: що робити з вмістом WordPress (`/wp-content`, окремі записи, посилання з пошуку, редіректи) і чи лишати `/v2/`. Перемикання це зміна `root` і додавання `include snippets/pangeya-api.conf;` у `pangeya.org.ua.conf` з обов'язковою копією `.bak` перед правкою. Робити лише після кроку А.
 
-Якщо перед nginx стоїть Cloudflare або інший проксі, справжній IP відвідувача прийде в іншому заголовку, і конфіг доведеться доповнити (скажи, зробимо).
+**Відкат прев'ю:** `sudo rm /etc/nginx/sites-enabled/pangeya-preview.conf && sudo nginx -t && sudo systemctl reload nginx`.
+
+Якщо перед nginx стоїть Cloudflare або інший проксі, справжній IP відвідувача прийде в іншому заголовку, і конфіг доведеться доповнити.
 
 ### Якщо щось пішло не так
 
@@ -190,7 +219,7 @@ docker compose run --rm server npm run clean-placeholders -- --dry-run   # ли�
 docker compose run --rm server npm run clean-placeholders
 
 # на VPS (змінні з server.env, зроби бекап БД перед запуском)
-cd /var/www/pangeya-api && set -a && . ~/pangeya/server.env && set +a && npm run clean-placeholders
+sudo -u deploy bash -c 'cd /var/www/pangeya-api && set -a && . /home/deploy/pangeya/server.env && set +a && npm run clean-placeholders'
 ```
 
 Справжні відео й презентації додаються в адмінці (галерея, проєкти). Без посилання на презентацію кнопки «Завантажити» на сайті немає.
@@ -199,7 +228,7 @@ cd /var/www/pangeya-api && set -a && . ~/pangeya/server.env && set +a && npm run
 
 | Секрет | Для чого |
 |---|---|
-| `DEPLOY_SSH_KEY` | Приватний ключ користувача `deploy` на VPS (rsync і запуск скрипта деплою) |
+| `DEPLOY_SSH_KEY` | Приватний ключ для користувача `deploy` на VPS (rsync і запуск скрипта деплою); створюється на кроці 4 підготовки VPS |
 
 Змінна (вкладка Variables, не Secrets): `DEPLOY_API` = `true` вмикає деплой API.
 
