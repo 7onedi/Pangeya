@@ -14,7 +14,7 @@ export const translations = {
     },
 
     header: {
-      joinUs: "JOIN US",
+      joinUs: "JOIN/DONATE",
     },
 
     sections: {
@@ -44,7 +44,7 @@ export const translations = {
       team: "The Team",
       partners: "Partners",
       contacts: "Contacts",
-      joinUs: "Join Us",
+      joinUs: "Join/Donate",
     },
 
     flowerMenu: {
@@ -77,7 +77,7 @@ export const translations = {
     },
 
     header: {
-      joinUs: "ДОЛУЧИТИСЯ",
+      joinUs: "ДОЛУЧИТИСЬ",
     },
 
     sections: {
@@ -107,7 +107,7 @@ export const translations = {
       team: "Команда",
       partners: "Партнери",
       contacts: "Контакти",
-      joinUs: "Долучитися",
+      joinUs: "Долучитись",
     },
 
     flowerMenu: {

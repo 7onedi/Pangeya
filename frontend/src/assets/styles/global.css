@@ -73,7 +73,7 @@ a {
   outline: none;
 }
 
-a:hover, a:focus {
+a:hover, a:focus-visible {
   color: var(--color-button-hover);
   text-decoration: underline;
   background-color: transparent;
@@ -98,12 +98,16 @@ a:hover, a:focus {
   color: currentColor;
 }
 
-/* Remove browser default focus styles that might cause green background */
-*:focus {
-  outline: none !important;
-  box-shadow: none !important;
-  -webkit-box-shadow: none !important;
-  background-color: transparent !important;
+/* Фокус після кліку мишею не підсвічуємо, для клавіатури (:focus-visible) лишається контур.
+   Раніше тут було background-color: transparent !important на *:focus: після кліку кнопка
+   отримувала фокус і ставала прозорою (білий текст на білому фоні). Фон на фокусі не чіпаємо. */
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-border-accent, #5DADE2);
+  outline-offset: 2px;
 }
 
 /* Lists */

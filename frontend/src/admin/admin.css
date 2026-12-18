@@ -2,11 +2,16 @@
   display: grid;
   grid-template-columns: 260px 1fr;
   min-height: 100vh;
-  font-family: var(--font-family-secondary);
   color: var(--color-text-primary);
 }
 
 .adm-sidebar {
+  /* Сайдбар не прокручується разом зі сторінкою; якщо розділів забагато, скролиться лише він */
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
@@ -16,7 +21,6 @@
 }
 
 .adm-brand {
-  font-family: var(--font-family-primary);
   font-weight: var(--font-weight-bold);
   font-size: var(--font-size-md);
   color: var(--color-text-accent);
@@ -49,9 +53,23 @@
   color: var(--color-text-light);
 }
 
+/* App.css задає main { display: flex }, тому повертаємо звичайний потік */
 .adm-main {
+  display: block;
+  width: 100%;
+  max-width: 960px;
   padding: var(--spacing-xl);
-  max-width: 900px;
+}
+
+.adm-main h1 {
+  font-size: var(--font-size-xl);
+  margin-bottom: var(--spacing-sm);
+}
+
+.adm-hint {
+  margin-bottom: var(--spacing-lg);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
 .adm-field,
@@ -67,15 +85,55 @@
 }
 
 .adm-lang-field {
-  padding: var(--spacing-md);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+  min-width: 0;
+  padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
   border: 1px solid var(--color-border-light);
-  border-radius: 8px;
+  border-radius: 12px;
+}
+
+.adm-lang-field legend {
+  padding: 0 var(--spacing-sm);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.adm-block {
+  min-width: 0;
+  margin: 0 0 var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
+  border: 1px solid var(--color-border-light);
+  border-radius: 12px;
+}
+
+.adm-block legend {
+  padding: 0 var(--spacing-sm);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.adm-block .adm-hint {
+  margin-bottom: var(--spacing-md);
+}
+
+.adm-lang-field .adm-field {
+  margin-bottom: 0;
+}
+
+.adm-lang-field .adm-error {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 .adm-input {
   width: 100%;
   padding: var(--spacing-sm) var(--spacing-md);
   font: inherit;
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  resize: vertical;
   border: 1px solid var(--color-border-light);
   border-radius: 8px;
 }
@@ -88,6 +146,61 @@
 .adm-error {
   color: #b3261e;
   margin: 0 0 var(--spacing-md);
+}
+
+.adm-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+}
+
+/* Кнопка «Зберегти» завжди на видноті: прилипає до нижнього краю екрана справа,
+   доки форма в полі зору, а в кінці форми стає на своє місце. На мобільному це смуга на всю ширину внизу. */
+.adm-actions {
+  position: sticky;
+  bottom: 16px;
+  z-index: 20;
+  justify-content: flex-end;
+  width: fit-content;
+  margin-left: auto;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--color-border-light);
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.adm-actions:empty {
+  display: none;
+}
+
+/* Явні кольори: інакше disabled-кнопка зливається з фоном і її не видно */
+.adm-main button[type='submit'],
+.adm-login-card button[type='submit'] {
+  background-color: var(--color-button-primary);
+  color: var(--color-button-text);
+}
+
+.adm-main button[type='submit']:hover:not(:disabled),
+.adm-login-card button[type='submit']:hover:not(:disabled) {
+  background-color: var(--color-button-hover);
+}
+
+.adm-main button[type='submit']:disabled,
+.adm-login-card button[type='submit']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.adm-ok {
+  color: #1b6e3c;
+}
+
+.adm-ok a {
+  margin-left: var(--spacing-sm);
+  text-decoration: underline;
 }
 
 .adm-login {
@@ -112,8 +225,27 @@
   }
 
   .adm-sidebar {
+    position: static;
+    height: auto;
+    overflow: visible;
     border-right: none;
     border-bottom: 1px solid var(--color-border-light);
+  }
+
+  /* Смуга з кнопкою знизу екрана на всю ширину */
+  .adm-actions {
+    bottom: 0;
+    justify-content: space-between;
+    width: auto;
+    margin: 0 calc(-1 * var(--spacing-lg)) var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border-width: 1px 0 0;
+    border-radius: 0;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .adm-actions button[type='submit'] {
+    flex: 1;
   }
 
   .adm-nav {
@@ -124,4 +256,346 @@
   .adm-main {
     padding: var(--spacing-lg);
   }
+
+  .adm-lang-field {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Списки (ADM-4) і поле зображення (ADM-5) ---------- */
+.adm-items {
+  margin: 0 0 var(--spacing-md);
+  padding: 0;
+  list-style: none;
+}
+
+.adm-item {
+  margin-bottom: var(--spacing-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border-light);
+  border-radius: 12px;
+}
+
+.adm-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-bg-mission);
+}
+
+.adm-item-title {
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.adm-item-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+
+.adm-item-body {
+  padding: var(--spacing-md) var(--spacing-lg);
+}
+
+/* Другорядні кнопки: глобальний стиль button робить усі кнопки синіми, тому перекриваємо */
+.adm-main .adm-btn {
+  display: inline-block;
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: var(--color-text-accent);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border-accent);
+  cursor: pointer;
+}
+
+.adm-main .adm-btn:hover:not(:disabled) {
+  background-color: var(--color-bg-tags);
+}
+
+.adm-main .adm-btn:disabled,
+.adm-main .adm-btn-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.adm-main .adm-btn-danger {
+  color: #b3261e;
+  border-color: #b3261e;
+}
+
+.adm-count {
+  margin: var(--spacing-sm) 0 var(--spacing-md);
+}
+
+.adm-warn {
+  margin: 0 0 var(--spacing-md);
+  color: #8a5a00;
+  font-size: var(--font-size-sm);
+}
+
+.adm-file-label {
+  display: block;
+  margin-bottom: var(--spacing-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.adm-file {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.adm-file-preview {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  background: #f3f3f3;
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+}
+
+.adm-file-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.adm-sublist {
+  min-width: 0;
+  margin: 0 0 var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+}
+
+.adm-sublist legend {
+  padding: 0 var(--spacing-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.adm-subrow {
+  display: grid;
+  grid-template-columns: 180px 1fr auto;
+  gap: var(--spacing-md);
+  align-items: end;
+  margin-bottom: var(--spacing-sm);
+}
+
+.adm-subrow .adm-field {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .adm-item-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .adm-item-tools {
+    justify-content: flex-start;
+  }
+
+  .adm-subrow {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Галерея (V2-1): сітка слотів 4×3 як на сайті */
+.adm-gallery-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.adm-gallery-tabs [aria-selected='true'] {
+  border-color: #06c;
+  font-weight: var(--font-weight-bold);
+}
+
+.adm-gallery-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-sm);
+}
+
+.adm-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 90px);
+  gap: 4px;
+  max-width: 640px;
+  margin-bottom: var(--spacing-sm);
+}
+
+.adm-gallery-slot {
+  position: relative;
+  padding: 0;
+  border: 2px dashed #bbb;
+  background: #f3f3f3 center / cover no-repeat;
+  cursor: pointer;
+}
+
+.adm-gallery-slot[draggable='true'] {
+  cursor: grab;
+}
+
+.adm-gallery-slot.is-selected {
+  border: 2px solid #06c;
+}
+
+.adm-gallery-slot.is-incomplete {
+  border-color: #c60;
+}
+
+.adm-gallery-badge {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  color: #fff;
+  text-shadow: 0 0 3px #000;
+}
+
+.adm-gallery-plus {
+  color: #888;
+  font-size: 1.5rem;
+}
+
+/* Flower-пелюстки (V2-2) */
+.adm-petals-aside {
+  margin: 0 0 var(--spacing-md);
+  padding: var(--spacing-sm);
+  background: #fff;
+  border: 1px solid #ddd;
+}
+
+.adm-petals-tabs {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.adm-petals-tabs [aria-selected='true'] {
+  border-color: #06c;
+  font-weight: var(--font-weight-bold);
+}
+
+.adm-petals-preview {
+  pointer-events: none;
+}
+
+/* Вузький екран: блок над списком, без накладання на поля. */
+.adm-petals-preview .flower-menu-container,
+.adm-petals-preview .card-grid {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+/* Широкий екран: фіксовано у правій порожній частині (сайдбар 260px + контент до 960px). */
+@media (min-width: 1600px) {
+  .adm-petals-aside {
+    position: fixed;
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+    z-index: 1;
+    box-sizing: border-box;
+    width: min(760px, calc(100vw - 260px - 960px - 3 * var(--spacing-md)));
+    max-height: calc(100vh - 2 * var(--spacing-md));
+    overflow: auto;
+  }
+
+  .adm-petals-preview .flower-menu-container,
+  .adm-petals-preview .card-grid {
+    max-width: none;
+  }
+}
+
+.adm-color {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.adm-color input[type='color'] {
+  width: 48px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #bbb;
+}
+
+.adm-color .adm-input {
+  max-width: 120px;
+}
+
+.adm-subrow.adm-subrow-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ---------- Стани й помилки (ADM-6) ---------- */
+.adm-field-error {
+  margin: var(--spacing-xs) 0 0;
+  color: #b3261e;
+  font-size: var(--font-size-sm);
+}
+
+.adm-field-invalid .adm-input {
+  border-color: #b3261e;
+}
+
+.adm-item-invalid {
+  border-color: #b3261e;
+}
+
+.adm-dirty {
+  color: #8a5a00;
+  font-size: var(--font-size-sm);
+}
+
+/* Списки контактів (кілька email, телефонів, адрес) */
+.adm-subrow.adm-subrow-list {
+  grid-template-columns: 1fr auto;
+}
+
+.adm-list-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px dashed var(--color-border-light);
+  width: 100%;
+}
+
+.adm-list-item .adm-lang-field {
+  width: 100%;
+}
+
+/* Палітра Pangeya: поточні кольори пелюсток, щоб їх можна було повернути одним кліком */
+.adm-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: var(--spacing-sm);
+}
+
+.adm-palette .adm-swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #bbb;
+  cursor: pointer;
+}
+
+.adm-palette .adm-swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px #222;
 }

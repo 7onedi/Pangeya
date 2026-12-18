@@ -11,6 +11,7 @@ services:
     environment:
       - CHOKIDAR_USEPOLLING=true
       - NODE_ENV=development
+      - DANGEROUSLY_DISABLE_HOST_CHECK=true
     restart: unless-stopped
     networks:
       - pangeya-network
@@ -24,6 +25,7 @@ services:
       - /app/node_modules
       - pangeya-data:/data
       - ./frontend/src/assets/images:/seed-images:ro
+      - ./frontend/src/assets:/seed-assets:ro
     environment:
       - DATABASE_URL=file:/data/pangeya.db
     networks:

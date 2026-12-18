@@ -1,30 +1,44 @@
-import React, { useState } from 'react';
+import React from 'react';
 import Section from '../shared/Section';
+import Carousel from '../shared/Carousel';
 import { useLanguage } from '../../utils/i18n/LanguageContext';
 import { useContent } from '../../utils/content/ContentContext';
 import './HomeProjects.css';
 
+// Кнопка потрібна лише для робочого посилання (Google Drive тощо). Старі /downloads/*.pdf файлів не мають.
+const hasLink = (url) => /^https?:\/\//i.test(url || '');
+
 /**
- * HomeProjects component - displays organization's projects in 4x2 grid with pagination
+ * HomeProjects component - projects in 2 rows (4 per row); with more than 8 the columns loop as an infinite slider
  */
 const HomeProjects = () => {
-  const [currentPage, setCurrentPage] = useState(0);
   const { language } = useLanguage();
   const { projects } = useContent();
 
-  const PROJECTS_PER_PAGE = 8;
-  const totalPages = Math.ceil(projects.length / PROJECTS_PER_PAGE);
+  const goText = language === 'uk' ? 'ПЕРЕЙТИ' : 'GO TO';
 
-  const getCurrentPageProjects = () => {
-    const startIndex = currentPage * PROJECTS_PER_PAGE;
-    return projects.slice(startIndex, startIndex + PROJECTS_PER_PAGE);
-  };
+  const renderProject = (project, clone = false) => (
+    <div className="project-card">
+      <h4 className="project-title">{project.title[language] || project.title.uk}</h4>
 
-  const goToPage = (pageIndex) => {
-    setCurrentPage(pageIndex);
-  };
-
-  const downloadText = language === 'uk' ? 'ЗАВАНТАЖИТИ' : 'DOWNLOAD';
+      <div className="project-image" style={{ backgroundImage: `url(${project.image})` }}>
+        {hasLink(project.downloadUrl) && (
+          <a
+            href={project.downloadUrl}
+            className="download-button"
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={clone ? -1 : undefined}
+          >
+            <span className="download-text">{goText}</span>
+            <svg className="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M7 17L17 7M8 7h9v9" />
+            </svg>
+          </a>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <Section
@@ -35,52 +49,17 @@ const HomeProjects = () => {
       backgroundColor="color-bg-primary"
     >
       <div className="projects-grid-container">
-        <div className="projects-grid">
-          {getCurrentPageProjects().map((project) => (
-            <div key={project.id} className="project-card">
-              <h4 className="project-title">
-                {project.title[language] || project.title.uk}
-              </h4>
-
-              <div
-                className="project-image"
-                style={{ backgroundImage: `url(${project.image})` }}
-              >
-                <a
-                  href={project.downloadUrl}
-                  className="download-button"
-                  download
-                  onClick={(e) => {}}
-                >
-                  <span className="download-text">{downloadText}</span>
-                  <svg
-                    className="download-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M12 5v14M5 12l7 7 7-7" />
-                  </svg>
-                </a>
-              </div>
-            </div>
-          ))}
-        </div>
+        <Carousel
+          className="projects-carousel"
+          items={projects}
+          rows={2}
+          getKey={(p) => p.id}
+          renderItem={renderProject}
+          label={language === 'uk' ? 'Проєкти' : 'Projects'}
+          prevLabel={language === 'uk' ? 'Попередні проєкти' : 'Previous projects'}
+          nextLabel={language === 'uk' ? 'Наступні проєкти' : 'Next projects'}
+        />
       </div>
-
-      {totalPages > 1 && (
-        <div className="projects-pagination">
-          {Array.from({ length: totalPages }).map((_, index) => (
-            <button
-              key={index}
-              className={`pagination-dot ${currentPage === index ? 'active' : ''}`}
-              onClick={() => goToPage(index)}
-              aria-label={`Go to page ${index + 1}`}
-            />
-          ))}
-        </div>
-      )}
     </Section>
   );
 };

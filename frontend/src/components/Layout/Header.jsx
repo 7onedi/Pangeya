@@ -73,7 +73,8 @@ const Header = () => {
         </div>
         
         <div className="header-controls">
-          <LanguageSwitcher />
+          {/* На мобільному перемикач мови лише в меню (Menu.jsx) */}
+          {!isMobile && <LanguageSwitcher />}
           
           <a href="#join-us" className="join-us-button">
             {t('header.joinUs')}

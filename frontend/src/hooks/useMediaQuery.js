@@ -9,6 +9,7 @@ const useMediaQuery = (query) => {
   const [matches, setMatches] = useState(false);
 
   useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined; // старі браузери, тести
     // Create a media query list
     const mediaQuery = window.matchMedia(query);
     

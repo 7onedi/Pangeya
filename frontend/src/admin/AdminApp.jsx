@@ -1,15 +1,17 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import './admin.css';
-import { AuthProvider } from './AuthContext';
-import RequireAuth from './RequireAuth';
-import LoginPage from './LoginPage';
-import AdminLayout from './AdminLayout';
-import SectionPage from './SectionPage';
-import { sections } from './sections';
+import { AuthProvider } from './auth/AuthContext';
+import RequireAuth from './auth/RequireAuth';
+import LoginPage from './auth/LoginPage';
+import AdminLayout from './layout/AdminLayout';
+import SectionPage from './layout/SectionPage';
+import { UnsavedProvider } from './lib/unsaved';
+import { sections } from './layout/sections';
 
 export default function AdminApp() {
   return (
     <AuthProvider>
+      <UnsavedProvider>
       <Routes>
         <Route path="login" element={<LoginPage />} />
         <Route
@@ -23,6 +25,7 @@ export default function AdminApp() {
           <Route path=":section" element={<SectionPage />} />
         </Route>
       </Routes>
+      </UnsavedProvider>
     </AuthProvider>
   );
 }

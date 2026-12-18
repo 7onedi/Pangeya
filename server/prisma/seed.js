@@ -7,11 +7,19 @@ import sizeOf from 'image-size';
 const here = dirname(fileURLToPath(import.meta.url));
 const force = process.argv.includes('--force');
 const IMAGES_DIR = process.env.SEED_IMAGES_DIR || '/seed-images';
+const ASSETS_DIR = process.env.SEED_ASSETS_DIR || '/seed-assets'; // frontend/src/assets
 const UPLOADS_DIR = process.env.UPLOADS_DIR || resolve(here, '../uploads');
 const PREFIX = '/uploads/';
 
 const prisma = new PrismaClient();
 const docs = JSON.parse(readFileSync(join(here, 'seed-data.json'), 'utf8'));
+
+// Іконки і фони пелюсток лежать у assets/icons та assets/petals/bg, решта у assets/images
+const sourceFor = (rel) => {
+  if (rel.startsWith('petals-icons/')) return join(ASSETS_DIR, 'icons', rel.slice('petals-icons/'.length));
+  if (rel.startsWith('petals-bg/')) return join(ASSETS_DIR, 'petals/bg', rel.slice('petals-bg/'.length));
+  return join(IMAGES_DIR, rel);
+};
 
 // Every "/uploads/..." string in the documents is an image to copy and register
 const collect = (v, out = new Set()) => {
@@ -26,9 +34,9 @@ const collect = (v, out = new Set()) => {
 const main = async () => {
   const paths = [...collect(docs)].sort();
 
-  const missing = paths.filter((p) => !existsSync(join(IMAGES_DIR, p.slice(PREFIX.length))));
+  const missing = paths.filter((p) => !existsSync(sourceFor(p.slice(PREFIX.length))));
   if (missing.length) {
-    throw new Error(`Missing source images in ${IMAGES_DIR}:\n${missing.join('\n')}`);
+    throw new Error(`Missing seed source images:\n${missing.join('\n')}`);
   }
 
   for (const p of paths) {
@@ -36,7 +44,7 @@ const main = async () => {
     const dest = join(UPLOADS_DIR, rel);
     if (force || !existsSync(dest)) {
       mkdirSync(dirname(dest), { recursive: true });
-      copyFileSync(join(IMAGES_DIR, rel), dest);
+      copyFileSync(sourceFor(rel), dest);
     }
     let w = null;
     let h = null;

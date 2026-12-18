@@ -14,8 +14,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  max-width: 1400px;
-  margin: 0 auto;
+  width: 100%;
 }
 
 /* Navigation arrows */
@@ -26,6 +25,8 @@
   width: 48px;
   height: 48px;
   background: rgba(255, 255, 255, 0.9);
+  padding: 0; /* глобальний стиль button має великі відступи і стискав значок до 1px */
+  color: #333;
   border: none;
   border-radius: 50%;
   cursor: pointer;
@@ -47,27 +48,30 @@
 }
 
 .gallery-nav svg {
+  flex-shrink: 0;
   width: 24px;
   height: 24px;
   stroke: #333;
 }
 
 .gallery-nav-prev {
-  left: 16px;
+  left: 64px; /* симетрично до правої, яку підсунуто від фіксованих бокових посилань */
 }
 
 .gallery-nav-next {
-  right: 16px;
+  right: 64px;
 }
 
 /* Masonry grid - 4 columns, 3 rows */
 .gallery-masonry {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(3, 160px);
+  grid-template-rows: repeat(3, 1fr);
+  aspect-ratio: 2 / 1; /* клітинки 3:2, пропорційно ширині екрана */
+  max-height: 90vh;
   gap: 4px;
   width: 100%;
-  padding: 0 60px; /* Space for arrows */
+  padding: 0; /* на всю ширину; стрілки лежать поверх фото */
 }
 
 /* Gallery item base styles */
@@ -78,7 +82,7 @@
   background-color: #f0f0f0;
 }
 
-.gallery-item:focus {
+.gallery-item:focus-visible {
   outline: 3px solid #5DADE2;
   outline-offset: 2px;
 }
@@ -224,19 +228,8 @@
 }
 
 /* Responsive styles */
-@media (max-width: 1200px) {
-  .gallery-masonry {
-    grid-template-rows: repeat(3, 140px);
-  }
-}
 
 @media (max-width: 992px) {
-  .gallery-masonry {
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(4, 120px);
-    padding: 0 50px;
-  }
-
   .gallery-nav {
     width: 40px;
     height: 40px;
@@ -248,11 +241,11 @@
   }
 
   .gallery-nav-prev {
-    left: 8px;
+    left: 52px;
   }
 
   .gallery-nav-next {
-    right: 8px;
+    right: 52px;
   }
 
   .play-button {
@@ -262,13 +255,6 @@
 }
 
 @media (max-width: 768px) {
-  .gallery-masonry {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(4, 100px);
-    padding: 0 44px;
-    gap: 3px;
-  }
-
   .gallery-nav {
     width: 36px;
     height: 36px;
@@ -280,11 +266,11 @@
   }
 
   .gallery-nav-prev {
-    left: 4px;
+    left: 48px;
   }
 
   .gallery-nav-next {
-    right: 4px;
+    right: 48px;
   }
 
   .play-button {
@@ -308,13 +294,6 @@
     padding: 0;
   }
 
-  .gallery-masonry {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(4, 90px);
-    padding: 0 36px;
-    gap: 2px;
-  }
-
   .gallery-nav {
     width: 32px;
     height: 32px;
@@ -326,11 +305,11 @@
   }
 
   .gallery-nav-prev {
-    left: 2px;
+    left: 44px;
   }
 
   .gallery-nav-next {
-    right: 2px;
+    right: 44px;
   }
 
   .play-button {
@@ -345,5 +324,57 @@
   .lightbox-video {
     width: 95vw;
     height: 53vw;
+  }
+}
+
+/* Мобільна версія: слайд 2×3 (половина десктопної сторінки), фото, що перетинає шов, є в обох слайдах */
+.gallery-masonry.gallery-masonry-mobile {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  aspect-ratio: 4 / 5;
+  max-height: none;
+  gap: 3px;
+  touch-action: pan-y;
+}
+
+.gallery-masonry-mobile .gallery-item .gallery-image {
+  /* без наведення на тач-екранах; половини фото через шов позиціонуються inline */
+  transform: none;
+}
+
+/* Телефон (у тому числі в ландшафті): відео й фото в модальному вікні на всю можливу ширину, кнопка закриття зверху екрана */
+@media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
+  .lightbox-overlay {
+    padding: 56px 0 16px;
+  }
+
+  .lightbox-content {
+    width: 100%;
+    max-width: 100vw;
+    max-height: none;
+    padding: 0;
+  }
+
+  .lightbox-close {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .lightbox-video {
+    /* 16:9 на всю ширину; у ландшафті обмежуємо висотою екрана */
+    width: min(100vw, calc((100dvh - 72px) * 16 / 9));
+    height: auto;
+    aspect-ratio: 16 / 9;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .lightbox-image {
+    max-width: 100vw;
+    max-height: calc(100dvh - 72px);
+    border-radius: 0;
   }
 }

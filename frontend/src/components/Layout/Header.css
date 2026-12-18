@@ -268,3 +268,79 @@
     height: 40px;
   }
 }
+/* Вузькі телефони (iPhone SE, 320-375px): усе вміщається, бургер не обрізається */
+.header-container > *,
+.header-controls > * {
+  min-width: 0;
+}
+
+.hamburger-container,
+.hamburger-button {
+  flex-shrink: 0;
+}
+
+@media (max-width: 400px) {
+  .header-container {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .header-logo-container {
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .logo {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  .header-title h1 {
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  .header-controls {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .join-us-button {
+    padding: 4px 10px;
+    font-size: 11px;
+    height: 30px;
+  }
+
+  .hamburger-container {
+    margin-left: 0;
+  }
+
+  .hamburger-button {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Мобільний хедер: без вкладених блоків, чотири елементи в одному ряду з однаковими відступами.
+   Заголовок займає вільне місце, тож кнопка і бургер притиснуті праворуч */
+@media (max-width: 768px) {
+  .header-container {
+    gap: 10px;
+  }
+
+  .header-logo-container,
+  .header-controls {
+    display: contents;
+  }
+
+  .header-title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .hamburger-container {
+    margin-left: 0;
+  }
+}

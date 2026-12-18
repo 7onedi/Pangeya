@@ -4,17 +4,17 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-width: 900px;
   margin: 0 auto;
-  padding: 30px 0;
+  padding: 0;
 }
 
 .flower-menu {
-  width: 100%;
+  /* Колесо вміщується в екран: менше з ширини блоку і висоти екрана без шапки та відступів */
+  width: min(100%, calc(100vh - 96px));
+  width: min(100%, calc(100dvh - 96px));
   height: auto;
-  max-width: 800px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  background: none;
   -webkit-tap-highlight-color: transparent; /* Remove tap highlight on mobile */
   outline: none !important; /* Remove outline */
   user-select: none; /* Prevent text selection */
@@ -72,27 +72,12 @@
   }
 }
 
-/* Content area when petal is clicked */
-.flower-content {
-  margin-top: 2rem;
-  padding: 2rem;
-  border-radius: 1rem;
-  background-color: #f7f7f7;
-  box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.1);
-  width: 100%;
-  max-width: 600px;
-  text-align: center;
-}
-
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .flower-menu {
     max-width: 100%;
   }
   
-  .flower-content {
-    max-width: 90%;
-  }
 }
 
 /* Hide on small screens (mobile) - not needed due to conditional rendering in FlowerSection,

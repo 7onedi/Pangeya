@@ -1,10 +1,16 @@
 import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
 
-export const buildApp = ({ prisma, uploadsDir, logger = true }) => {
-  const app = Fastify({ logger });
+// trustProxy: за nginx ставимо 1 (кількість проксі), щоб req.ip був справжнім IP відвідувача, а не 127.0.0.1
+export const buildApp = ({ prisma, uploadsDir, logger = true, trustProxy = false }) => {
+  const app = Fastify({ logger, trustProxy });
 
-  app.register(fastifyStatic, { root: uploadsDir, prefix: '/uploads/' });
+  app.register(fastifyStatic, {
+    root: uploadsDir,
+    prefix: '/uploads/',
+    // завантажені файли не повинні «вгадуватись» браузером як HTML/скрипти
+    setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
+  });
 
   app.get('/health', async (req, reply) => {
     try {

@@ -7,7 +7,6 @@
   padding: 80px 0;
   background-color: var(--color-bg-tags); /* Tags section background - same green used for team */
   width: 100%;
-  min-height: 1118px; /* Height from Figma design */
 }
 
 .team-container {
@@ -19,37 +18,33 @@
   align-items: center;
 }
 
-.team-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr); /* 4 columns as per Figma */
-  grid-template-rows: repeat(2, 1fr); /* 2 rows as per Figma */
-  gap: 30px;
-  width: 100%;
+/* Карусель: скільки карток видно, задають змінні (Carousel.css) */
+.team-carousel {
+  --carousel-per-view: 4;
+  --carousel-gap: 30px;
+  --carousel-row-gap: 40px;
   margin-top: 40px;
-  min-height: 600px; /* Allow space for 2 rows */
 }
 
+/* Картка без білого фону: фото, ім'я і посада прямо на фоні секції */
 .team-member {
-  background-color: var(--color-white); /* White cards from Figma design */
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24px 16px;
+  padding: 8px 12px;
   height: 100%;
+  box-sizing: border-box;
 }
 
 .team-member:hover {
   transform: translateY(-5px);
-  box-shadow: var(--shadow-md);
 }
 
+/* Аватар на всю ширину картки, але не більше 220px: більше вже перетворює сітку на фотогалерею */
 .member-photo-container {
-  width: 120px;
-  height: 120px;
+  width: min(100%, 220px);
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   overflow: hidden;
   margin-bottom: 16px;
@@ -128,34 +123,6 @@
   object-fit: contain;
 }
 
-/* Pagination dots - matching Figma (no arrows) */
-.team-pagination {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 48px;
-}
-
-.team-pagination .pagination-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.5);
-  cursor: pointer;
-  border: none;
-  padding: 0;
-  transition: all 0.2s ease;
-}
-
-.team-pagination .pagination-dot:hover {
-  background-color: rgba(255, 255, 255, 0.7);
-  transform: scale(1.1);
-}
-
-.team-pagination .pagination-dot.active {
-  background-color: #fff;
-}
-
 /* Responsive styles - maintaining Figma design principles */
 @media (max-width: 1200px) {
   .team-container {
@@ -163,20 +130,15 @@
     padding: 0 40px;
   }
   
-  .team-grid {
-    gap: 24px;
+  .team-carousel {
+    --carousel-gap: 24px;
   }
 }
 
 @media (max-width: 992px) {
-  .team-section {
-    min-height: auto;
-  }
-  
-  .team-grid {
-    grid-template-columns: repeat(2, 1fr); /* 2 columns on tablet */
-    grid-template-rows: repeat(4, 1fr); /* 4 rows to show all 8 members */
-    gap: 20px;
+  .team-carousel {
+    --carousel-per-view: 3;
+    --carousel-gap: 20px;
   }
 }
 
@@ -189,25 +151,16 @@
     padding: 0 20px;
   }
   
-  .team-grid {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(4, 1fr);
-    gap: 20px;
+  .team-carousel {
+    --carousel-per-view: 2;
+    --carousel-gap: 20px;
   }
   
-  .member-photo-container {
-    width: 100px;
-    height: 100px;
-  }
-  
-  .team-pagination {
-    margin-top: 36px;
-  }
 }
 
 @media (max-width: 576px) {
   .team-member {
-    padding: 20px 12px;
+    padding: 8px;
   }
   
   .member-name {
@@ -228,26 +181,15 @@
     padding: 0 16px;
   }
   
-  .team-grid {
-    grid-template-columns: 1fr; /* 1 column on mobile */
-    grid-template-rows: repeat(8, 1fr); /* 8 rows to show all members */
-    gap: 16px;
+  .team-carousel {
+    --carousel-per-view: 1;
+    --carousel-gap: 16px;
+    margin-top: 24px;
   }
   
   .member-photo-container {
-    width: 80px;
-    height: 80px;
+    width: min(100%, 200px);
     margin-bottom: 12px;
-  }
-  
-  .team-pagination {
-    margin-top: 30px;
-    gap: 8px;
-  }
-
-  .team-pagination .pagination-dot {
-    width: 10px;
-    height: 10px;
   }
   
   .member-social-links {
