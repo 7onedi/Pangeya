@@ -37,6 +37,8 @@ const saveError = (status) => {
 // defaults — стала поза компонентом: { mission: { uk: '', en: '' }, ... }
 export const useContentEditor = (defaults, { validate, onSaved, transform } = {}) => {
   const defaultsRef = useRef(defaults);
+    const transformRef = useRef(transform); // ref: щоб load не залежав від нестабільної функції
+  transformRef.current = transform;
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [saved, setSaved] = useState({}); // що лежить у БД
   const [values, setValues] = useState({}); // що зараз у формі
@@ -55,7 +57,8 @@ export const useContentEditor = (defaults, { validate, onSaved, transform } = {}
         const initial = Object.fromEntries(
           Object.entries(defaultsRef.current).map(([key, fallback]) => {
             const value = json[key] ?? fallback;
-            return [key, transform ? transform(key, value) : value];
+            const apply = transformRef.current;
+            return [key, apply ? apply(key, value) : value];
           })
         );
         setSaved(initial);
