@@ -65,3 +65,28 @@ test('більше 8 проєктів: усі картки на місці, бе
   expect(screen.getByText('Проєкт 9')).toBeInTheDocument();
   expect(screen.queryByLabelText(/Go to page/)).toBeNull();
 });
+
+test('посилання на презентацію мовою відвідувача, а без англійського береться українське', () => {
+  mockProjects = [
+    { id: 1, title: { uk: 'Два', en: 'Two' }, image: '/a.jpg', downloadUrl: { uk: 'https://drive.google.com/uk', en: 'https://drive.google.com/en' } },
+    { id: 2, title: { uk: 'Один', en: 'One' }, image: '/b.jpg', downloadUrl: { uk: 'https://drive.google.com/only-uk', en: '' } },
+  ];
+  const { unmount } = render(<HomeProjects />);
+  expect(screen.getAllByRole('link', { name: /перейти/i }).map((a) => a.getAttribute('href'))).toEqual([
+    'https://drive.google.com/uk',
+    'https://drive.google.com/only-uk',
+  ]);
+  unmount();
+  useLanguage.mockReturnValue({ language: 'en', t: (key) => key });
+  render(<HomeProjects />);
+  expect(screen.getAllByRole('link', { name: /go to/i }).map((a) => a.getAttribute('href'))).toEqual([
+    'https://drive.google.com/en',
+    'https://drive.google.com/only-uk',
+  ]);
+});
+
+test('{ uk, en } без жодного робочого посилання: кнопки немає', () => {
+  mockProjects = [{ id: 1, title: { uk: 'Пусто', en: 'Empty' }, image: '/a.jpg', downloadUrl: { uk: '', en: '' } }];
+  render(<HomeProjects />);
+  expect(screen.queryByRole('link', { name: /перейти/i })).toBeNull();
+});

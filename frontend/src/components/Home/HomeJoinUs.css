@@ -114,29 +114,34 @@
     padding: 60px 0;
   }
   
+  /* Квадратні кнопки 2x2 замість довгих прямокутників на всю ширину */
   .join-us-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
     margin-top: 32px;
   }
   
   .join-us-card {
-    padding: 24px 20px;
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+    padding: 12px 8px;
+    border-radius: 24px;
   }
   
   .join-us-icon {
-    margin-top: 10px;
+    margin-top: 0;
     margin-bottom: 10px;
   }
   
   .join-us-icon-img {
-    width: 52px; /* 10% larger than previous 48px value */
-    height: 52px;
+    width: 44px;
+    height: 44px;
   }
   
   .join-us-title {
-    font-size: 18px;
-    margin-bottom: 8px;
+    font-size: 15px;
+    margin: 0;
+    overflow-wrap: anywhere;
   }
   
   .join-us-description {
@@ -159,17 +164,8 @@
     padding: 40px 0;
   }
   
-  .join-us-icon {
-    margin-top: 8px;
-    margin-bottom: 8px;
-  }
-  
   .join-us-icon-img {
-    width: 48px; /* 10% larger than previous value */
-    height: 48px;
-  }
-  
-  .join-us-title {
-    margin-bottom: 8px;
+    width: 40px;
+    height: 40px;
   }
 }

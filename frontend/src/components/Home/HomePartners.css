@@ -37,8 +37,17 @@
   width: 100%;
   gap: 0; /* Use margin on items instead */
   align-items: center; /* Center vertically */
-  justify-content: center; /* Center when not enough to scroll */
+  /* Не justify-content:center: при переповненні воно обрізає початок списку (перші логотипи недосяжні).
+     Центруємо через auto-поля на крайніх елементах, вони безпечні для прокрутки */
   height: 123px; /* Match height of items */
+}
+
+.partner-item:first-child {
+  margin-left: auto;
+}
+
+.partner-item:last-child {
+  margin-right: auto;
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */

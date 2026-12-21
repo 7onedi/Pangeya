@@ -12,9 +12,9 @@ const uploadError = (status) => {
   return `Не вдалося завантажити файл (${status})`;
 };
 
-// Поле зображення: прев'ю + кнопка «Завантажити/Замінити». value — шлях /uploads/<folder>/<file>.
+// Поле зображення: прев'ю + кнопка «Завантажити/Замінити» (і «Прибрати», якщо передано onClear). value — шлях /uploads/<folder>/<file>.
 // Сервер стискає фото (WebP, до 1600 px) і повертає шлях, який ми кладемо у value.
-export default function FileField({ label, folder, value, onChange, error }) {
+export default function FileField({ label, folder, value, onChange, error, onClear }) {
   const [state, setState] = useState({ busy: false, error: '' });
 
   const pick = async (e) => {
@@ -64,6 +64,12 @@ export default function FileField({ label, folder, value, onChange, error }) {
             onChange={pick}
           />
         </label>
+        {/* onClear є лише в необов'язкових полях: дає змогу прибрати зображення */}
+        {onClear && value && (
+          <button type="button" className="adm-btn" onClick={onClear} disabled={state.busy}>
+            Прибрати
+          </button>
+        )}
       </div>
       {state.error && (
         <p className="adm-error" role="alert">

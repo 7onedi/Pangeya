@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import PetalsEditor from '../PetalsEditor';
+import { LanguageProvider } from '../../../utils/i18n/LanguageContext';
 
 const petal = (id, title, extra = {}) => ({
   id,
@@ -32,7 +33,11 @@ const type = (scope, label, value) => fireEvent.change(scope.getByLabelText(labe
 
 const open = async () => {
   mockApi();
-  render(<PetalsEditor />);
+  render(
+    <LanguageProvider>
+      <PetalsEditor />
+    </LanguageProvider>
+  );
   await screen.findAllByRole('listitem');
 };
 
@@ -157,4 +162,48 @@ test('прев’ю має вкладки «Колесо» і «Мобільні
   expect(preview.querySelector('svg.flower-menu')).toBeNull();
   expect(preview.querySelectorAll('.flower-card')).toHaveLength(2);
   expect(within(preview).getByText('CRAFT')).toBeInTheDocument();
+});
+
+test('опис: старий рядок відкривається як український, англійський переклад зберігається окремо', async () => {
+  await open();
+  expect(item(0).getByDisplayValue('CRAFT desc')).toBeInTheDocument();
+  const en = item(0).getByLabelText(/English \(EN\)/);
+  fireEvent.change(en, { target: { value: 'Craft web-store' } });
+  save();
+  await waitFor(() => expect(calls('PUT')).toHaveLength(1));
+  expect(putBody()[0].text.description).toEqual({ uk: 'CRAFT desc', en: 'Craft web-store' });
+  expect(putBody()[1].text.description).toEqual({ uk: 'STUDIO desc', en: '' });
+});
+
+test('опис: задовгий англійський переклад не зберігається', async () => {
+  await open();
+  const en = item(0).getByLabelText(/English \(EN\)/);
+  fireEvent.change(en, { target: { value: 'x'.repeat(121) } });
+  save();
+  expect(await screen.findByText(/Опис задовгий/)).toBeInTheDocument();
+  expect(calls('PUT')).toHaveLength(0);
+});
+
+test('картка: окреме зображення йде в petals-cards, а «Прибрати» повертає фон пелюстки', async () => {
+  await open();
+  expect(item(0).queryByRole('button', { name: 'Прибрати' })).toBeNull();
+  fireEvent.change(item(0).getByLabelText('Зображення мобільної картки'), { target: { files: [new File(['x'], 'c.png', { type: 'image/png' })] } });
+  await waitFor(() => expect(calls('POST')).toHaveLength(1));
+  expect(calls('POST')[0][0]).toContain('folder=petals-cards');
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Зберегти' })).toBeEnabled());
+  save();
+  await waitFor(() => expect(calls('PUT')).toHaveLength(1));
+  expect(putBody()[0].cardImage).toEqual({ src: NEW_PATH });
+  expect(putBody()[1]).not.toHaveProperty('cardImage');
+});
+
+test('картка: на вкладці «Мобільні картки» видно окреме зображення', async () => {
+  await open();
+  fireEvent.change(item(0).getByLabelText('Зображення мобільної картки'), { target: { files: [new File(['x'], 'c.png', { type: 'image/png' })] } });
+  await waitFor(() => expect(item(0).getByRole('button', { name: 'Прибрати' })).toBeInTheDocument());
+  fireEvent.click(screen.getByRole('tab', { name: 'Мобільні картки' }));
+  const card = screen.getByLabelText('Прев’ю квітки').querySelector('.flower-card');
+  expect(card.style.backgroundImage).toContain(NEW_PATH);
+  fireEvent.click(item(0).getByRole('button', { name: 'Прибрати' }));
+  expect(screen.getByLabelText('Прев’ю квітки').querySelector('.flower-card').style.backgroundImage).toContain('/uploads/petals-bg/1.png');
 });

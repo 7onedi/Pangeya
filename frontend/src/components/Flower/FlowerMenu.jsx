@@ -5,6 +5,7 @@ import { menuItems } from './config';
 
 // Import main logo
 import mainLogo from '../../assets/main-logo.png';
+import { localized } from '../../utils/i18n/localized';
 
 const FlowerMenu = ({ items = [], onPetalClick }) => {
   const [activeIndex, setActiveIndex] = useState(null);
@@ -138,7 +139,7 @@ const FlowerMenu = ({ items = [], onPetalClick }) => {
             className={index === focusedIndex ? 'petal-focus' : ''}
             onClick={() => handlePetalClick(index)}
             route={item.route}
-            aria-label={`${item.text.title} - ${item.text.description}`}
+            aria-label={`${item.text.title} - ${localized(item.text.description, 'uk')}`}
             aria-selected={index === activeIndex ? 'true' : 'false'}
             tabIndex="-1" // Not directly focusable, as we're handling keyboard nav in the parent
           />

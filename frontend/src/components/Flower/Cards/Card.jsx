@@ -1,5 +1,6 @@
 import React from 'react';
 import './Card.css';
+import { localized } from '../../../utils/i18n/localized';
 
 /**
  * Card component for mobile view of flower menu
@@ -12,7 +13,7 @@ const Card = ({ item, onClick }) => {
   // Extract necessary props from the item
   const { text, color, backgroundImage, icon, route } = item;
   const title = text.title;
-  const description = text.description;
+  const description = localized(text.description, 'uk'); // зазвичай уже рядок потрібною мовою (FlowerSection)
   
   // Default color if none provided
   const bgColor = color || '#79B85F';

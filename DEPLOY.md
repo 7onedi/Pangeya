@@ -166,6 +166,24 @@ sudo -u deploy bash -c '
 
 Без `--force` seed нічого не перезаписує, тому повторний запуск безпечний.
 
+**7а. Опис пелюсток двома мовами і окремі зображення мобільних карток.** Для БД, наповненої раніше, один раз виконай `update-petals`: він перетворює опис-рядок на `{ uk, en }` (англійський лишається, український береться зі словника) і, якщо є файли, додає зображення мобільних карток. Нові БД, засіяні з `seed-data.json`, уже мають обидві мови.
+
+Зображення карток кладуть у `frontend/src/assets/petals/cards/`, назва файлу така сама, як у фону пелюстки з `assets/petals/bg` (`craft`, `tour`, `maryland`, `yf`, `iamgemapping`, `stina`, `ngo`, `studio`, `sesu`), розширення png, jpg або webp. Скрипт стискає їх у WebP, копіює в `uploads/petals-cards`, записує в БД і ставить `cardImage` пелюстці. Без файлу картка лишається зі старим фоном; вже задані `cardImage` не чіпає (`--force` замінює). Те саме можна зробити в адмінці: поле «Зображення мобільної картки».
+
+```bash
+# локально (Docker): папка frontend/src/assets підключена в контейнер як /seed-assets
+docker compose run --rm server node scripts/update-petals.js
+
+# VPS: файли карток уже в репозиторії
+cd /var/www/pangeya-api
+set -a; . ~/pangeya/server.env; set +a
+git clone --depth 1 https://github.com/7onedi/Pangeya.git /tmp/pangeya-seed
+PETAL_CARDS_DIR=/tmp/pangeya-seed/frontend/src/assets/petals/cards node scripts/update-petals.js
+rm -rf /tmp/pangeya-seed
+```
+
+Повторний запуск безпечний.
+
 ### Nginx
 
 Нова збірка зібрана для кореня сайту (`homepage` у `frontend/package.json`), тому звертається до `/api/...` і `/uploads/...` від кореня домену. Правила лежать у `server/deploy/nginx/pangeya-api.conf` (на сервері після деплою: `/var/www/pangeya-api/deploy/nginx/`):

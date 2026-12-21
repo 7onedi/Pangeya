@@ -3,7 +3,10 @@ import CardGrid from '../../components/Flower/Cards/CardGrid';
 import FlowerMenu from '../../components/Flower/FlowerMenu';
 import { mediaUrl } from '../lib/adminApi';
 import FileField from '../components/FileField';
-import { TextInput } from '../components/forms';
+import { LangField, TextInput } from '../components/forms';
+import { toBilingual } from '../../utils/i18n/localized';
+import { useLanguage } from '../../utils/i18n/LanguageContext';
+import { cardItems, localizePetals } from '../../components/Flower/petalsView';
 import ListSection from '../components/ListSection';
 import { menuItems } from '../../components/Flower/config';
 import { isSitePath, isWebUrl } from '../lib/validators';
@@ -16,12 +19,16 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 
 const isNum = (v, min, max) => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
 
-// Ключі помилок: title, description, route, color, icon, iconScale, background, offset
+// Старі записи (опис рядком) відкриваються як український текст
+const normalizePetal = (p) => ({ ...p, text: { ...p.text, description: toBilingual(p.text?.description) } });
+
+// Ключі помилок: title, description.uk, description.en, route, color, icon, iconScale, background, offset
 const validatePetal = (p) => {
   const e = {};
   if (!p.text.title) e.title = 'Вкажіть назву';
   else if (p.text.title.length > MAX_TITLE) e.title = `Назва задовга (максимум ${MAX_TITLE} символів)`;
-  if (p.text.description.length > MAX_DESCRIPTION) e.description = `Опис задовгий (максимум ${MAX_DESCRIPTION} символів)`;
+  if (p.text.description.uk.length > MAX_DESCRIPTION) e['description.uk'] = `Опис задовгий (максимум ${MAX_DESCRIPTION} символів)`;
+  if (p.text.description.en.length > MAX_DESCRIPTION) e['description.en'] = `Опис задовгий (максимум ${MAX_DESCRIPTION} символів)`;
   if (!HEX.test(p.color)) e.color = 'Колір має бути у форматі #RRGGBB';
   if (!p.icon.path) e.icon = 'Завантажте іконку';
   if (!isNum(p.icon.scale, SCALE.min, SCALE.max)) e.iconScale = `Масштаб іконки від ${SCALE.min} до ${SCALE.max}`;
@@ -94,10 +101,12 @@ const PetalsPreview = ({ items }) => {
   useEffect(() => {
     if (ref.current) ref.current.inert = true;
   });
-  const withApi = items.map((p) => ({
+  const { language } = useLanguage();
+  const withApi = localizePetals(items, language).map((p) => ({
     ...p,
     icon: { ...p.icon, path: mediaUrl(p.icon.path) },
     backgroundImage: { ...p.backgroundImage, src: mediaUrl(p.backgroundImage.src) },
+    cardImage: p.cardImage?.src ? { src: mediaUrl(p.cardImage.src) } : undefined,
   }));
   return (
     <div className="adm-petals-aside">
@@ -112,7 +121,7 @@ const PetalsPreview = ({ items }) => {
         ))}
       </div>
       <div className="adm-petals-preview" ref={ref} aria-label="Прев’ю квітки">
-        {view === 'wheel' ? <FlowerMenu items={withApi} /> : <CardGrid items={withApi} />}
+        {view === 'wheel' ? <FlowerMenu items={withApi} /> : <CardGrid items={cardItems(withApi)} />}
       </div>
     </div>
   );
@@ -123,9 +132,10 @@ export default function PetalsEditor() {
     <ListSection
       contentKey="petals"
       title="Flower-пелюстки"
-      hint="Пелюстки квітки на головній і картки на телефоні. Кількість фіксована: можна змінювати вигляд, посилання і порядок. Порядок задає розташування по колу, починаючи зверху за годинниковою стрілкою. Нову картинку фону достатньо завантажити: сайт сам вирізає її центр у формі пелюстки та картки."
+      hint="Пелюстки квітки на головній і картки на телефоні. Кількість фіксована: можна змінювати вигляд, посилання і порядок. Порядок задає розташування по колу, починаючи зверху за годинниковою стрілкою. Нову картинку фону достатньо завантажити: сайт сам вирізає її центр у формі пелюстки. Для мобільної картки можна завантажити окреме зображення, без нього картка бере фон пелюстки. Опис показується мовою відвідувача; якщо англійський переклад порожній, на сайті буде український."
       emptyTitle="Пелюстка"
       allowAddRemove={false}
+      transformItems={normalizePetal}
       itemTitle={(p) => p.text?.title}
       validateItem={validatePetal}
       renderAbove={(items) => items.length > 0 && <PetalsPreview items={items} />}
@@ -137,7 +147,12 @@ export default function PetalsEditor() {
         return (
           <>
             <TextInput label="Назва" error={errors.title} value={p.text.title} onChange={(title) => setText({ title })} />
-            <TextInput label="Опис (показується при наведенні)" error={errors.description} value={p.text.description} onChange={(description) => setText({ description })} />
+            <LangField
+              label="Опис (показується при наведенні)"
+              errors={{ uk: errors['description.uk'], en: errors['description.en'] }}
+              value={p.text.description}
+              onChange={(description) => setText({ description })}
+            />
             <TextInput
               label="Посилання"
               placeholder="/craft або https://…"
@@ -150,6 +165,13 @@ export default function PetalsEditor() {
             <NumberField label="Масштаб іконки" error={errors.iconScale} step={0.05} min={SCALE.min} max={SCALE.max} value={p.icon.scale} onChange={(scale) => setIcon({ scale })} />
             {/* Нова картинка стає по центру: старий підбір зсувів до неї не стосується */}
             <FileField label="Фон пелюстки" folder="petals-bg" error={errors.background} value={p.backgroundImage.src} onChange={(src) => setBg({ src, offsetX: 0, offsetY: 0 })} />
+            <FileField
+              label="Зображення мобільної картки"
+              folder="petals-cards"
+              value={p.cardImage?.src ?? ''}
+              onChange={(src) => set({ cardImage: { src } })}
+              onClear={() => set({ cardImage: undefined })}
+            />
             <div className="adm-subrow adm-subrow-2">
               <NumberField label="Зсув тексту X" error={errors.offset} min={-MAX_SHIFT} max={MAX_SHIFT} value={p.text.offset.x} onChange={(x) => setOffset({ x })} />
               <NumberField label="Зсув тексту Y" min={-MAX_SHIFT} max={MAX_SHIFT} value={p.text.offset.y} onChange={(y) => setOffset({ y })} />

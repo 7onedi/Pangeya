@@ -22,12 +22,22 @@ export const cleanGallery = (pages) => {
 };
 
 // /downloads/*.pdf ніколи не існували на сервері: очищаємо, щоб на сайті не було кнопки в нікуди
+const isPlaceholderUrl = (url) => typeof url === 'string' && url.startsWith('/downloads/');
+
 export const cleanProjects = (list) => {
   let changed = 0;
   const data = list.map((project) => {
-    if (!project.downloadUrl?.startsWith('/downloads/')) return project;
-    changed += 1;
-    return { ...project, downloadUrl: '' };
+    const url = project.downloadUrl;
+    if (isPlaceholderUrl(url)) {
+      changed += 1;
+      return { ...project, downloadUrl: '' };
+    }
+    // { uk, en }: чистимо кожну мову окремо
+    if (url && typeof url === 'object' && (isPlaceholderUrl(url.uk) || isPlaceholderUrl(url.en))) {
+      changed += 1;
+      return { ...project, downloadUrl: { uk: isPlaceholderUrl(url.uk) ? '' : url.uk, en: isPlaceholderUrl(url.en) ? '' : url.en } };
+    }
+    return project;
   });
   return { data, changed };
 };
