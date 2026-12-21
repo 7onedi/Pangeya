@@ -1,6 +1,7 @@
 import React from 'react';
 import './Petal.css';
 import BackgroundImage from './BackgroundImage';
+import { localized } from '../../utils/i18n/localized';
 
 // Розбиває текст по словах на рядки до maxChars символів (максимум maxLines; зайве скорочується трикрапкою)
 export const wrapText = (text, maxChars, maxLines) => {
@@ -40,7 +41,7 @@ const Petal = ({
 }) => {
   // Extract text properties
   const title = text?.title || '';
-  const description = text?.description || '';
+  const description = localized(text?.description, 'uk'); // зазвичай уже рядок потрібною мовою (FlowerSection)
   const textOffsetX = text?.offset?.x || 0;
   const textOffsetY = text?.offset?.y || 0;
   // Calculate angle based on index and total petals (starting from top)

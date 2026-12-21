@@ -56,7 +56,7 @@ export const menuItems = [
   { 
     text: { 
       title: 'CRAFT', 
-      description: 'Web-store of craft',
+      description: { uk: 'Інтернет-магазин крафтових виробів', en: 'Web-store of craft' },
       offset: { x: 0, y: 0 } // Default positioning
     },
     color: '#8B5328', // Updated to match COLOR_PALETTE.md 
@@ -67,7 +67,7 @@ export const menuItems = [
   { 
     text: { 
       title: 'TOUR', 
-      description: 'Travel agency',
+      description: { uk: 'Туристична агенція', en: 'Travel agency' },
       offset: { x: -3, y: 10 } // Move text down slightly
     },
     color: '#E56963', // Updated to match COLOR_PALETTE.md (СТІЛ)
@@ -78,7 +78,7 @@ export const menuItems = [
   { 
     text: { 
       title: 'MARYLAND', 
-      description: 'School of English language',
+      description: { uk: 'Школа англійської мови', en: 'School of English language' },
       offset: { x: -10, y: 8 } // Move text up to compensate for long title
     },
     color: '#CD73A9', // Updated to match COLOR_PALETTE.md (ФЕСТ)
@@ -89,7 +89,7 @@ export const menuItems = [
   { 
     text: { 
       title: 'YOUTHFUTUREUA', 
-      description: 'Charitable fund for war victims',
+      description: { uk: 'Благодійний фонд для постраждалих від війни', en: 'Charitable fund for war victims' },
       offset: { x: -8, y: -10 } // Move text up due to long title
     },
     color: '#8253A0', // Updated to match COLOR_PALETTE.md (УТОПІЯ)
@@ -100,7 +100,7 @@ export const menuItems = [
   { 
     text: { 
       title: 'IMAGEMAPPING', 
-      description: 'International rural areas project',
+      description: { uk: 'Міжнародний проєкт для сільських територій', en: 'International rural areas project' },
       offset: { x: 0, y: -15 } // Move text up due to long title
     },
     color: '#5979B3', // Updated to match COLOR_PALETTE.md (МЕДІА)
@@ -111,7 +111,7 @@ export const menuItems = [
   { 
     text: { 
       title: 'ЕКО-ЦЕНТР СТІНА', 
-      description: 'Sustainable development platform',
+      description: { uk: 'Платформа сталого розвитку', en: 'Sustainable development platform' },
       offset: { x: 10, y: -15 } // Move text up slightly
     },
     color: '#55C1DE', // Updated to match COLOR_PALETTE.md
@@ -122,7 +122,7 @@ export const menuItems = [
   { 
     text: { 
       title: 'DEVELOPMENT CENTER', 
-      description: 'Youth-oriented organization',
+      description: { uk: 'Молодіжна організація', en: 'Youth-oriented organization' },
       offset: { x: 10, y: 0 } // Default positioning
     },
     color: '#96D019', // Updated to match COLOR_PALETTE.md (ЕКСПЕРИМЕНТАРІУМ)
@@ -133,7 +133,7 @@ export const menuItems = [
   { 
     text: { 
       title: 'STUDIO', 
-      description: 'Media production studio',
+      description: { uk: 'Медіастудія', en: 'Media production studio' },
       offset: { x: 0, y: 0 } // Default positioning
     },
     color: '#5AB174', // Updated to match COLOR_PALETTE.md (ІНКЛЮЗИВНІСТЬ)
@@ -144,7 +144,7 @@ export const menuItems = [
   { 
     text: { 
       title: 'SESU', 
-      description: 'Social art cafe',
+      description: { uk: 'Соціальне арт-кафе', en: 'Social art cafe' },
       offset: { x: 0, y: 15 } // Move text down slightly for better positioning
     },
     color: '#EAC033', // Updated to match COLOR_PALETTE.md (ДОСЛІДЖЕННЯ)

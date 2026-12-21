@@ -3,6 +3,7 @@ import Section from '../shared/Section';
 import Carousel from '../shared/Carousel';
 import { useLanguage } from '../../utils/i18n/LanguageContext';
 import { useContent } from '../../utils/content/ContentContext';
+import { localized } from '../../utils/i18n/localized';
 import './HomeProjects.css';
 
 // Кнопка потрібна лише для робочого посилання (Google Drive тощо). Старі /downloads/*.pdf файлів не мають.
@@ -17,14 +18,17 @@ const HomeProjects = () => {
 
   const goText = language === 'uk' ? 'ПЕРЕЙТИ' : 'GO TO';
 
-  const renderProject = (project, clone = false) => (
+  const renderProject = (project, clone = false) => {
+    // Посилання на презентацію мовою відвідувача; якщо його немає, українське (або англійське)
+    const url = localized(project.downloadUrl, language);
+    return (
     <div className="project-card">
       <h4 className="project-title">{project.title[language] || project.title.uk}</h4>
 
       <div className="project-image" style={{ backgroundImage: `url(${project.image})` }}>
-        {hasLink(project.downloadUrl) && (
+        {hasLink(url) && (
           <a
-            href={project.downloadUrl}
+            href={url}
             className="download-button"
             target="_blank"
             rel="noopener noreferrer"
@@ -38,7 +42,8 @@ const HomeProjects = () => {
         )}
       </div>
     </div>
-  );
+    );
+  };
 
   return (
     <Section

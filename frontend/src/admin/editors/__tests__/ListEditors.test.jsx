@@ -145,13 +145,53 @@ describe('Team', () => {
     expect(putBody()[0]).toMatchObject({ name: { uk: 'Анна', en: 'Anna' }, position: { uk: 'Координатор', en: '' } });
   });
 
-  test('social links are not editable in the admin but are kept when saving', async () => {
+  test('social links: shown, edited, added and removed', async () => {
     await open();
-    expect(screen.queryByText('Соцмережі й контакти')).toBeNull();
+    expect(item(0).getByDisplayValue('https://facebook.com/anna')).toBeInTheDocument();
+    fireEvent.change(item(0).getByLabelText('Посилання'), { target: { value: 'https://facebook.com/anna.new' } });
+    fireEvent.click(item(0).getByRole('button', { name: 'Додати посилання' }));
+    const rows = item(0).getAllByLabelText('Тип');
+    fireEvent.change(rows[1], { target: { value: 'email' } });
+    fireEvent.change(item(0).getByLabelText('Email'), { target: { value: 'anna@x.org' } });
+    fireEvent.click(item(1).getByRole('button', { name: 'Додати посилання' }));
+    fireEvent.change(item(1).getByLabelText('Посилання'), { target: { value: 'https://t.me/bohdan' } });
+    fireEvent.change(item(1).getByLabelText('Тип'), { target: { value: 'telegram' } });
+    save();
+    await screen.findByRole('status');
+    expect(putBody()[0].socialLinks).toEqual([
+      { type: 'facebook', url: 'https://facebook.com/anna.new' },
+      { type: 'email', url: 'mailto:anna@x.org' },
+    ]);
+    expect(putBody()[1].socialLinks).toEqual([{ type: 'telegram', url: 'https://t.me/bohdan' }]);
+  });
+
+  test('social links: existing links are kept when only other fields change', async () => {
+    await open();
     fireEvent.change(lang(item(0), 'Посада'), { target: { value: 'Лідер' } });
     save();
     await screen.findByRole('status');
     expect(putBody()[0].socialLinks).toEqual(TEAM[0].socialLinks);
+  });
+
+  test('social links: «Прибрати» видаляє посилання', async () => {
+    await open();
+    fireEvent.click(item(0).getByRole('button', { name: 'Прибрати' }));
+    save();
+    await screen.findByRole('status');
+    expect(putBody()[0].socialLinks).toEqual([]);
+  });
+
+  test('social links: не https-посилання і некоректний email не зберігаються', async () => {
+    await open();
+    fireEvent.change(item(0).getByLabelText('Посилання'), { target: { value: 'javascript:alert(1)' } });
+    save();
+    expect(await screen.findByText(/некоректне \(має починатися з https/)).toBeInTheDocument();
+    expect(calls('PUT')).toHaveLength(0);
+    fireEvent.change(item(0).getByLabelText('Тип'), { target: { value: 'email' } });
+    fireEvent.change(item(0).getByLabelText('Email'), { target: { value: 'not-an-email' } });
+    save();
+    expect(await screen.findByText('Некоректний email у соцмережах')).toBeInTheDocument();
+    expect(calls('PUT')).toHaveLength(0);
   });
 
   test('photo upload: client-side checks and server error messages', async () => {
@@ -190,15 +230,15 @@ describe('Projects', () => {
     save();
     await screen.findByRole('status');
     expect(putBody()[1].title).toEqual({ uk: 'Проєкт Два', en: 'Project 2' });
-    expect(putBody()[0].downloadUrl).toBe('/downloads/one.pdf');
+    expect(putBody()[0].downloadUrl).toEqual({ uk: '/downloads/one.pdf', en: '' });
   });
 
   test('presentation link is optional: a project without it saves with an empty link', async () => {
     await open();
-    fireEvent.change(item(1).getByLabelText(/Посилання на презентацію/), { target: { value: '' } });
+    fireEvent.change(item(1).getByLabelText(/Посилання на презентацію українською/), { target: { value: '' } });
     save();
     await screen.findByRole('status');
-    expect(putBody()[1].downloadUrl).toBe('');
+    expect(putBody()[1].downloadUrl).toEqual({ uk: '', en: '' });
   });
 
   test('requires both languages and a valid link', async () => {
@@ -208,7 +248,24 @@ describe('Projects', () => {
     expect(await item(1).findByText('Заповніть англійську назву')).toBeInTheDocument();
 
     fireEvent.change(item(1).getByLabelText('English (EN)'), { target: { value: 'Project Two' } });
-    fireEvent.change(item(1).getByLabelText(/Посилання на презентацію/), { target: { value: 'drive.google.com/x' } });
+    fireEvent.change(item(1).getByLabelText(/Посилання на презентацію українською/), { target: { value: 'drive.google.com/x' } });
+    save();
+    expect(await item(1).findByText('Посилання некоректне (має починатися з https://)')).toBeInTheDocument();
+    expect(calls('PUT')).toHaveLength(0);
+  });
+
+  test('presentation links per language: the English one is saved separately and can be empty', async () => {
+    await open();
+    fireEvent.change(item(0).getByLabelText(/Посилання на презентацію англійською/), { target: { value: 'https://drive.google.com/file/d/1-en/view' } });
+    save();
+    await screen.findByRole('status');
+    expect(putBody()[0].downloadUrl).toEqual({ uk: '/downloads/one.pdf', en: 'https://drive.google.com/file/d/1-en/view' });
+    expect(putBody()[1].downloadUrl).toEqual({ uk: 'https://drive.google.com/file/d/2/view', en: '' });
+  });
+
+  test('an invalid English presentation link is not saved', async () => {
+    await open();
+    fireEvent.change(item(1).getByLabelText(/Посилання на презентацію англійською/), { target: { value: 'javascript:alert(1)' } });
     save();
     expect(await item(1).findByText('Посилання некоректне (має починатися з https://)')).toBeInTheDocument();
     expect(calls('PUT')).toHaveLength(0);
@@ -223,10 +280,11 @@ describe('Projects', () => {
     pickFile(item(n), 'Зображення', image());
     await waitFor(() => expect(item(n).getByText('Замінити')).toBeInTheDocument());
     expect(calls('POST')[0][0]).toMatch(/folder=projects$/);
-    fireEvent.change(item(n).getByLabelText(/Посилання на презентацію/), { target: { value: 'https://drive.google.com/file/d/3/view' } });
+    fireEvent.change(item(n).getByLabelText(/Посилання на презентацію українською/), { target: { value: 'https://drive.google.com/file/d/3/view' } });
+    fireEvent.change(item(n).getByLabelText(/Посилання на презентацію англійською/), { target: { value: 'https://drive.google.com/file/d/3-en/view' } });
     save();
     await screen.findByRole('status');
-    expect(putBody()[2]).toEqual({ id: 3, title: { uk: 'Новий', en: 'New' }, image: NEW_PATH, downloadUrl: 'https://drive.google.com/file/d/3/view' });
+    expect(putBody()[2]).toEqual({ id: 3, title: { uk: 'Новий', en: 'New' }, image: NEW_PATH, downloadUrl: { uk: 'https://drive.google.com/file/d/3/view', en: 'https://drive.google.com/file/d/3-en/view' } });
   });
 });
 

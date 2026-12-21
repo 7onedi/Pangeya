@@ -57,12 +57,15 @@ const petal = z.object({
   id,
   text: z.object({
     title: text(60),
-    description: z.string().trim().max(120),
+    // рядок (старий формат) або { uk, en }; англійська необов'язкова, порожній текст дозволений
+    description: z.union([z.string().trim().max(120), z.object({ uk: z.string().trim().max(120), en: z.string().trim().max(120) })]),
     offset: z.object({ x: shift, y: shift }),
   }),
   color: hexColor,
   icon: z.object({ path: link, scale: z.number().min(0.5).max(3) }),
   backgroundImage: z.object({ src: link, offsetX: shift.default(0), offsetY: shift.default(0) }),
+  // Окреме зображення для мобільної картки; без нього картка бере фон пелюстки
+  cardImage: z.object({ src: link }).optional(),
   route: link.optional(),
 });
 
@@ -109,8 +112,16 @@ export const schemas = {
       socialLinks: z.array(z.object({ type: socialType, url: link })).max(10),
     })
   ),
-  // downloadUrl порожній = у проєкта немає презентації, кнопки «Завантажити» на сайті не буде
-  projects: list(z.object({ id, title: bi(200), image: link, downloadUrl: link.or(z.literal('')) })),
+  // downloadUrl: рядок (старий формат) або { uk, en }, окреме посилання на презентацію кожною мовою.
+  // Порожнє посилання = немає презентації цією мовою (на сайті береться українська, а якщо й її немає, кнопки не буде)
+  projects: list(
+    z.object({
+      id,
+      title: bi(200),
+      image: link,
+      downloadUrl: z.union([link.or(z.literal('')), z.object({ uk: link.or(z.literal('')), en: link.or(z.literal('')) })]),
+    })
+  ),
   partners: list(z.object({ id, name: text(200), logo: link, url: link, altText: text(200) })),
   gallery: list(z.array(galleryItem).min(1).max(12)),
   petals: z.array(petal).min(1).max(12),
