@@ -81,7 +81,7 @@ export const menuItems = [
       description: { uk: 'Школа англійської мови', en: 'School of English language' },
       offset: { x: -10, y: 8 } // Move text up to compensate for long title
     },
-    color: '#CD73A9', // Updated to match COLOR_PALETTE.md (ФЕСТ)
+    color: '#dae44e', // Updated to match COLOR_PALETTE.md (ФЕСТ)
     icon: { path: mayLandIcon, scale: 1.8 },
     backgroundImage: marylandBackground,
     externalUrl: 'https://www.facebook.com/groups/MaryLandEnglishSchool'
