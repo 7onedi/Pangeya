@@ -39,3 +39,15 @@ test('повторне очищення нічого не змінює', () => {
   const proj = cleanProjects([{ id: 1, title: { uk: 'П', en: 'P' }, image: '/uploads/a.jpg', downloadUrl: '/downloads/a.pdf' }]);
   assert.equal(cleanProjects(proj.data).changed, 0);
 });
+
+test('cleanProjects: очищає старі /downloads/ у { uk, en } по мовах і лишає робочі', () => {
+  const base = { id: 1, title: { uk: 'П', en: 'P' }, image: '/uploads/a.jpg' };
+  const { data, changed } = cleanProjects([
+    { ...base, downloadUrl: { uk: '/downloads/a.pdf', en: 'https://drive.google.com/en' } },
+    { ...base, id: 2, downloadUrl: { uk: 'https://drive.google.com/uk', en: '' } },
+  ]);
+  assert.equal(changed, 1);
+  assert.deepEqual(data[0].downloadUrl, { uk: '', en: 'https://drive.google.com/en' });
+  assert.deepEqual(data[1].downloadUrl, { uk: 'https://drive.google.com/uk', en: '' });
+  assert.ok(schemas.projects.safeParse(data).success);
+});
