@@ -81,7 +81,7 @@ const Petal = ({
   // Опис переноситься на наступні рядки, якщо не вміщається в пелюстку (до 3 рядків, як на мобільних картках)
   const descriptionLines = wrapText(description, 20, 3);
   // Назва так само переноситься (до 2 рядків); росте вгору, тож останній рядок стоїть на місці однорядкової назви
-  const titleLines = wrapText(title, 15, 2);
+  const titleLines = wrapText(title, 17, 3);
   const titleLineHeight = 17;
 
   const petalIcoClipId = `petalIcoClipId${index}`;
