@@ -52,7 +52,7 @@ export const translations = {
     },
 
     joinUsSection: {
-      title: "Join",
+      title: "Join/Donate",
       volunteer: { title: "As a volunteer" },
       specialist: { title: "As a specialist" },
       partner: { title: "As a partner" },

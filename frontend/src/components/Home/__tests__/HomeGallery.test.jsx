@@ -1,18 +1,25 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import HomeGallery from '../HomeGallery';
 import { useLanguage } from '../../../utils/i18n/LanguageContext';
 
 jest.mock('../../../utils/i18n/LanguageContext');
+let mockPages;
 jest.mock('../../../utils/content/ContentContext', () => ({
-  useContent: () => ({
-    galleryPages: [
-      [
-        { id: 1, type: 'image', src: '/a.webp', alt: { uk: 'Концерт', en: 'Concert' }, gridArea: '1 / 1 / 2 / 2' },
-        { id: 2, type: 'image', src: '/b.webp', alt: 'Старий формат', gridArea: '1 / 2 / 2 / 3' },
-      ],
-    ],
-  }),
+  useContent: () => ({ galleryPages: mockPages }),
 }));
+
+const ONE_PAGE = [
+  [
+    { id: 1, type: 'image', src: '/a.webp', alt: { uk: 'Концерт', en: 'Concert' }, gridArea: '1 / 1 / 2 / 2' },
+    { id: 2, type: 'image', src: '/b.webp', alt: 'Старий формат', gridArea: '1 / 2 / 2 / 3' },
+  ],
+];
+const photo = (id, alt) => ({ id, type: 'image', src: `/${id}.webp`, alt, gridArea: '1 / 1 / 2 / 2' });
+const THREE_PAGES = [[photo(1, 'Сторінка A')], [photo(2, 'Сторінка B')], [photo(3, 'Сторінка C')]];
+
+beforeEach(() => {
+  mockPages = ONE_PAGE;
+});
 
 test.each([['uk', 'Концерт'], ['en', 'Concert']])('alt береться за мовою %s', (language, text) => {
   useLanguage.mockReturnValue({ language });
@@ -46,5 +53,55 @@ describe('mobile', () => {
     fireEvent.touchStart(grid, { touches: [{ clientX: 300 }] });
     fireEvent.touchEnd(grid, { changedTouches: [{ clientX: 100 }] });
     expect(screen.queryByAltText('Концерт')).toBeNull();
+  });
+});
+
+describe('автоперегортування', () => {
+  beforeEach(() => {
+    mockPages = THREE_PAGES;
+    useLanguage.mockReturnValue({ language: 'uk' });
+    jest.useFakeTimers();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  test('кожні 5 с показує наступну сторінку і зациклюється', () => {
+    render(<HomeGallery />);
+    expect(screen.getByAltText('Сторінка A')).toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(4999));
+    expect(screen.getByAltText('Сторінка A')).toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(1));
+    expect(screen.getByAltText('Сторінка B')).toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByAltText('Сторінка C')).toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByAltText('Сторінка A')).toBeInTheDocument();
+  });
+
+  test('ручне перемикання дає новій сторінці повні 5 с', () => {
+    render(<HomeGallery />);
+    act(() => jest.advanceTimersByTime(4000));
+    fireEvent.click(screen.getByRole('button', { name: 'Next gallery page' }));
+    expect(screen.getByAltText('Сторінка B')).toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(4999));
+    expect(screen.getByAltText('Сторінка B')).toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(1));
+    expect(screen.getByAltText('Сторінка C')).toBeInTheDocument();
+  });
+
+  test('поки відкрите фото, не перегортає; після закриття відлік іде далі', () => {
+    render(<HomeGallery />);
+    fireEvent.click(screen.getByRole('button', { name: /View Сторінка A/ }));
+    act(() => jest.advanceTimersByTime(30000));
+    fireEvent.click(screen.getByRole('button', { name: 'Close lightbox' }));
+    expect(screen.getByAltText('Сторінка A')).toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByAltText('Сторінка B')).toBeInTheDocument();
+  });
+
+  test('одна сторінка: нічого не перегортається', () => {
+    mockPages = ONE_PAGE;
+    render(<HomeGallery />);
+    act(() => jest.advanceTimersByTime(30000));
+    expect(screen.getByAltText('Концерт')).toBeInTheDocument();
   });
 });

@@ -97,9 +97,9 @@ describe('save indicator', () => {
 describe('unsaved changes warning', () => {
   const renderAdmin = () =>
     render(
-      <MemoryRouter initialEntries={['/admin/mission-vision']}>
+      <MemoryRouter initialEntries={['/gazda/mission-vision']}>
         <Routes>
-          <Route path="/admin/*" element={<AdminApp />} />
+          <Route path="/gazda/*" element={<AdminApp />} />
           <Route path="/" element={<p>Публічний сайт</p>} />
         </Routes>
       </MemoryRouter>

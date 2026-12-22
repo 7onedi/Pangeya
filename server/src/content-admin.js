@@ -56,7 +56,8 @@ const shift = z.number().min(-100).max(100);
 const petal = z.object({
   id,
   text: z.object({
-    title: text(60),
+    // рядок (старий формат) або { uk, en }; англійська необов'язкова (порожня = на сайті українська)
+    title: z.union([text(60), z.object({ uk: text(60), en: z.string().trim().max(60) })]),
     // рядок (старий формат) або { uk, en }; англійська необов'язкова, порожній текст дозволений
     description: z.union([z.string().trim().max(120), z.object({ uk: z.string().trim().max(120), en: z.string().trim().max(120) })]),
     offset: z.object({ x: shift, y: shift }),

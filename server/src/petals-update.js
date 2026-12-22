@@ -19,6 +19,17 @@ export const UK = {
   'Social art cafe': 'Соціальне арт-кафе',
 };
 
+// Назви, які мають іншу англійську форму (решта латиниці лишається однаковою)
+export const TITLE_EN = { 'ЕКО-ЦЕНТР СТІНА': 'ECO CENTER STINA' };
+
+// Назва-рядок стає { uk, en }: українська = стара назва, англійська зі словника або така сама
+export const upgradeTitle = (petal) => {
+  const title = petal.text?.title;
+  if (typeof title !== 'string') return false;
+  petal.text.title = { uk: title, en: TITLE_EN[title] ?? title };
+  return true;
+};
+
 // Опис-рядок стає { uk, en }: англійський лишається, український береться зі словника (або копія англійського)
 export const upgradeDescription = (petal) => {
   const desc = petal.text?.description;

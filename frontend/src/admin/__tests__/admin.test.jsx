@@ -26,11 +26,11 @@ const mockApi = ({ loggedIn = false, password = 'secret' } = {}) => {
   });
 };
 
-const renderAdmin = (path = '/admin') =>
+const renderAdmin = (path = '/gazda') =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/admin/*" element={<AdminApp />} />
+        <Route path="/gazda/*" element={<AdminApp />} />
         <Route path="/" element={<p>Публічний сайт</p>} />
       </Routes>
     </MemoryRouter>
@@ -38,21 +38,21 @@ const renderAdmin = (path = '/admin') =>
 
 test('redirects an unauthenticated visitor to the login page', async () => {
   mockApi({ loggedIn: false });
-  renderAdmin('/admin/team');
+  renderAdmin('/gazda/team');
   expect(await screen.findByRole('heading', { name: 'Вхід в адмінку' })).toBeInTheDocument();
 });
 
 test('shows the layout with the sections menu when logged in', async () => {
   mockApi({ loggedIn: true });
-  renderAdmin('/admin');
-  expect(await screen.findByRole('heading', { name: 'Місія і Візія' })).toBeInTheDocument();
+  renderAdmin('/gazda');
+  expect(await screen.findByRole('heading', { name: 'Flower-пелюстки' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Команда' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Теги' })).toBeInTheDocument();
 });
 
 test('logs in and returns to the page that was requested', async () => {
   mockApi({ loggedIn: false });
-  renderAdmin('/admin/team');
+  renderAdmin('/gazda/team');
   fireEvent.change(await screen.findByLabelText('Пароль'), { target: { value: 'secret' } });
   fireEvent.click(screen.getByRole('button', { name: 'Увійти' }));
   expect(await screen.findByRole('heading', { name: 'Команда' })).toBeInTheDocument();
@@ -60,7 +60,7 @@ test('logs in and returns to the page that was requested', async () => {
 
 test('shows an error for a wrong password', async () => {
   mockApi({ loggedIn: false });
-  renderAdmin('/admin/login');
+  renderAdmin('/gazda/login');
   fireEvent.change(await screen.findByLabelText('Пароль'), { target: { value: 'wrong' } });
   fireEvent.click(screen.getByRole('button', { name: 'Увійти' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Невірний пароль');
@@ -68,7 +68,7 @@ test('shows an error for a wrong password', async () => {
 
 test('logout returns to the login page and sends no JSON content type', async () => {
   mockApi({ loggedIn: true });
-  renderAdmin('/admin/team');
+  renderAdmin('/gazda/team');
   fireEvent.click(await screen.findByRole('button', { name: 'Вийти' }));
   expect(await screen.findByRole('heading', { name: 'Вхід в адмінку' })).toBeInTheDocument();
   const logoutCall = global.fetch.mock.calls.find(([url]) => url.endsWith('/logout'));
@@ -77,8 +77,8 @@ test('logout returns to the login page and sends no JSON content type', async ()
 
 test('unknown section falls back to the first one', async () => {
   mockApi({ loggedIn: true });
-  renderAdmin('/admin/nonsense');
-  await waitFor(() => expect(screen.getByRole('heading', { name: 'Місія і Візія' })).toBeInTheDocument());
+  renderAdmin('/gazda/nonsense');
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Flower-пелюстки' })).toBeInTheDocument());
 });
 
 test('LangField reports uk and en changes separately', () => {
