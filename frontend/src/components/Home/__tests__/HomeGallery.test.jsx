@@ -77,15 +77,24 @@ describe('автоперегортування', () => {
     expect(screen.getByAltText('Сторінка A')).toBeInTheDocument();
   });
 
-  test('ручне перемикання дає новій сторінці повні 5 с', () => {
+  test('кліки по стрілках не зупиняють і не зсувають таймер', () => {
     render(<HomeGallery />);
     act(() => jest.advanceTimersByTime(4000));
     fireEvent.click(screen.getByRole('button', { name: 'Next gallery page' }));
     expect(screen.getByAltText('Сторінка B')).toBeInTheDocument();
-    act(() => jest.advanceTimersByTime(4999));
-    expect(screen.getByAltText('Сторінка B')).toBeInTheDocument();
-    act(() => jest.advanceTimersByTime(1));
+    act(() => jest.advanceTimersByTime(1000));
     expect(screen.getByAltText('Сторінка C')).toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByAltText('Сторінка A')).toBeInTheDocument();
+  });
+
+  test('наведення миші й фокус на стрілці не ставлять на паузу', () => {
+    render(<HomeGallery />);
+    const next = screen.getByRole('button', { name: 'Next gallery page' });
+    fireEvent.pointerEnter(next, { pointerType: 'mouse' });
+    next.focus();
+    act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByAltText('Сторінка B')).toBeInTheDocument();
   });
 
   test('поки відкрите фото, не перегортає; після закриття відлік іде далі', () => {

@@ -21,7 +21,6 @@ const HomeGallery = () => {
   const { language } = useLanguage();
   const [activeItem, setActiveItem] = useState(null);
   const [page, setCurrentPage] = useState(0);
-  const [hovered, setHovered] = useState(false); // миша або фокус з клавіатури над галереєю: не перегортаємо
   const isMobile = useMediaQuery('(max-width: 768px)');
 
   const pages = useMemo(() => (isMobile ? toMobileSlides(galleryPages) : galleryPages), [isMobile, galleryPages]);
@@ -51,8 +50,8 @@ const HomeGallery = () => {
     setCurrentPage((prev) => (prev < totalPages - 1 ? prev + 1 : 0));
   };
 
-  // Пауза, поки відкрито перегляд фото/відео або користувач дивиться на галерею; після ручного гортання відлік 5 с заново
-  useAutoplay(goToNextPage, AUTOPLAY_MS, { enabled: totalPages > 1, paused: activeItem !== null || hovered, resetKey: currentPage });
+  // Гортає суворо за таймером (кожні 5 с), навіть після кліків по стрілках чи крапках; пауза лише поки відкрито перегляд фото/відео
+  useAutoplay(goToNextPage, AUTOPLAY_MS, { enabled: totalPages > 1, paused: activeItem !== null });
 
   const openLightbox = (item) => {
     setActiveItem(item);
@@ -74,10 +73,6 @@ const HomeGallery = () => {
     <section
       id="gallery"
       className="gallery-section"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
-      onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered(false)}
-      onFocus={(e) => e.target.matches?.(':focus-visible') && setHovered(true)}
-      onBlur={() => setHovered(false)}
     >
       <div className="gallery-container">
         <button

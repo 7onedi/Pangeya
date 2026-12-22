@@ -16,8 +16,8 @@ const SETTLE_MS = 120; // пауза після останнього scroll, к�
  * після останнього елемента одразу йде перший, тож порожнього місця немає (9 карток у 2 ряди: наступна
  * сторінка 9 1 / 2 3 / 4 5 / 6 7). Для непарної кількості цикл довший, і частина елементів з'являється двічі.
  *
- * autoplay (мс): у зацикленому режимі сама гортає на сторінку вперед; стоїть на паузі, поки на каруселі миша,
- * фокус з клавіатури або дотик.
+ * autoplay (мс): у зацикленому режимі сама гортає на сторінку вперед суворо за таймером, без пауз на наведення
+ * чи кліки по стрілках.
  *
  * renderItem(item, isClone): для дублів (isClone) прибирайте посилання з Tab-порядку (tabIndex={-1}),
  * самі дублі приховані від скрінрідерів (aria-hidden).
@@ -45,7 +45,6 @@ export default function Carousel({
   const metrics = useRef({ pitch: 0, gap: 0, setWidth: 0 });
   const timer = useRef(null);
   const [loop, setLoop] = useState(false);
-  const [paused, setPaused] = useState(false);
 
   const measure = useCallback(() => {
     const track = trackRef.current;
@@ -106,7 +105,7 @@ export default function Carousel({
     track.scrollBy({ left: direction * page, behavior: 'smooth' });
   };
 
-  useAutoplay(() => step(1), autoplay, { enabled: loop, paused });
+  useAutoplay(() => step(1), autoplay, { enabled: loop });
 
   const onKeyDown = (e) => {
     if (!loop) return;
@@ -127,13 +126,6 @@ export default function Carousel({
   return (
     <div
       className={`carousel ${className}`}
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
-      onPointerLeave={(e) => e.pointerType === 'mouse' && setPaused(false)}
-      onTouchStart={() => setPaused(true)}
-      onTouchEnd={() => setPaused(false)}
-      onTouchCancel={() => setPaused(false)}
-      onFocus={(e) => e.target.matches?.(':focus-visible') && setPaused(true)}
-      onBlur={() => setPaused(false)}
     >
       {loop && (
         <button type="button" className="carousel-arrow carousel-arrow-prev" aria-label={prevLabel} onClick={() => step(-1)}>
