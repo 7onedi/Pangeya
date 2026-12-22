@@ -42,6 +42,7 @@ test('seed-data: опис кожної пелюстки має українсь�
   const docs = JSON.parse(readFileSync(new URL('../prisma/seed-data.json', import.meta.url), 'utf8'));
   for (const p of docs.petals) {
     assert.ok(p.text.description.uk && p.text.description.en, `пелюстка ${p.id}`);
+    assert.ok(p.text.title.uk && p.text.title.en, `назва пелюстки ${p.id}`);
   }
   assert.ok(schemas.petals.safeParse(docs.petals).success);
 });
@@ -60,4 +61,13 @@ test('projects: небезпечне посилання відхиляється
   assert.ok(!schemas.projects.safeParse([project({ uk: '', en: 'javascript:alert(1)' })]).success);
   assert.ok(!schemas.projects.safeParse([project({ uk: 'drive.google.com/x', en: '' })]).success);
   assert.ok(!schemas.projects.safeParse([project({ uk: '' })]).success);
+});
+
+test('petals: назва може бути рядком або { uk, en }, англійська необов\'язкова, українська обов\'язкова', () => {
+  assert.ok(parse(petal({}, { title: 'CRAFT' })).success);
+  assert.ok(parse(petal({}, { title: { uk: 'КРАФТ', en: 'CRAFT' } })).success);
+  assert.ok(parse(petal({}, { title: { uk: 'КРАФТ', en: '' } })).success);
+  assert.ok(!parse(petal({}, { title: { uk: '', en: 'CRAFT' } })).success);
+  assert.ok(!parse(petal({}, { title: { uk: 'я'.repeat(61), en: '' } })).success);
+  assert.ok(!parse(petal({}, { title: { uk: 'a', en: 'x'.repeat(61) } })).success);
 });

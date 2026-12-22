@@ -1,103 +1,51 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
 import './HomePartners.css';
 import Section from '../shared/Section';
+import Carousel from '../shared/Carousel';
 import ImageFallback from '../shared/ImageFallback';
 import { useContent } from '../../utils/content/ContentContext';
+import { useLanguage } from '../../utils/i18n/LanguageContext';
+
+const AUTOPLAY_MS = 5000; // автоперегортування логотипів
 
 /**
- * HomePartners component - displays partner logos in a horizontal scrollable gallery
+ * HomePartners component - partner logos in an infinite carousel: arrows, swipe, and auto-advance every 5 s.
+ * If all logos fit on the screen, it is a static row.
  */
 const HomePartners = () => {
   const { partners } = useContent();
-  const scrollContainer = useRef(null);
-  const [showLeftArrow, setShowLeftArrow] = useState(false);
-  const [showRightArrow, setShowRightArrow] = useState(true);
-
-  useEffect(() => {
-    const checkScrollability = () => {
-      if (scrollContainer.current) {
-        const containerWidth = scrollContainer.current.clientWidth;
-        const contentWidth = scrollContainer.current.scrollWidth;
-        setShowRightArrow(contentWidth > containerWidth);
-      }
-    };
-
-    checkScrollability();
-    window.addEventListener('resize', checkScrollability);
-    return () => window.removeEventListener('resize', checkScrollability);
-  }, []);
-
-  const scroll = (direction) => {
-    const container = scrollContainer.current;
-    if (!container) return;
-
-    const scrollAmount = direction === 'left'
-      ? -container.offsetWidth / 2
-      : container.offsetWidth / 2;
-
-    container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-  };
-
-  const handleScroll = () => {
-    const container = scrollContainer.current;
-    if (!container) return;
-
-    setShowLeftArrow(container.scrollLeft > 0);
-    setShowRightArrow(
-      container.scrollLeft < (container.scrollWidth - container.clientWidth - 5)
-    );
-  };
+  const { language } = useLanguage();
+  const uk = language === 'uk';
 
   return (
-    <Section
-      id="partners"
-      titleKey="sections.partners"
-      className="partners-section"
-    >
+    <Section id="partners" titleKey="sections.partners" className="partners-section">
       <div className="partners-container">
-        <div className="partners-carousel-container">
-          <button
-            className={`partners-arrow partners-arrow-left ${!showLeftArrow && 'arrow-disabled'}`}
-            onClick={() => scroll('left')}
-            aria-label="Scroll left"
-            disabled={!showLeftArrow}
-          >
-            <span className="arrow-icon">&#10094;</span>
-          </button>
-
-          <div
-            className="partners-carousel"
-            ref={scrollContainer}
-            onScroll={handleScroll}
-          >
-            {partners.map((partner) => (
-              <a
-                key={`${partner.id}-${partner.name}`}
-                href={partner.url}
-                className="partner-item"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Visit ${partner.name} website`}
-              >
-                <ImageFallback
-                  src={partner.logo}
-                  fallbackSrc={`https://via.placeholder.com/150?text=${partner.name.substring(0, 1)}`}
-                  alt={partner.altText || partner.name}
-                  className="partner-logo"
-                />
-              </a>
-            ))}
-          </div>
-
-          <button
-            className={`partners-arrow partners-arrow-right ${!showRightArrow && 'arrow-disabled'}`}
-            onClick={() => scroll('right')}
-            aria-label="Scroll right"
-            disabled={!showRightArrow}
-          >
-            <span className="arrow-icon">&#10095;</span>
-          </button>
-        </div>
+        <Carousel
+          className="partners-carousel"
+          items={partners}
+          getKey={(p) => `${p.id}-${p.name}`}
+          autoplay={AUTOPLAY_MS}
+          label={uk ? 'Партнери' : 'Partners'}
+          prevLabel={uk ? 'Попередні партнери' : 'Previous partners'}
+          nextLabel={uk ? 'Наступні партнери' : 'Next partners'}
+          renderItem={(partner, clone) => (
+            <a
+              href={partner.url}
+              className="partner-item"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Visit ${partner.name} website`}
+              tabIndex={clone ? -1 : undefined}
+            >
+              <ImageFallback
+                src={partner.logo}
+                fallbackSrc={`https://via.placeholder.com/150?text=${partner.name.substring(0, 1)}`}
+                alt={partner.altText || partner.name}
+                className="partner-logo"
+              />
+            </a>
+          )}
+        />
       </div>
     </Section>
   );
