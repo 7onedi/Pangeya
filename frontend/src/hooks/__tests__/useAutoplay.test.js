@@ -33,13 +33,11 @@ test('на паузі або вимкнений: не викликає; післ
   expect(tick).toHaveBeenCalledTimes(1);
 });
 
-test('зміна resetKey перезапускає відлік (ручне гортання дає слайду повні 5 с)', () => {
+test('перерендер не збиває відлік', () => {
   const tick = jest.fn();
-  const { rerender } = renderHook(({ key }) => useAutoplay(tick, 5000, { resetKey: key }), { initialProps: { key: 0 } });
+  const { rerender } = renderHook(() => useAutoplay(tick, 5000));
   jest.advanceTimersByTime(4000);
-  rerender({ key: 1 });
-  jest.advanceTimersByTime(4000);
-  expect(tick).not.toHaveBeenCalled();
+  rerender();
   jest.advanceTimersByTime(1000);
   expect(tick).toHaveBeenCalledTimes(1);
 });
