@@ -161,30 +161,13 @@ describe('autoplay', () => {
     expect(track.scrollBy).not.toHaveBeenCalled();
   });
 
-  test('на дотик пауза, після відпускання відлік 5 с заново', () => {
+  test('не зупиняється ні на дотик, ні на фокусі, ні на наведенні: гортає суворо за таймером', () => {
     const { container, track } = renderAuto();
     const root = container.querySelector('.carousel');
-    jest.advanceTimersByTime(3000);
     fireEvent.touchStart(root);
-    jest.advanceTimersByTime(20000);
-    expect(track.scrollBy).not.toHaveBeenCalled();
-    fireEvent.touchEnd(root);
-    jest.advanceTimersByTime(4999);
-    expect(track.scrollBy).not.toHaveBeenCalled();
-    jest.advanceTimersByTime(1);
-    expect(track.scrollBy).toHaveBeenCalledTimes(1);
-  });
-
-  test('на паузі, поки фокус з клавіатури на каруселі', () => {
-    const { track } = renderAuto();
-    jest.spyOn(Element.prototype, 'matches').mockImplementation(function matches(selector) {
-      return selector === ':focus-visible';
-    });
     fireEvent.focus(track);
-    jest.advanceTimersByTime(20000);
-    expect(track.scrollBy).not.toHaveBeenCalled();
-    fireEvent.blur(track);
-    jest.advanceTimersByTime(5000);
-    expect(track.scrollBy).toHaveBeenCalledTimes(1);
+    fireEvent.pointerEnter(root, { pointerType: 'mouse' });
+    jest.advanceTimersByTime(15000);
+    expect(track.scrollBy).toHaveBeenCalledTimes(3);
   });
 });

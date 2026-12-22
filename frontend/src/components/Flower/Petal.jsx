@@ -79,7 +79,10 @@ const Petal = ({
   const descriptionOffset = 10; // Pixels below center
 
   // Опис переноситься на наступні рядки, якщо не вміщається в пелюстку (до 3 рядків, як на мобільних картках)
-  const descriptionLines = wrapText(description, 17, 3);
+  const descriptionLines = wrapText(description, 20, 3);
+  // Назва так само переноситься (до 2 рядків); росте вгору, тож останній рядок стоїть на місці однорядкової назви
+  const titleLines = wrapText(title, 15, 2);
+  const titleLineHeight = 17;
 
   const petalIcoClipId = `petalIcoClipId${index}`;
   
@@ -213,7 +216,7 @@ const Petal = ({
         {/* Title text inside the petal */}
         <text 
           x={textX}
-          y={textY + titleOffset}
+          y={textY + titleOffset - (titleLines.length - 1) * titleLineHeight}
           textAnchor="middle"
           dominantBaseline="middle"
           fill="white"
@@ -223,7 +226,11 @@ const Petal = ({
           style={{ lineHeight: '16px' }}
           className="petal-title"
         >
-          {title}
+          {titleLines.map((line, i) => (
+            <tspan key={i} x={textX} dy={i === 0 ? 0 : titleLineHeight}>
+              {line}
+            </tspan>
+          ))}
         </text>
         
         {/* Description text that shows on hover - positioned below title */}
