@@ -7,6 +7,16 @@ const petal = (extra = {}) => ({
   ...extra,
 });
 
+test('назва береться мовою відвідувача, а порожня англійська замінюється українською', () => {
+  const p = petal({ text: { title: { uk: 'КРАФТ', en: 'CRAFT' }, description: 'd', offset: { x: 0, y: 0 } } });
+  expect(localizePetals([p], 'uk')[0].text.title).toBe('КРАФТ');
+  expect(localizePetals([p], 'en')[0].text.title).toBe('CRAFT');
+  const empty = petal({ text: { title: { uk: 'КРАФТ', en: '' }, description: 'd', offset: { x: 0, y: 0 } } });
+  expect(localizePetals([empty], 'en')[0].text.title).toBe('КРАФТ');
+  const legacy = petal({ text: { title: 'CRAFT', description: 'd', offset: { x: 0, y: 0 } } });
+  expect(localizePetals([legacy], 'en')[0].text.title).toBe('CRAFT');
+});
+
 test('опис береться мовою відвідувача', () => {
   expect(localizePetals([petal()], 'uk')[0].text.description).toBe('Крафт');
   expect(localizePetals([petal()], 'en')[0].text.description).toBe('Craft');

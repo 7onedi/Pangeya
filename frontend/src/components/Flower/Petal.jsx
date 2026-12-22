@@ -40,7 +40,7 @@ const Petal = ({
   tabIndex = '0', // Tab index for keyboard navigation
 }) => {
   // Extract text properties
-  const title = text?.title || '';
+  const title = localized(text?.title, 'uk'); // зазвичай уже рядок потрібною мовою (FlowerSection)
   const description = localized(text?.description, 'uk'); // зазвичай уже рядок потрібною мовою (FlowerSection)
   const textOffsetX = text?.offset?.x || 0;
   const textOffsetY = text?.offset?.y || 0;

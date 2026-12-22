@@ -30,6 +30,8 @@ const putBody = () => JSON.parse(calls('PUT').at(-1)[1].body);
 const item = (i) => within(screen.getAllByRole('listitem')[i]);
 const save = () => fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
 const type = (scope, label, value) => fireEvent.change(scope.getByLabelText(label), { target: { value } });
+// Поле двомовної групи (Назва, Опис) в елементі списку
+const lang = (it, group, label = 'Українська (UK)') => within(it.getByRole('group', { name: group })).getByLabelText(label);
 
 const open = async () => {
   mockApi();
@@ -44,7 +46,7 @@ const open = async () => {
 test('показує пелюстки по порядку без додавання і видалення', async () => {
   await open();
   expect(screen.getAllByRole('listitem')).toHaveLength(2);
-  expect(item(0).getByLabelText('Назва')).toHaveValue('CRAFT');
+  expect(lang(item(0), 'Назва')).toHaveValue('CRAFT');
   expect(item(1).getByLabelText('Посилання')).toHaveValue('/studio');
   expect(screen.queryByRole('button', { name: /Видалити|Додати/ })).toBeNull();
   expect(screen.getByRole('button', { name: 'Зберегти' })).toBeDisabled();
@@ -54,7 +56,7 @@ test('прев’ю показує поточні значення ще до з�
   await open();
   const preview = screen.getByLabelText('Прев’ю квітки');
   expect(within(preview).getAllByText('CRAFT').length).toBeGreaterThan(0);
-  type(item(0), 'Назва', 'КРАФТ');
+  fireEvent.change(lang(item(0), 'Назва'), { target: { value: 'КРАФТ' } });
   expect(within(preview).getAllByText('КРАФТ').length).toBeGreaterThan(0);
   expect(calls('PUT')).toHaveLength(0);
 });
@@ -167,8 +169,7 @@ test('прев’ю має вкладки «Колесо» і «Мобільні
 test('опис: старий рядок відкривається як український, англійський переклад зберігається окремо', async () => {
   await open();
   expect(item(0).getByDisplayValue('CRAFT desc')).toBeInTheDocument();
-  const en = item(0).getByLabelText(/English \(EN\)/);
-  fireEvent.change(en, { target: { value: 'Craft web-store' } });
+  fireEvent.change(lang(item(0), 'Опис (показується при наведенні)', 'English (EN)'), { target: { value: 'Craft web-store' } });
   save();
   await waitFor(() => expect(calls('PUT')).toHaveLength(1));
   expect(putBody()[0].text.description).toEqual({ uk: 'CRAFT desc', en: 'Craft web-store' });
@@ -177,8 +178,7 @@ test('опис: старий рядок відкривається як укра
 
 test('опис: задовгий англійський переклад не зберігається', async () => {
   await open();
-  const en = item(0).getByLabelText(/English \(EN\)/);
-  fireEvent.change(en, { target: { value: 'x'.repeat(121) } });
+  fireEvent.change(lang(item(0), 'Опис (показується при наведенні)', 'English (EN)'), { target: { value: 'x'.repeat(121) } });
   save();
   expect(await screen.findByText(/Опис задовгий/)).toBeInTheDocument();
   expect(calls('PUT')).toHaveLength(0);
@@ -206,4 +206,26 @@ test('картка: на вкладці «Мобільні картки» вид
   expect(card.style.backgroundImage).toContain(NEW_PATH);
   fireEvent.click(item(0).getByRole('button', { name: 'Прибрати' }));
   expect(screen.getByLabelText('Прев’ю квітки').querySelector('.flower-card').style.backgroundImage).toContain('/uploads/petals-bg/1.png');
+});
+
+test('назва: старий рядок відкривається як українська, англійська зберігається окремо', async () => {
+  await open();
+  fireEvent.change(lang(item(0), 'Назва', 'English (EN)'), { target: { value: 'CRAFT SHOP' } });
+  save();
+  await waitFor(() => expect(calls('PUT')).toHaveLength(1));
+  expect(putBody()[0].text.title).toEqual({ uk: 'CRAFT', en: 'CRAFT SHOP' });
+  expect(putBody()[1].text.title).toEqual({ uk: 'STUDIO', en: '' });
+});
+
+test('назва: українська обов’язкова, англійська може бути порожньою, кожна до 60 символів', async () => {
+  await open();
+  fireEvent.change(lang(item(0), 'Назва'), { target: { value: '' } });
+  save();
+  expect(await screen.findByText('Вкажіть українську назву')).toBeInTheDocument();
+  expect(calls('PUT')).toHaveLength(0);
+  fireEvent.change(lang(item(0), 'Назва'), { target: { value: 'CRAFT' } });
+  fireEvent.change(lang(item(0), 'Назва', 'English (EN)'), { target: { value: 'x'.repeat(61) } });
+  save();
+  expect(await screen.findByText(/Назва задовга/)).toBeInTheDocument();
+  expect(calls('PUT')).toHaveLength(0);
 });

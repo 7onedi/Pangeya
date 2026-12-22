@@ -1,5 +1,5 @@
 // Оновлює пелюстки в уже наповненій БД (повторний запуск безпечний):
-//   1) опис пелюстки з рядка робить { uk, en }: англійський лишається як був, український підставляється зі словника
+//   1) назву й опис пелюстки з рядка робить { uk, en }: англійський лишається як був, український підставляється зі словника
 //      (опису, якого немає у словнику, українська копія збігається з англійським, потім правиться в адмінці);
 //   2) бере зображення для мобільних карток з папки і записує їх у cardImage.
 //
@@ -11,7 +11,7 @@
 // див. frontend/src/assets/petals/bg. Якщо файлу для пелюстки немає, її картка лишається зі старим фоном.
 import { PrismaClient } from '@prisma/client';
 import { resolve } from 'node:path';
-import { cardStem, listCardFiles, storeCard, upgradeDescription } from '../src/petals-update.js';
+import { cardStem, listCardFiles, storeCard, upgradeDescription, upgradeTitle } from '../src/petals-update.js';
 
 const args = process.argv.slice(2);
 const force = args.includes('--force');
@@ -29,7 +29,8 @@ const main = async () => {
   console.log(`Папка карток: ${CARDS_DIR} (${files.size} файлів)`);
 
   for (const petal of petals) {
-    const label = petal.text?.title ?? `#${petal.id}`;
+    if (upgradeTitle(petal)) console.log(`${petal.text.title.uk}: назва -> { uk, en: ${petal.text.title.en} }`);
+    const label = petal.text?.title?.uk ?? petal.text?.title ?? `#${petal.id}`;
     if (upgradeDescription(petal)) console.log(`${label}: опис -> ${petal.text.description.uk}`);
 
     const stem = cardStem(petal);

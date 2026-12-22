@@ -12,7 +12,7 @@ import { localized } from '../../../utils/i18n/localized';
 const Card = ({ item, onClick }) => {
   // Extract necessary props from the item
   const { text, color, backgroundImage, icon, route } = item;
-  const title = text.title;
+  const title = localized(text.title, 'uk'); // зазвичай уже рядок потрібною мовою (FlowerSection)
   const description = localized(text.description, 'uk'); // зазвичай уже рядок потрібною мовою (FlowerSection)
   
   // Default color if none provided

@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { cardStem, listCardFiles, storeCard, upgradeDescription } from '../src/petals-update.js';
+import { cardStem, listCardFiles, storeCard, upgradeDescription, upgradeTitle } from '../src/petals-update.js';
 
 const petal = (description, src = '/uploads/petals-bg/craft.png') => ({
   id: 1,
@@ -46,4 +46,15 @@ test('картка шукається за назвою файлу фону, р�
 
 test('немає папки карток: порожній список', () => {
   assert.equal(listCardFiles('/no/such/dir').size, 0);
+});
+
+test('назва-рядок стає { uk, en }, відома англійська форма підставляється', () => {
+  const a = petal('x');
+  a.text.title = 'ЕКО-ЦЕНТР СТІНА';
+  assert.equal(upgradeTitle(a), true);
+  assert.deepEqual(a.text.title, { uk: 'ЕКО-ЦЕНТР СТІНА', en: 'ECO CENTER STINA' });
+  const b = petal('x');
+  assert.equal(upgradeTitle(b), true);
+  assert.deepEqual(b.text.title, { uk: 'CRAFT', en: 'CRAFT' });
+  assert.equal(upgradeTitle(b), false); // повторний запуск нічого не змінює
 });

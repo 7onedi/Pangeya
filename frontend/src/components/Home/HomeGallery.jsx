@@ -3,9 +3,12 @@ import './HomeGallery.css';
 import { useContent } from '../../utils/content/ContentContext';
 import { useLanguage } from '../../utils/i18n/LanguageContext';
 import useMediaQuery from '../../hooks/useMediaQuery';
+import useAutoplay from '../../hooks/useAutoplay';
 import { partImageStyle, toMobileSlides } from './galleryMobile';
 
 // alt може бути рядком (старий формат) або { uk, en }
+const AUTOPLAY_MS = 5000; // автоперегортування слайда галереї
+
 const altOf = (alt, language) => (typeof alt === 'string' ? alt : alt?.[language] || alt?.uk || alt?.en || '');
 
 /**
@@ -18,6 +21,7 @@ const HomeGallery = () => {
   const { language } = useLanguage();
   const [activeItem, setActiveItem] = useState(null);
   const [page, setCurrentPage] = useState(0);
+  const [hovered, setHovered] = useState(false); // миша або фокус з клавіатури над галереєю: не перегортаємо
   const isMobile = useMediaQuery('(max-width: 768px)');
 
   const pages = useMemo(() => (isMobile ? toMobileSlides(galleryPages) : galleryPages), [isMobile, galleryPages]);
@@ -47,6 +51,9 @@ const HomeGallery = () => {
     setCurrentPage((prev) => (prev < totalPages - 1 ? prev + 1 : 0));
   };
 
+  // Пауза, поки відкрито перегляд фото/відео або користувач дивиться на галерею; після ручного гортання відлік 5 с заново
+  useAutoplay(goToNextPage, AUTOPLAY_MS, { enabled: totalPages > 1, paused: activeItem !== null || hovered, resetKey: currentPage });
+
   const openLightbox = (item) => {
     setActiveItem(item);
     document.body.style.overflow = 'hidden';
@@ -64,7 +71,14 @@ const HomeGallery = () => {
   };
 
   return (
-    <section id="gallery" className="gallery-section">
+    <section
+      id="gallery"
+      className="gallery-section"
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered(false)}
+      onFocus={(e) => e.target.matches?.(':focus-visible') && setHovered(true)}
+      onBlur={() => setHovered(false)}
+    >
       <div className="gallery-container">
         <button
           className="gallery-nav gallery-nav-prev"

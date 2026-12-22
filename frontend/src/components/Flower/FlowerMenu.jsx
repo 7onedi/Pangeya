@@ -139,7 +139,7 @@ const FlowerMenu = ({ items = [], onPetalClick }) => {
             className={index === focusedIndex ? 'petal-focus' : ''}
             onClick={() => handlePetalClick(index)}
             route={item.route}
-            aria-label={`${item.text.title} - ${localized(item.text.description, 'uk')}`}
+            aria-label={`${localized(item.text.title, 'uk')} - ${localized(item.text.description, 'uk')}`}
             aria-selected={index === activeIndex ? 'true' : 'false'}
             tabIndex="-1" // Not directly focusable, as we're handling keyboard nav in the parent
           />

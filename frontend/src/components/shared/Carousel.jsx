@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import useAutoplay from '../../hooks/useAutoplay';
 import './Carousel.css';
 
 const SETTLE_MS = 120; // пауза після останнього scroll, коли можна непомітно «перестрибнути» між копіями
@@ -15,6 +16,9 @@ const SETTLE_MS = 120; // пауза після останнього scroll, к�
  * після останнього елемента одразу йде перший, тож порожнього місця немає (9 карток у 2 ряди: наступна
  * сторінка 9 1 / 2 3 / 4 5 / 6 7). Для непарної кількості цикл довший, і частина елементів з'являється двічі.
  *
+ * autoplay (мс): у зацикленому режимі сама гортає на сторінку вперед; стоїть на паузі, поки на каруселі миша,
+ * фокус з клавіатури або дотик.
+ *
  * renderItem(item, isClone): для дублів (isClone) прибирайте посилання з Tab-порядку (tabIndex={-1}),
  * самі дублі приховані від скрінрідерів (aria-hidden).
  */
@@ -29,6 +33,7 @@ export default function Carousel({
   label,
   prevLabel = 'Previous',
   nextLabel = 'Next',
+  autoplay = 0,
 }) {
   const n = items.length;
   // Колонки без зациклення: 1-2 / 3-4 / ...; остання може бути неповною
@@ -40,6 +45,7 @@ export default function Carousel({
   const metrics = useRef({ pitch: 0, gap: 0, setWidth: 0 });
   const timer = useRef(null);
   const [loop, setLoop] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   const measure = useCallback(() => {
     const track = trackRef.current;
@@ -100,6 +106,8 @@ export default function Carousel({
     track.scrollBy({ left: direction * page, behavior: 'smooth' });
   };
 
+  useAutoplay(() => step(1), autoplay, { enabled: loop, paused });
+
   const onKeyDown = (e) => {
     if (!loop) return;
     if (e.key === 'ArrowLeft') step(-1);
@@ -117,7 +125,16 @@ export default function Carousel({
       .map((index) => ({ item: items[index % n], index }));
 
   return (
-    <div className={`carousel ${className}`}>
+    <div
+      className={`carousel ${className}`}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+      onTouchCancel={() => setPaused(false)}
+      onFocus={(e) => e.target.matches?.(':focus-visible') && setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
       {loop && (
         <button type="button" className="carousel-arrow carousel-arrow-prev" aria-label={prevLabel} onClick={() => step(-1)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

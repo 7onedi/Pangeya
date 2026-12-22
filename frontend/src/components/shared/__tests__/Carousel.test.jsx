@@ -114,3 +114,77 @@ test('rows=2, 10 елементів: цикл із 5 колонок', () => {
   const { container } = renderRows(10);
   expect(container.querySelectorAll('.carousel-slide')).toHaveLength(15);
 });
+
+describe('autoplay', () => {
+  const renderAuto = (props = {}) => {
+    jest.useFakeTimers();
+    mockLayout({ viewport: 300 });
+    const utils = render(
+      <Carousel
+        items={ITEMS}
+        getKey={(i) => i.id}
+        label="Команда"
+        autoplay={5000}
+        renderItem={(i, clone) => <a href="#x" tabIndex={clone ? -1 : undefined}>{i.name}</a>}
+        {...props}
+      />
+    );
+    const track = screen.getByRole('region', { name: 'Команда' });
+    track.scrollBy = jest.fn();
+    return { ...utils, track };
+  };
+  afterEach(() => jest.useRealTimers());
+
+  test('кожні 5 с гортає на видимі слайди вперед', () => {
+    const { track } = renderAuto();
+    jest.advanceTimersByTime(4999);
+    expect(track.scrollBy).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    expect(track.scrollBy).toHaveBeenCalledWith({ left: 240, behavior: 'smooth' });
+    jest.advanceTimersByTime(5000);
+    expect(track.scrollBy).toHaveBeenCalledTimes(2);
+  });
+
+  test('без autoplay не гортає', () => {
+    const { track } = renderAuto({ autoplay: 0 });
+    jest.advanceTimersByTime(30000);
+    expect(track.scrollBy).not.toHaveBeenCalled();
+  });
+
+  test('якщо всі слайди вміщаються, автогортання немає', () => {
+    jest.useFakeTimers();
+    mockLayout({ viewport: 1000 });
+    render(<Carousel items={ITEMS} getKey={(i) => i.id} label="Команда" autoplay={5000} renderItem={(i) => <span>{i.name}</span>} />);
+    const track = screen.getByRole('region', { name: 'Команда' });
+    track.scrollBy = jest.fn();
+    jest.advanceTimersByTime(30000);
+    expect(track.scrollBy).not.toHaveBeenCalled();
+  });
+
+  test('на дотик пауза, після відпускання відлік 5 с заново', () => {
+    const { container, track } = renderAuto();
+    const root = container.querySelector('.carousel');
+    jest.advanceTimersByTime(3000);
+    fireEvent.touchStart(root);
+    jest.advanceTimersByTime(20000);
+    expect(track.scrollBy).not.toHaveBeenCalled();
+    fireEvent.touchEnd(root);
+    jest.advanceTimersByTime(4999);
+    expect(track.scrollBy).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    expect(track.scrollBy).toHaveBeenCalledTimes(1);
+  });
+
+  test('на паузі, поки фокус з клавіатури на каруселі', () => {
+    const { track } = renderAuto();
+    jest.spyOn(Element.prototype, 'matches').mockImplementation(function matches(selector) {
+      return selector === ':focus-visible';
+    });
+    fireEvent.focus(track);
+    jest.advanceTimersByTime(20000);
+    expect(track.scrollBy).not.toHaveBeenCalled();
+    fireEvent.blur(track);
+    jest.advanceTimersByTime(5000);
+    expect(track.scrollBy).toHaveBeenCalledTimes(1);
+  });
+});

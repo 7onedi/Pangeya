@@ -19,14 +19,16 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 
 const isNum = (v, min, max) => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
 
-// Старі записи (опис рядком) відкриваються як український текст
-const normalizePetal = (p) => ({ ...p, text: { ...p.text, description: toBilingual(p.text?.description) } });
+// Старі записи (назва й опис рядками) відкриваються як український текст
+const normalizePetal = (p) => ({ ...p, text: { ...p.text, title: toBilingual(p.text?.title), description: toBilingual(p.text?.description) } });
 
-// Ключі помилок: title, description.uk, description.en, route, color, icon, iconScale, background, offset
+// Ключі помилок: title.uk, title.en, description.uk, description.en, route, color, icon, iconScale, background, offset
 const validatePetal = (p) => {
   const e = {};
-  if (!p.text.title) e.title = 'Вкажіть назву';
-  else if (p.text.title.length > MAX_TITLE) e.title = `Назва задовга (максимум ${MAX_TITLE} символів)`;
+  if (!p.text.title.uk) e['title.uk'] = 'Вкажіть українську назву';
+  for (const lang of ['uk', 'en']) {
+    if (p.text.title[lang].length > MAX_TITLE) e[`title.${lang}`] = `Назва задовга (максимум ${MAX_TITLE} символів)`;
+  }
   if (p.text.description.uk.length > MAX_DESCRIPTION) e['description.uk'] = `Опис задовгий (максимум ${MAX_DESCRIPTION} символів)`;
   if (p.text.description.en.length > MAX_DESCRIPTION) e['description.en'] = `Опис задовгий (максимум ${MAX_DESCRIPTION} символів)`;
   if (!HEX.test(p.color)) e.color = 'Колір має бути у форматі #RRGGBB';
@@ -132,11 +134,11 @@ export default function PetalsEditor() {
     <ListSection
       contentKey="petals"
       title="Flower-пелюстки"
-      hint="Пелюстки квітки на головній і картки на телефоні. Кількість фіксована: можна змінювати вигляд, посилання і порядок. Порядок задає розташування по колу, починаючи зверху за годинниковою стрілкою. Нову картинку фону достатньо завантажити: сайт сам вирізає її центр у формі пелюстки. Для мобільної картки можна завантажити окреме зображення, без нього картка бере фон пелюстки. Опис показується мовою відвідувача; якщо англійський переклад порожній, на сайті буде український."
+      hint="Пелюстки квітки на головній і картки на телефоні. Кількість фіксована: можна змінювати вигляд, посилання і порядок. Порядок задає розташування по колу, починаючи зверху за годинниковою стрілкою. Нову картинку фону достатньо завантажити: сайт сам вирізає її центр у формі пелюстки. Для мобільної картки можна завантажити окреме зображення, без нього картка бере фон пелюстки. Назва й опис показуються мовою відвідувача; якщо англійський переклад порожній, на сайті буде український."
       emptyTitle="Пелюстка"
       allowAddRemove={false}
       transformItems={normalizePetal}
-      itemTitle={(p) => p.text?.title}
+      itemTitle={(p) => p.text?.title?.uk}
       validateItem={validatePetal}
       renderAbove={(items) => items.length > 0 && <PetalsPreview items={items} />}
       renderItem={(p, set, errors) => {
@@ -146,7 +148,12 @@ export default function PetalsEditor() {
         const setBg = (patch) => set({ backgroundImage: { ...p.backgroundImage, ...patch } });
         return (
           <>
-            <TextInput label="Назва" error={errors.title} value={p.text.title} onChange={(title) => setText({ title })} />
+            <LangField
+              label="Назва"
+              errors={{ uk: errors['title.uk'], en: errors['title.en'] }}
+              value={p.text.title}
+              onChange={(title) => setText({ title })}
+            />
             <LangField
               label="Опис (показується при наведенні)"
               errors={{ uk: errors['description.uk'], en: errors['description.en'] }}
