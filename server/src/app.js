@@ -15,7 +15,9 @@ export const buildApp = ({ prisma, uploadsDir, logger = true, trustProxy = false
   app.get('/health', async (req, reply) => {
     try {
       await prisma.$queryRaw`SELECT 1`;
-      return { status: 'ok' };
+      // contentKeys = 0 означає порожню БД (не запущено сід): сайт тоді показує вбудований контент
+      const contentKeys = await prisma.content.count();
+      return { status: 'ok', contentKeys };
     } catch (err) {
       req.log.error(err);
       return reply.code(503).send({ status: 'error' });

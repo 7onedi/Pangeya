@@ -8,7 +8,7 @@
 |---|---|---|
 | `COOKIE_SECRET` | так | Підпис cookie сесії, мінімум 32 символи (у production менше не запуститься) |
 | `ADMIN_PASSWORD_HASH` | так | bcrypt-хеш пароля адміна. **У одинарних лапках**, інакше `$` розкриється і хеш зламається |
-| `DATABASE_URL` | так | SQLite, наприклад `file:/var/www/pangeya-data/pangeya.db` (у Docker dev задано в `docker-compose.yml`) |
+| `DATABASE_URL` | так | SQLite, наприклад `file:/var/www/pangeya-data/pangeya.db` (у Docker dev задано в `docker-compose.yml`). У production шлях лише абсолютний, інакше сервер не стартує |
 | `NODE_ENV` | у production | `production` вмикає `secure` для cookie і суворіші перевірки |
 | `UPLOADS_DIR` | у production | Папка із завантаженими фото **поза папкою коду**, інакше деплой її видалить |
 | `PORT` | ні | Порт API, за замовчуванням 4000 |

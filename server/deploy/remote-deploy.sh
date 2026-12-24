@@ -70,6 +70,12 @@ log "Очікування $HEALTH_URL"
 for _ in $(seq 1 30); do
   if node -e 'fetch(process.argv[1]).then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))' "$HEALTH_URL"; then
     log "API працює"
+    keys=$(node -e 'fetch(process.argv[1]).then((r) => r.json()).then((j) => console.log(j.contentKeys ?? "?")).catch(() => console.log("?"))' "$HEALTH_URL")
+    if [ "$keys" = "0" ]; then
+      echo "УВАГА: база порожня (0 розділів контенту), сайт показує вбудований контент. Запусти сід: DEPLOY.md, розділ про сід." >&2
+    else
+      log "Розділів контенту в БД: $keys"
+    fi
     exit 0
   fi
   sleep 1

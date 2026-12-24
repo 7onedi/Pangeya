@@ -22,7 +22,12 @@ export function validateEnv(env = process.env) {
     );
   }
 
-  if (!env.DATABASE_URL) errors.push('DATABASE_URL is not set (e.g. file:/var/www/pangeya-data/pangeya.db)');
+  if (!env.DATABASE_URL) {
+    errors.push('DATABASE_URL is not set (e.g. file:/var/www/pangeya-data/pangeya.db)');
+  } else if (production && /^file:(?!\/)/.test(env.DATABASE_URL)) {
+    // Відносний шлях Prisma рахує від папки schema.prisma: після деплою це нова порожня БД всередині коду, яку rsync --delete стирає
+    errors.push('DATABASE_URL must be an absolute path in production (file:/var/www/pangeya-data/pangeya.db), a relative one creates a new empty database inside the deployed code');
+  }
 
   if (production && !env.UPLOADS_DIR) {
     errors.push('UPLOADS_DIR must be set in production, outside the deployed code directory (a deploy would delete uploaded photos)');

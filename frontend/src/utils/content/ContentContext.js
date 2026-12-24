@@ -18,6 +18,9 @@ import './ContentLoader.css';
 
 const API_BASE = process.env.REACT_APP_API_URL || '';
 const FETCH_TIMEOUT_MS = 3000; // after this the site falls back to the built-in config
+// Якщо API ще піднімається (деплой, pm2 reload), сайт показує вбудований контент, але далі пробує ще кілька разів
+// і підміняє його даними з БД без перезавантаження сторінки
+const RETRY_DELAYS_MS = [2000, 5000, 10000, 20000];
 const LOADER_DELAY_MS = 300; // spinner appears only if loading is slow, so fast loads don't flash
 
 const ContentContext = createContext(null);
@@ -40,32 +43,42 @@ export const ContentProvider = ({ children }) => {
   const [showLoader, setShowLoader] = useState(false);
 
   useEffect(() => {
-    const ctrl = new AbortController();
     let cancelled = false;
-    const timeout = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+    let retryTimer = null;
+    let ctrl = null;
     const loaderTimer = setTimeout(() => setShowLoader(true), LOADER_DELAY_MS);
 
-    fetch(`${API_BASE}/api/content`, { signal: ctrl.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((json) => {
-        if (cancelled) return;
-        if (json && typeof json === 'object' && !Array.isArray(json)) setApi(withApiBase(json));
-      })
-      .catch((err) => {
-        if (!cancelled) console.warn('Content API unavailable, using built-in config:', err.message);
-      })
-      .finally(() => {
-        if (!cancelled) setReady(true);
-      });
+    const load = (attempt) => {
+      ctrl = new AbortController();
+      const timeout = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+      fetch(`${API_BASE}/api/content`, { signal: ctrl.signal })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((json) => {
+          if (cancelled) return;
+          if (!json || typeof json !== 'object' || Array.isArray(json)) throw new Error('unexpected response');
+          setApi(withApiBase(json));
+          setReady(true);
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          console.warn('Content API unavailable, using built-in config:', err.message);
+          setReady(true); // перший збій не блокує сайт: показуємо вбудований контент
+          if (attempt < RETRY_DELAYS_MS.length) {
+            retryTimer = setTimeout(() => load(attempt + 1), RETRY_DELAYS_MS[attempt]);
+          }
+        })
+        .finally(() => clearTimeout(timeout));
+    };
+    load(0);
 
     return () => {
       cancelled = true;
-      clearTimeout(timeout);
+      clearTimeout(retryTimer);
       clearTimeout(loaderTimer);
-      ctrl.abort();
+      ctrl?.abort();
     };
   }, []);
 
