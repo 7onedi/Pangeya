@@ -55,3 +55,10 @@ test('a numeric TRUST_PROXY is rejected because Fastify 5 would silently ignore 
   assert.equal(errors.length, 1);
   assert.match(errors[0], /loopback/);
 });
+
+test('production rejects a relative SQLite path (it would silently create an empty database inside the code folder)', () => {
+  const prod = { ...good, NODE_ENV: 'production', UPLOADS_DIR: '/var/www/uploads', TRUST_PROXY: 'loopback' };
+  assert.deepEqual(validateEnv({ ...prod, DATABASE_URL: 'file:./dev.db' }).errors.length, 1);
+  assert.match(validateEnv({ ...prod, DATABASE_URL: 'file:./dev.db' }).errors[0], /absolute path/);
+  assert.equal(validateEnv({ ...prod, DATABASE_URL: 'file:/var/www/pangeya-data/pangeya.db' }).errors.length, 0);
+});

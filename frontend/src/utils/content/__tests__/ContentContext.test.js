@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { ContentProvider, useContent } from '../ContentContext';
 import { missionContent } from '../../../config';
 import { menuItems } from '../../../components/Flower/config';
@@ -64,4 +64,37 @@ test('petals fall back to the built-in flower config when the API has no such ke
   global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ mission: { uk: 'a', en: 'b' } }) });
   render(<ContentProvider><FirstPetal /></ContentProvider>);
   expect(await screen.findByText(menuItems[0].text.title)).toBeInTheDocument();
+});
+
+test('після збою API повторює запит і підміняє вбудований контент даними з БД без перезавантаження', async () => {
+  jest.useFakeTimers();
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+  global.fetch = jest
+    .fn()
+    .mockRejectedValueOnce(new Error('HTTP 502'))
+    .mockResolvedValue({ ok: true, json: async () => ({ mission: { uk: 'Місія з БД', en: 'DB mission' } }) });
+  renderProvider();
+  expect(await screen.findByText(missionContent.uk)).toBeInTheDocument();
+  await act(async () => {
+    jest.advanceTimersByTime(2000);
+  });
+  expect(await screen.findByText('Місія з БД')).toBeInTheDocument();
+  expect(global.fetch).toHaveBeenCalledTimes(2);
+  jest.useRealTimers();
+});
+
+test('повторні спроби обмежені: після всіх невдач сайт лишається на вбудованому контенті', async () => {
+  jest.useFakeTimers();
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+  global.fetch = jest.fn().mockRejectedValue(new Error('down'));
+  renderProvider();
+  for (let i = 0; i < 8; i += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await act(async () => {
+      jest.advanceTimersByTime(10000);
+    });
+  }
+  expect(global.fetch).toHaveBeenCalledTimes(5);
+  expect(screen.getByText(missionContent.uk)).toBeInTheDocument();
+  jest.useRealTimers();
 });
