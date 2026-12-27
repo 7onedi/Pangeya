@@ -47,10 +47,6 @@ export const translations = {
       joinUs: "Join/Donate",
     },
 
-    flowerMenu: {
-      title: "Creative Programs",
-    },
-
     joinUsSection: {
       title: "Join/Donate",
       volunteer: { title: "As a volunteer" },
@@ -108,10 +104,6 @@ export const translations = {
       partners: "Партнери",
       contacts: "Контакти",
       joinUs: "Долучитись",
-    },
-
-    flowerMenu: {
-      title: "Креативні програми",
     },
 
     joinUsSection: {
