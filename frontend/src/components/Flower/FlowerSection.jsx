@@ -38,7 +38,7 @@ const FlowerSection = () => {
             <CardGrid
               items={mobileItems}
               onCardClick={handleItemClick}
-              title={t('flowerMenu.title')}
+              title={''}
             />
           ) : (
             <FlowerMenu items={wheelItems} onPetalClick={handleItemClick} />
