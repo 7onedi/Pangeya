@@ -14,16 +14,6 @@
   padding: 24px 16px 32px; /* Top and bottom padding increased */
 }
 
-/* Title styling if needed above the card grid */
-.card-grid-title {
-  font-family: var(--font-family-primary, 'Montserrat', sans-serif);
-  font-weight: 700;
-  font-size: 24px;
-  margin-bottom: 24px;
-  text-align: center;
-  color: #000;
-}
-
 /* Medium mobile screens */
   .card-grid {
     padding: 20px 16px 28px;

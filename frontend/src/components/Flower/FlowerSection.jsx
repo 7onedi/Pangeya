@@ -13,7 +13,7 @@ import './FlowerSection.css';
  */
 const FlowerSection = () => {
   const isMobile = useMediaQuery('(max-width: 767px)');
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const { petals } = useContent();
   const wheelItems = useMemo(() => localizePetals(petals, language), [petals, language]);
   const mobileItems = useMemo(() => cardItems(wheelItems), [wheelItems]);
@@ -35,11 +35,7 @@ const FlowerSection = () => {
       <div className="container">
         <div className="flower-menu-wrapper">
           {isMobile ? (
-            <CardGrid
-              items={mobileItems}
-              onCardClick={handleItemClick}
-              title={''}
-            />
+            <CardGrid items={mobileItems} onCardClick={handleItemClick} />
           ) : (
             <FlowerMenu items={wheelItems} onPetalClick={handleItemClick} />
           )}
