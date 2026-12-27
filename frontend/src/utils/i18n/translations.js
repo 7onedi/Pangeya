@@ -9,8 +9,8 @@ export const translations = {
   en: {
     meta: {
       title: "Pangeya Ultima",
-      defaultTitle: "Pangeya Ultima | Creative Programs",
-      description: "Pangeya Ultima NGO - creative programs and initiatives",
+      defaultTitle: "Pangeya Ultima",
+      description: "Pangeya Ultima NGO",
     },
 
     header: {
@@ -72,8 +72,8 @@ export const translations = {
   uk: {
     meta: {
       title: "Пангея Ультіма",
-      defaultTitle: "Пангея Ультіма | Креативні програми",
-      description: "ГО Пангея Ультіма - креативні програми та ініціативи",
+      defaultTitle: "Пангея Ультіма",
+      description: "ГО Пангея Ультіма",
     },
 
     header: {
