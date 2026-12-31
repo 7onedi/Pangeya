@@ -85,9 +85,9 @@ const Footer = () => {
           )}
         </div>
 
-        <div className="footer-copyright">
+        {/* <div className="footer-copyright">
           {getCopyright(language)}
-        </div>
+        </div> */}
       </div>
     </footer>
   );
